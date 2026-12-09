@@ -107,9 +107,13 @@ def audio_conflicts(evidences: list[Evidence]) -> list[str]:
                               f"side than the {label} ({evidence_id}: {', '.join(sorted(other))}).")
     said_day = parse_date(attribute(evidences, "ev-audio-date", "statement_date"))
     incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))
-    if said_day and incident and said_day != incident:
+    year_reliable = attribute(evidences, "ev-audio-date", "year_reliable") is not False
+    if said_day and incident and ((said_day.month, said_day.day) != (incident.month, incident.day)
+                                  or (year_reliable and said_day.year != incident.year)):
         issues.append(f"The voice statement gives the date {said_day} (ev-audio-date), but the form declares the "
-                      f"incident on {incident} (ev-form-incident-date).")
+                      f"incident on {incident} (ev-form-incident-date)"
+                      + ("." if year_reliable else "; only the day and month are compared, the year of a recognised "
+                                                   "statement is not reliable."))
     said_amount = attribute(evidences, "ev-audio-amount", "amount_eur")
     if said_amount:
         for label, evidence_id, key in (("declared amount", "ev-form-amount", "amount_eur"),

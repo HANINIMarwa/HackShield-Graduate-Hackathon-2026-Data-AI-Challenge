@@ -2,7 +2,7 @@
 
 Two stages, one interface. A *transcriber* turns the audio file into text; plain rules then read the text:
 - `ev-audio-transcript`: the full text and the engine that produced it;
-- `ev-audio-date`: a date written as 2026-11-17, 17/11/2026, "17th of November 2026" or "November 17, 2026";
+- `ev-audio-date`: (year flagged unreliable when the text comes from speech recognition) a date written as 2026-11-17, 17/11/2026, "17th of November 2026" or "November 17, 2026";
 - `ev-audio-amount`: a number followed (or preceded) by a euro word or sign;
 - `ev-audio-side`: the sides named (left, right, front, rear), read with `vericlaim.zones`.
 Nothing is guessed: two different dates (or amounts) in the same statement give no date (or amount) evidence;
@@ -150,8 +150,10 @@ def extract_audio(path: Path, transcriber: Optional[Transcriber] = None,
     evidences = [make("ev-audio-transcript", f'The voice statement says: "{text}"', transcript=text, engine=engine)]
     dates, amounts, sides = parse_spoken_dates(text), parse_spoken_amounts(text), sorted(sides_in(text))
     if len(dates) == 1:
-        evidences.append(make("ev-audio-date", f"The voice statement gives the date {dates[0].isoformat()}.",
-                              statement_date=dates[0].isoformat()))
+        exact = engine == "transcript"  # recognised speech often gets the year wrong (D42): day and month are compared
+        note = "" if exact else " (year not reliable: speech recognition)"
+        evidences.append(make("ev-audio-date", f"The voice statement gives the date {dates[0].isoformat()}{note}.",
+                              statement_date=dates[0].isoformat(), year_reliable=exact))
     if len(amounts) == 1:
         evidences.append(make("ev-audio-amount", f"The voice statement gives the amount {amounts[0]:g} EUR.",
                               amount_eur=amounts[0]))

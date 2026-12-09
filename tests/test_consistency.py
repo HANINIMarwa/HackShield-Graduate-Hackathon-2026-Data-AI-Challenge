@@ -179,3 +179,27 @@ def test_statement_with_another_amount_is_ambiguous_only_beyond_15_percent(tmp_p
 
 def test_statement_that_says_nothing_comparable_adds_nothing(tmp_path):
     assert audit(_evidences(0) + _audio("I was parking when it happened.", tmp_path)).status == "consistent"
+
+
+def test_recognised_speech_year_is_flagged_and_not_compared(tmp_path):
+    """D42: Whisper read 2026 as 2020 in 6 of 6 statements, so with a recognition engine only day and month count."""
+    evidences = _audio("It happened on 17 November 2020.", tmp_path)  # the stub engine is not the exact `transcript` one
+    date = next(e for e in evidences if e.evidence_id == "ev-audio-date")
+    assert date.attributes["year_reliable"] is False and "year not reliable" in date.claim
+    assert audit(_evidences(0) + evidences).status == "consistent"
+    wrong_day = _audio("It happened on 19 November 2020.", tmp_path)
+    result = audit(_evidences(0) + wrong_day)
+    assert result.status == "ambiguous" and "only the day and month are compared" in result.issues[0]
+
+
+def test_exact_transcript_year_is_still_compared(tmp_path):
+    import wave
+    from vericlaim.extractors.audio import extract_audio
+    wav = tmp_path / "statement.wav"
+    with wave.open(str(wav), "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(16000)
+        f.writeframes(b"\x00\x00" * 100)
+    wav.with_suffix(".txt").write_text("It happened on 17 November 2020.", encoding="utf-8")
+    evidences = extract_audio(wav)[0]  # default engine: the exact transcript text file
+    assert next(e for e in evidences if e.evidence_id == "ev-audio-date").attributes["year_reliable"] is True
+    assert audit(_evidences(0) + evidences).status == "ambiguous"

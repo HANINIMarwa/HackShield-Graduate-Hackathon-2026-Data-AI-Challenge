@@ -51,7 +51,9 @@ def main() -> int:
             "claim_id": claim["claim_id"], "label": label, "whisper": heard,
             "wer": round(word_error_rate(label, heard), 3), "transcribe_seconds": round(seconds, 2),
             "facts_label": truth, "facts_whisper": got,
-            "facts_correct": {k: truth[k] == got[k] for k in truth},
+            "facts_correct": {"day_month": (truth["date"] or "")[5:] == (got["date"] or "x")[5:],
+                              "year": (truth["date"] or "")[:4] == (got["date"] or "x")[:4],
+                              "amount": truth["amount"] == got["amount"], "sides": truth["sides"] == got["sides"]},
             "decision": f"{result.decision.decision}/{result.decision.route}",
             "fraud_score": result.decision.fraud_score,
             "audio_issues": [i for i in result.store.consistency.issues if "voice statement" in i],
@@ -61,11 +63,11 @@ def main() -> int:
               "mean_wer": mean, "rows": rows}
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{'claim':12} {'WER':>6}  date  amount sides  decision (whisper engine)")
+    print(f"{'claim':12} {'WER':>6}  day+month year  amount sides  decision (whisper engine)")
     for r in rows:
         ok = r["facts_correct"]
-        print(f"{r['claim_id']:12} {r['wer']:6.3f}  {'ok' if ok['date'] else 'WRONG':5} {'ok' if ok['amount'] else 'WRONG':6} "
-              f"{'ok' if ok['sides'] else 'WRONG':5}  {r['decision']}")
+        print(f"{r['claim_id']:12} {r['wer']:6.3f}  {'ok' if ok['day_month'] else 'WRONG':9} {'ok' if ok['year'] else 'WRONG':5} "
+              f"{'ok' if ok['amount'] else 'WRONG':6} {'ok' if ok['sides'] else 'WRONG':5}  {r['decision']}")
     print(f"mean WER {mean}  ({report['engine']})  -> {REPORT.relative_to(ROOT)}")
     return 0
 

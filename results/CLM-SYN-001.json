@@ -218,24 +218,24 @@
     }
   },
   "timings_ms": {
-    "validation": 0.449,
-    "form": 1.287,
-    "estimate": 2.635,
-    "vision": 3.12,
-    "rag": 0.846,
-    "consistency": 0.629,
-    "fraud": 1.016,
-    "store": 0.085,
-    "arbiter": 0.152,
-    "citation_check": 2.597,
-    "rag_check": 1.342,
-    "total": 13.356
+    "validation": 0.499,
+    "form": 0.159,
+    "estimate": 2.505,
+    "vision": 2.996,
+    "rag": 0.768,
+    "consistency": 0.136,
+    "fraud": 0.732,
+    "store": 0.865,
+    "arbiter": 0.143,
+    "citation_check": 0.065,
+    "rag_check": 0.543,
+    "total": 10.06
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.449,
+      "duration_ms": 0.499,
       "output_ids": [],
       "summary": "0 problem(s)",
       "error": null
@@ -243,7 +243,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 1.287,
+      "duration_ms": 0.159,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -259,7 +259,7 @@
     {
       "step": "estimate",
       "status": "ok",
-      "duration_ms": 2.635,
+      "duration_ms": 2.505,
       "output_ids": [
         "ev-pdf-estimate-amount",
         "ev-pdf-estimate-date",
@@ -271,7 +271,7 @@
     {
       "step": "vision",
       "status": "ok",
-      "duration_ms": 3.12,
+      "duration_ms": 2.996,
       "output_ids": [
         "ev-photo-left-side"
       ],
@@ -281,7 +281,7 @@
     {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.846,
+      "duration_ms": 0.768,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -289,7 +289,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 0.629,
+      "duration_ms": 0.136,
       "output_ids": [],
       "summary": "consistent, 0 issue(s)",
       "error": null
@@ -297,7 +297,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 1.016,
+      "duration_ms": 0.732,
       "output_ids": [],
       "summary": "score 0, 0 indicator(s)",
       "error": null
@@ -305,7 +305,7 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 0.085,
+      "duration_ms": 0.865,
       "output_ids": [],
       "summary": "16 evidences",
       "error": null
@@ -313,7 +313,7 @@
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.152,
+      "duration_ms": 0.143,
       "output_ids": [
         "C-01",
         "C-05",
@@ -327,7 +327,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 2.597,
+      "duration_ms": 0.065,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -335,7 +335,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 1.342,
+      "duration_ms": 0.543,
       "output_ids": [],
       "summary": "v1 agrees: False; v2 agrees: False",
       "error": null
