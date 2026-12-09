@@ -184,3 +184,14 @@ def test_rule_3_and_the_safety_net_have_their_numbers():
     assert decide_with_rule(outside)[1] == 3
     broken = replace(build_store(0), "ev-policy-coverage", coverage=None)
     assert decide_with_rule(broken)[1] == 0
+
+
+def test_unknown_incident_type_goes_to_a_human_not_to_an_automatic_denial():
+    """D40: an unrecognised incident type is never auto-denied."""
+    d = decide(replace(build_store(0), "ev-form-incident-type", incident_type="meteor strike"))
+    assert (d.decision, d.route) == ("undetermined", "human_review") and "C-03" in d.citations
+    assert "unrecognised incident type" in d.explanation and d.fraud_label == "unknown"
+
+
+def test_known_types_keep_their_rules():
+    assert decide(build_store(3)).decision == "not_covered"  # mechanical_failure -> rule 2

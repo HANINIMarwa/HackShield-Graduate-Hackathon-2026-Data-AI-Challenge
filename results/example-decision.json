@@ -3,6 +3,7 @@
   "decision": "covered",
   "route": "automatic",
   "fraud_score": 0.0,
+  "fraud_label": "low",
   "fraud_signals": [],
   "eligible_amount_eur": 1550.0,
   "citations": [

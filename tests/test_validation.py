@@ -122,3 +122,16 @@ def test_sample_claim_is_the_degraded_case():
     result = validate_claim(raw, POLICIES, ROOT / "data" / "sample-claim")
     assert _ids(result) == ["ev-validation-unknown-policy"]
     assert result.estimate_path == ROOT / "data" / "sample-claim" / "repair-estimate.txt"
+
+
+def test_attachment_paths_cannot_leave_the_data_folder():
+    for bad in ("/etc/hostname.txt", "../../../../../../etc/hostname.txt"):
+        raw = copy.deepcopy(RAW[0])
+        raw["attachments"] = [bad]
+        result = _validate(raw)
+        assert ErrorState.INVALID_INPUT in _states(result) and "ev-validation-unsafe-attachment-path" in _ids(result)
+        assert result.estimate_path is None
+
+
+def test_sibling_sample_folder_is_still_allowed():
+    assert "ev-validation-unsafe-attachment-path" not in _ids(_validate(RAW[0]))

@@ -156,7 +156,7 @@ def render_claim_file() -> None:
     cols[0].metric("Decision", d["decision"])
     cols[1].metric("Route", d["route"])
     cols[2].metric("Confidence", f"{d['confidence']:.2f}")
-    cols[3].metric("Fraud score", f"{d['fraud_score']:.2f}")
+    cols[3].metric("Fraud score (indicator)", f"{d['fraud_score']:.2f} ({d['fraud_label']})")
     cols[4].metric("Eligible amount", f"{d['eligible_amount_eur']:g} EUR" if d["eligible_amount_eur"] is not None else "-")
     st.text(d["explanation"])
     for err in d["errors"]:

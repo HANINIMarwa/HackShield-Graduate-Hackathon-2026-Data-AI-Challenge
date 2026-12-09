@@ -57,6 +57,19 @@ def _describe(error: ValidationError) -> str:
     return "claim data is invalid (" + "; ".join(parts) + ")"
 
 
+def _inside(base_dir: Path, name: str) -> bool:
+    """True when the attachment stays inside the data folder, the parent of `base_dir` (D40).
+
+    The synthetic claims point to `../sample-claim/...`, so siblings of `base_dir` are allowed; absolute paths
+    and `..` escapes beyond the data folder are not.
+    """
+    try:
+        root = Path(base_dir).resolve().parent
+        return (Path(base_dir) / name).resolve().is_relative_to(root)
+    except (OSError, ValueError):
+        return False
+
+
 def validate_claim(raw: Any, policies: list[Policy], base_dir: Path) -> ValidationResult:
     """Validate one raw claim (a dict, as read from claims.json) and locate its repair estimate.
 
@@ -86,7 +99,11 @@ def validate_claim(raw: Any, policies: list[Policy], base_dir: Path) -> Validati
         result.add_problem("unknown-policy", ErrorState.INVALID_INPUT,
                            f"policy '{result.claim.policy_id}' not found", f"{ref}#/policy_id")
 
-    suffixes = {a: Path(a).suffix.lower() for a in result.claim.attachments}
+    outside = [a for a in result.claim.attachments if not _inside(base_dir, a)]
+    if outside:
+        result.add_problem("unsafe-attachment-path", ErrorState.INVALID_INPUT,
+                           "attachment path outside the claim folder: " + ", ".join(outside), f"{ref}#/attachments")
+    suffixes = {a: Path(a).suffix.lower() for a in result.claim.attachments if a not in outside}
     unsupported = [a for a, s in suffixes.items() if s not in SUPPORTED_SUFFIXES]
     if unsupported:
         result.add_problem("unsupported-file", ErrorState.INVALID_INPUT,

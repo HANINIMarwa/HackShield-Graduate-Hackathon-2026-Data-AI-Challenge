@@ -20,6 +20,7 @@ _CITATION_RE = re.compile(f"{EVIDENCE_ID_PATTERN}|{CLAUSE_ID_PATTERN}")
 SourceType = Literal["form", "image", "pdf", "audio", "contract"]
 DecisionLabel = Literal["covered", "not_covered", "undetermined"]
 Route = Literal["automatic", "human_review", "fraud_review"]
+FraudLabel = Literal["low", "high", "unknown"]  # expected-results.json "fraud_risk" (D40)
 ConsistencyStatus = Literal["consistent", "ambiguous", "inconsistent"]
 
 
@@ -165,6 +166,7 @@ class Decision(BaseModel):
     decision: DecisionLabel
     route: Route
     fraud_score: float = Field(ge=0, le=1)
+    fraud_label: FraudLabel = "low"
     fraud_signals: list[str] = Field(default_factory=list)
     eligible_amount_eur: Optional[float] = Field(default=None, ge=0)
     citations: list[str] = Field(default_factory=list)

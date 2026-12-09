@@ -153,3 +153,13 @@ def test_result_json_names_the_rule_that_fired(results):
     fired = {claim_id: r.to_json_dict()["rule"]["id"] for claim_id, r in results.items()}
     assert fired == {"CLM-SYN-001": 5, "CLM-SYN-002": 1, "CLM-SYN-003": 4, "CLM-SYN-004": 2}
     assert "clause C-04" in results["CLM-SYN-003"].to_json_dict()["rule"]["name"]
+
+
+@pytest.mark.parametrize("claim_id", IDS)
+def test_fraud_label_follows_expected_results_except_the_known_false_positive(results, claim_id):
+    """D40: low / high / unknown. CLM-SYN-004 is the documented false positive (D10): score 0.8 -> high, label says low."""
+    label = results[claim_id].decision.fraud_label
+    if claim_id == "CLM-SYN-004":
+        assert label == "high" and EXPECTED[claim_id]["fraud_risk"] == "low"
+    else:
+        assert label == EXPECTED[claim_id]["fraud_risk"]

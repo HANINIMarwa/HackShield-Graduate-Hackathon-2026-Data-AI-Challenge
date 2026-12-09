@@ -18,7 +18,7 @@ from typing import Iterable, Optional
 from vericlaim.consistency import LATE_ESTIMATE_DAYS, attribute, evidence_ids_in, parse_date
 from vericlaim.evidence_store import invalid_citations
 from vericlaim.formatting import format_amount
-from vericlaim.models import Decision, DecisionLabel, ErrorRecord, ErrorState, Evidence, EvidenceStore, Route
+from vericlaim.models import Decision, DecisionLabel, FraudLabel, ErrorRecord, ErrorState, Evidence, EvidenceStore, Route
 
 FRAUD_REVIEW_THRESHOLD = 0.5
 MIN_CONFIDENCE = 0.6
@@ -26,6 +26,9 @@ STEP = "arbiter"
 
 # Incident type declared in the form -> coverage name in the policy (other types map to themselves).
 COVERAGE_FOR_INCIDENT = {"collision": "collision_damage"}
+# Incident types the rules know how to judge (the contract has C-01 collision and C-02 mechanical failure).
+# Any other type goes to a human instead of being denied automatically (D40).
+KNOWN_INCIDENT_TYPES = ("collision", "mechanical_failure")
 
 REQUIRED_EVIDENCES = (
     "ev-form-incident-date",
@@ -54,6 +57,13 @@ def _confidence(store: EvidenceStore, citations: Iterable[str]) -> float:
     return min(values) if values else 0.0
 
 
+def _fraud_label(store: EvidenceStore, citations: list[str]) -> FraudLabel:
+    """`unknown` when the evidences needed to judge fraud are missing (rule 1), else `high` from 0.5, else `low`."""
+    if "C-03" in citations:
+        return "unknown"
+    return "high" if store.fraud.score >= FRAUD_REVIEW_THRESHOLD else "low"
+
+
 def _result(store: EvidenceStore, decision: DecisionLabel, route: Route, citations: list[str],
             explanation: str, errors: list[ErrorRecord], amount: Optional[float] = None) -> Decision:
     """Build the Decision, citing only what exists in the store (D11) and applying the confidence floor."""
@@ -71,7 +81,7 @@ def _result(store: EvidenceStore, decision: DecisionLabel, route: Route, citatio
         explanation = f"Confidence {confidence:.2f} is below {MIN_CONFIDENCE}; a human must check this claim."
         errors.append(ErrorRecord(state=ErrorState.NEEDS_HUMAN_REVIEW, step=STEP, detail="low confidence"))
     return Decision(
-        claim_id=store.claim_id, decision=decision, route=route,
+        claim_id=store.claim_id, fraud_label=_fraud_label(store, citations), decision=decision, route=route,
         fraud_score=store.fraud.score, fraud_signals=list(store.fraud.signals),
         eligible_amount_eur=amount, citations=cited, confidence=round(confidence, 2),
         needs_human_review=route != "automatic", explanation=explanation, errors=errors,
@@ -85,11 +95,15 @@ def _rule_1_missing_evidence(store: EvidenceStore, errors: list[ErrorRecord]) ->
                   and e.attributes.get("state") in {s.value for s in BLOCKING_STATES}]
     missing = [i for i in REQUIRED_EVIDENCES if _find(store, i) is None]
     blocking = [e for e in errors if e.state in BLOCKING_STATES]
-    if not (validation or missing or blocking):
+    incident_type = attribute(store.evidences, "ev-form-incident-type", "incident_type")
+    unknown_type = _find(store, "ev-form-incident-type") is not None and incident_type not in KNOWN_INCIDENT_TYPES
+    if not (validation or missing or blocking or unknown_type):
         return None
     reasons = [e.attributes.get("detail") or e.claim for e in validation]
     reasons += [f"{e.state.value} in {e.step}" for e in blocking]
     reasons += [f"missing {i}" for i in missing]
+    if unknown_type:
+        reasons.append(f"unrecognised incident type '{incident_type}'")
     explanation = ("Required evidence is missing or unusable (" + "; ".join(reasons) + "). "
                    "Missing evidence does not prove fraud; a human must review the claim.")
     return _result(store, "undetermined", "human_review", ["C-03"] + [e.evidence_id for e in validation],

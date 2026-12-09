@@ -6,6 +6,7 @@
     "decision": "not_covered",
     "route": "automatic",
     "fraud_score": 0.8,
+    "fraud_label": "high",
     "fraud_signals": [
       "Indicator: declared amount 3100 EUR (ev-form-amount) and estimate amount 1850 EUR (ev-pdf-estimate-amount) differ by more than 15%.",
       "Indicator: estimate dated 2026-11-18 (ev-pdf-estimate-date) is before the incident date 2026-11-28 (ev-form-incident-date)."
@@ -205,23 +206,23 @@
     }
   },
   "timings_ms": {
-    "validation": 0.237,
-    "form": 0.912,
-    "estimate": 0.446,
-    "rag": 2.661,
-    "consistency": 0.75,
-    "fraud": 0.054,
-    "store": 0.11,
-    "arbiter": 0.234,
-    "citation_check": 2.65,
-    "rag_check": 0.821,
-    "total": 10.532
+    "validation": 0.303,
+    "form": 0.125,
+    "estimate": 0.242,
+    "rag": 0.095,
+    "consistency": 0.076,
+    "fraud": 0.112,
+    "store": 0.069,
+    "arbiter": 0.125,
+    "citation_check": 0.066,
+    "rag_check": 0.839,
+    "total": 2.453
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.237,
+      "duration_ms": 0.303,
       "output_ids": [],
       "summary": "0 problem(s)",
       "error": null
@@ -229,7 +230,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 0.912,
+      "duration_ms": 0.125,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -245,7 +246,7 @@
     {
       "step": "estimate",
       "status": "ok",
-      "duration_ms": 0.446,
+      "duration_ms": 0.242,
       "output_ids": [
         "ev-pdf-estimate-amount",
         "ev-pdf-estimate-date",
@@ -257,7 +258,7 @@
     {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 2.661,
+      "duration_ms": 0.095,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -265,7 +266,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 0.75,
+      "duration_ms": 0.076,
       "output_ids": [],
       "summary": "inconsistent, 2 issue(s)",
       "error": null
@@ -273,7 +274,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.054,
+      "duration_ms": 0.112,
       "output_ids": [],
       "summary": "score 0.8, 2 indicator(s)",
       "error": null
@@ -281,7 +282,7 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 0.11,
+      "duration_ms": 0.069,
       "output_ids": [],
       "summary": "15 evidences",
       "error": null
@@ -289,7 +290,7 @@
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.234,
+      "duration_ms": 0.125,
       "output_ids": [
         "C-02",
         "ev-form-incident-type",
@@ -301,7 +302,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 2.65,
+      "duration_ms": 0.066,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -309,7 +310,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 0.821,
+      "duration_ms": 0.839,
       "output_ids": [],
       "summary": "v1 agrees: True; v2 agrees: True",
       "error": null
