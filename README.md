@@ -24,12 +24,14 @@ pip install -e .
 **Windows** (PowerShell or cmd)
 
 ```bat
-python -m venv venv
+py -3.11 -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .
 ```
 
+`py -3.11` asks the Windows launcher for Python 3.11, even when an older `python` comes first on the PATH; if
+`python --version` already shows 3.11 or newer, `python -m venv venv` works too.
 In PowerShell, if activation is blocked, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
 once in that window, then `venv\Scripts\Activate.ps1`.
 

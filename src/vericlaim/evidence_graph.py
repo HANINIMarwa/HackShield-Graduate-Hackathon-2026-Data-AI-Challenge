@@ -149,6 +149,7 @@ def to_dot(graph: dict[str, Any]) -> str:
     for node in graph["nodes"]:
         colour = {"decision": "#bfdbfe", "rule": "#e9d5ff", "source": "#f3f4f6", "clause": _KIND_COLOURS["contract"]}.get(
             node["kind"], _KIND_COLOURS.get(node.get("source_type", ""), "#ffffff"))
-        lines.append(f'  "{_esc(node["id"])}" [label="{_esc(node["label"])}", shape={shapes[node["kind"]]}{', style="filled,rounded"' if node["kind"] in ("rule", "decision") else ""}, fillcolor="{colour}"];')
+        style = ', style="filled,rounded"' if node["kind"] in ("rule", "decision") else ""
+        lines.append(f'  "{_esc(node["id"])}" [label="{_esc(node["label"])}", shape={shapes[node["kind"]]}{style}, fillcolor="{colour}"];')
     lines += [f'  "{_esc(e["from"])}" -> "{_esc(e["to"])}";' for e in graph["edges"]]
     return "\n".join(lines + ["}"]) + "\n"
