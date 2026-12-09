@@ -31,14 +31,14 @@ def evidence_ids_in(issue: str) -> list[str]:
     return list(dict.fromkeys(_EVIDENCE_ID_IN_TEXT.findall(issue)))
 
 
-def _attr(evidences: list[Evidence], evidence_id: str, key: str):
+def attribute(evidences: list[Evidence], evidence_id: str, key: str):
     for ev in evidences:
         if ev.evidence_id == evidence_id:
             return ev.attributes.get(key)
     return None
 
 
-def _date(value) -> Optional[dt.date]:
+def parse_date(value) -> Optional[dt.date]:
     try:
         return dt.date.fromisoformat(value) if value else None
     except ValueError:
@@ -50,8 +50,8 @@ def audit(evidences: list[Evidence]) -> Consistency:
     hard: list[str] = []
     soft: list[str] = []
 
-    declared = _attr(evidences, "ev-form-amount", "amount_eur")
-    estimated = _attr(evidences, "ev-pdf-estimate-amount", "amount_eur")
+    declared = attribute(evidences, "ev-form-amount", "amount_eur")
+    estimated = attribute(evidences, "ev-pdf-estimate-amount", "amount_eur")
     if declared is not None and estimated is not None and estimated > 0:
         if abs(declared - estimated) / estimated > AMOUNT_TOLERANCE:
             hard.append(
@@ -59,8 +59,8 @@ def audit(evidences: list[Evidence]) -> Consistency:
                 f"{AMOUNT_TOLERANCE:.0%} from the estimate amount {estimated:g} EUR (ev-pdf-estimate-amount)."
             )
 
-    incident = _date(_attr(evidences, "ev-form-incident-date", "incident_date"))
-    estimate_day = _date(_attr(evidences, "ev-pdf-estimate-date", "estimate_date"))
+    incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))
+    estimate_day = parse_date(attribute(evidences, "ev-pdf-estimate-date", "estimate_date"))
     if incident and estimate_day:
         gap = (estimate_day - incident).days
         if gap < 0:
