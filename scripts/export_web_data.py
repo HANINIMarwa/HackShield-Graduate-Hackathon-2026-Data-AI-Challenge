@@ -155,6 +155,7 @@ def export(out: Path = OUT) -> dict[str, Any]:
                   + [claim_entry(case, source_roots(DEMO_RING), out) for case in demo_cases.values()],
         "metrics": _read(REPORTS / "metrics.json") if (REPORTS / "metrics.json").is_file() else None,
         "robustness": _read(REPORTS / "robustness.json") if (REPORTS / "robustness.json").is_file() else None,
+        "ring_metrics": _read(REPORTS / "ring_metrics.json") if (REPORTS / "ring_metrics.json").is_file() else None,
         "figures": figures,
         "known_limits": known_limits(),
     }

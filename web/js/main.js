@@ -1,26 +1,22 @@
-/* Router of the VeriClaim front-end. Pages are added here as they are built. */
-import { DATA, el, sheet, runLeave } from "./util.js";
-import { renderQueue } from "./queue.js";
-import { renderClaim } from "./claim.js";
-
+/* Router for the pro front-end: #/claims, #/claim/ID, #/results, #/rings, #/attack. Each page may return a cleanup. */
 const screen = document.getElementById("screen");
-
-async function render(hash) {
-  if (!DATA) return { view: sheet(el("h1", { text: "No data" }), el("p", { text: "Run python scripts/export_web_data.py from the repository root, then reload this page." })), tab: "" };
-  if (hash.startsWith("#/claim/")) return { view: renderClaim(decodeURIComponent(hash.slice(8))), tab: "claims", title: decodeURIComponent(hash.slice(8)) };
-  return { view: renderQueue(), tab: "claims", title: "claim queue" };
-}
-
+let leave = null;
+const PAGES = {
+  claims: async () => (await import("./queue.js")).renderQueue(screen),
+  claim: async (id) => { const c = window.VERICLAIM_DATA.claims.find((x) => x.claim_id === id);
+    if (!c) { screen.textContent = `No claim ${id} in the data.`; return null; } return (await import("./claim.js")).renderClaim(screen, c); },
+  results: async () => (await import("./results.js")).renderResults(screen),
+  rings: async () => (await import("./rings.js")).renderRings(screen),
+  attack: async () => (await import("./attack.js")).renderAttack(screen),
+};
 async function route() {
-  const hash = location.hash || "#/claims";
-  runLeave();
-  const { view, tab, title } = await render(hash);
-  document.querySelectorAll(".tabs a").forEach((a) => (a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  screen.replaceChildren(view);
-  document.title = `VeriClaim – ${title || "claims"}`;
+  if (leave) { leave(); leave = null; }
+  const [, page = "claims", id] = location.hash.split("/");
+  const name = PAGES[page] ? page : "claims";
+  screen.replaceChildren();
+  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (name === "claim" ? "claims" : name); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  const done = await PAGES[name](id);
+  if (typeof done === "function") leave = done;
   window.scrollTo(0, 0);
-  screen.focus({ preventScroll: true });
 }
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-window.addEventListener("hashchange", route);
-route();
+window.addEventListener("hashchange", route); route();

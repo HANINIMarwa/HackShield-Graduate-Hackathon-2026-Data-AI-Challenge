@@ -11,8 +11,8 @@ h1, h2, h3, p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .app { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
-.rail { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1rem;
-  border-right: 1px solid var(--line); background: var(--surface); }
+.rail { align-self: stretch; border-right: 1px solid var(--line); background: var(--surface); }
+.rail-in { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.5rem; font-weight: 650; font-size: var(--t2); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
 .brand-mark { width: 1.6rem; height: 1.6rem; border-radius: 7px; background: var(--ink); display: grid; place-items: center; }
 .brand-mark svg { width: 1rem; height: 1rem; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -53,7 +53,8 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 960px) {
   .app { grid-template-columns: 1fr; }
-  .rail { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail { border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail-in { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; }
   .nav { flex-direction: row; } .rail-foot { display: none; }
   .topbar, #screen { padding-left: 1rem; padding-right: 1rem; }
 }

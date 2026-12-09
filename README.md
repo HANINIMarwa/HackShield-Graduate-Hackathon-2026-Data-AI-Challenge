@@ -37,9 +37,8 @@ once in that window, then `venv\Scripts\Activate.ps1`.
 
 ## Run
 
-**Web front-end (new, in progress):** `python scripts/serve_web.py`, then open http://localhost:8000/next.html (it replaces
-`index.html` once the results page is built; the first web demo stays as `index.html`). It must be served: opening the
-file directly shows a banner with this command. Streamlit stays as the fallback and the place to approve or override.
+**Web front-end:** `python scripts/serve_web.py`, then open http://localhost:8000 (pages: claims, claim file with a 3D x-ray car and the trail from decision to source line, rings explorer in 3D, results with a threshold reading aid, Attack lab that runs the real pipeline). It must be served: opening the
+file directly shows a banner with this command. With `python -m http.server 8000 --directory web` everything works except the live Attack lab, which then replays the stored results. The first web demo is still at `/legacy.html`. Streamlit stays as the fallback and the place to approve or override.
 
 
 ```bash
@@ -88,7 +87,7 @@ python scripts/export_web_data.py
 python -m http.server 8000 --directory web
 ```
 
-Then open http://localhost:8000. Opening `web/index.html` directly from disk also works. To approve or override a
+Then open http://localhost:8000 (the first demo: `/legacy.html`, which also opens from disk). To approve or override a
 decision, use the Streamlit portal above.
 
 ## Test

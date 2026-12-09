@@ -3,15 +3,21 @@
     python scripts/serve_web.py            # then open http://localhost:8000
     python scripts/serve_web.py --port 8010 --open
 
-Static files only, from the `web/` folder; the server listens on 127.0.0.1 (never on the network) and refuses
-anything outside `web/`. Plain `python -m http.server 8000 --directory web` serves the same pages. No dependency.
+Static files from the `web/` folder, plus one endpoint for the Attack lab: `POST /api/attack` with
+`{"attack": <one of the 12 names in scripts/attack.py>, "claim": <a dev claim id>}`. It runs the real pipeline on a
+perturbed copy of that claim in a temporary folder (never in data/) and returns the verdicts. The server listens on
+127.0.0.1 only, accepts only a localhost Host header (against DNS rebinding) and refuses any other attack name.
+Plain `python -m http.server 8000 --directory web` serves the same pages, without the live Attack lab (the page then
+replays the stored 230 results). No dependency.
 """
 from __future__ import annotations
 
 import argparse
 import functools
 import http.server
+import json
 import sys
+import tempfile
 import threading
 import webbrowser
 from pathlib import Path
@@ -19,6 +25,7 @@ from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
+SCRIPTS = ROOT / "scripts"
 HOST = "127.0.0.1"
 
 
@@ -30,6 +37,39 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
         pass
+
+    def _reply(self, status: int, body: dict) -> None:
+        data = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self) -> None:  # noqa: N802
+        """`POST /api/attack`: run one whitelisted attack on one dev claim; nothing else is accepted."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if host not in ("127.0.0.1", "localhost"):
+            return self._reply(403, {"error": "this endpoint answers on localhost only"})
+        if self.path != "/api/attack":
+            return self._reply(404, {"error": "not found"})
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 2048 or "json" not in (self.headers.get("Content-Type") or ""):
+                raise ValueError("expected a small JSON body")
+            body = json.loads(self.rfile.read(length))
+            name, claim = str(body["attack"]), str(body["claim"])
+        except (ValueError, KeyError, TypeError):
+            return self._reply(400, {"error": 'send {"attack": "...", "claim": "CLM-SYN-001"} as JSON'})
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import attack as lab  # noqa: PLC0415 - heavy import, only when the lab is used
+        try:
+            with tempfile.TemporaryDirectory(prefix="vericlaim-attack-") as work:
+                return self._reply(200, lab.run_attack(name, claim, Path(work)))
+        except ValueError as exc:
+            return self._reply(400, {"error": str(exc)})
 
 
 def make_server(port: int = 8000, directory: Path = WEB) -> http.server.ThreadingHTTPServer:

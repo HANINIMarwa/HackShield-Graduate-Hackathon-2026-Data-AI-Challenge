@@ -47,7 +47,7 @@ def test_results_screen_data_is_copied_unchanged(exported):
 
 def test_every_file_the_page_loads_exists(exported):
     out, data = exported
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+    html = (WEB / "legacy.html").read_text(encoding="utf-8")
     refs = re.findall(r'(?:src|href)="([^"#:]+)"', html)
     assert "data/data.js" in refs
     for ref in refs:
@@ -88,7 +88,7 @@ def test_no_personal_data_or_absolute_path_in_the_export(exported):
 
 def test_disclaimer_is_on_every_screen():
     js = (WEB / "app.js").read_text(encoding="utf-8")
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+    html = (WEB / "legacy.html").read_text(encoding="utf-8")
     assert "Prototype, not a real insurance decision" in html  # one band, outside the screens, always visible
     assert "innerHTML" not in js  # claim text is inserted as text, never as HTML
 

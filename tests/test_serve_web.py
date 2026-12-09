@@ -41,7 +41,7 @@ def test_listens_on_the_loopback_only():
 
 
 def test_serves_pages_modules_and_data_with_the_right_types(base):
-    status, kind, body = _get(base + "/next.html")
+    status, kind, body = _get(base + "/index.html")
     assert status == 200 and b"VeriClaim" in body
     assert _get(base + "/js/main.js")[1].startswith("text/javascript")
     assert _get(base + "/data/data.js")[0] == 200
@@ -61,3 +61,33 @@ def test_busy_port_is_reported_not_raised(capsys):
         assert "cannot listen" in capsys.readouterr().err
     finally:
         server.server_close()
+
+
+def _post(url, body, headers=None):
+    import json
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **(headers or {})}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.status, json.loads(response.read())
+    except urllib.error.HTTPError as err:
+        return err.code, json.loads(err.read())
+
+
+def test_attack_endpoint_runs_a_whitelisted_attack_in_a_temp_folder(base):
+    before = sorted(p.name for p in (ROOT / "data" / "synthetic-dataset").iterdir())
+    status, body = _post(base + "/api/attack", {"attack": "shift_incident_date", "claim": "CLM-SYN-001"})
+    assert status == 200 and body["n"] == body["handled"] > 0 and body["before"]["decision"] == "covered"
+    assert {"variant", "outcome", "handled"} <= set(body["rows"][0])
+    assert sorted(p.name for p in (ROOT / "data" / "synthetic-dataset").iterdir()) == before  # nothing written into data/
+
+
+@pytest.mark.parametrize("body", [{"attack": "rm -rf /", "claim": "CLM-SYN-001"}, {"attack": "shift_incident_date", "claim": "../../etc"},
+                                  {"attack": "shift_incident_date"}, {}])
+def test_attack_endpoint_refuses_anything_off_the_whitelist(base, body):
+    status, answer = _post(base + "/api/attack", body)
+    assert status == 400 and "error" in answer
+
+
+def test_attack_endpoint_refuses_a_foreign_host_and_other_paths(base):
+    assert _post(base + "/api/attack", {"attack": "shift_incident_date", "claim": "CLM-SYN-001"}, {"Host": "evil.example"})[0] == 403
+    assert _post(base + "/api/other", {})[0] == 404

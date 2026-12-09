@@ -1,157 +1,120 @@
-/* The claim file: decision, where each source puts the damage, the evidence trail, media, ring, counterfactual, letter. */
-import { DATA, el, svgEl, stamp, meter, eur, human, field, sheet, onLeave } from "./util.js";
-import { constat2d, sourceList, sourcesOf, disagreements } from "./constat2d.js";
-import { trail } from "./trail.js";
+/* Claim file: the verdict is the hero; below it the traceability trail (decision, rule, evidence, source line) is the star. */
+import { mountCar } from "./car.js";
+import { DATA, h, s, ROUTE, DECISION, badge, plain, money, fixed, meter, ruleLine, clauses, FIX_LABEL, sideWords, shortSides, pageTitle } from "./ui.js";
 
-function counterfactual(cf) {
-  if (!cf) return el("p", { text: "No counterfactual for this claim." });
-  const parts = [el("h3", { text: "What would change this decision" }), el("p", { class: "ink", text: cf.sentence })];
-  if (cf.edits && cf.edits.length) {
-    parts.push(el("table", { class: "edits" },
-      el("thead", {}, el("tr", {}, ["Evidence", "Now", "Would need"].map((h) => el("th", { scope: "col", text: h })))),
-      el("tbody", {}, cf.edits.map((e) => el("tr", {}, el("td", { text: e.evidence_id }), el("td", { text: String(e.old) }), el("td", { text: String(e.new) }))))));
-  }
-  if (cf.new_decision) {
-    parts.push(el("p", {}, "Then: ", stamp(cf.new_decision.decision, "Decision"), " ", stamp(cf.new_decision.route, "Route"),
-      cf.new_decision.eligible_amount_eur !== null ? ` ${eur(cf.new_decision.eligible_amount_eur)}` : ""));
-  }
-  return el("div", { class: "copy canary" }, parts);
+function sourcesOf(z) {
+  const out = [];
+  if (z.declared) out.push({ key: "declared", title: "Form", evidence: z.declared.evidence, sides: z.declared.sides });
+  (z.photos || []).forEach((p) => p.damaged && out.push({ key: "photo", title: "Photo", evidence: p.evidence, sides: p.sides }));
+  if (z.voice) out.push({ key: "voice", title: "Voice", evidence: z.voice.evidence, sides: z.voice.sides });
+  if (z.estimate) out.push({ key: "estimate", title: "Estimate", evidence: z.estimate.evidence, sides: z.estimate.sides });
+  return out.map((x) => ({ ...x, words: sideWords(x.sides), short: shortSides(x.sides) }));
+}
+function bullets(decision) {
+  const text = decision.explanation.replace(/^.*?Indicators are not proof of fraud\.\s*/, "");
+  let found = text.split(/(?<=\.)\s+(?=[A-Z])/).filter((x) => /ev-/.test(x) && !/^Indicator, not proof/.test(x));
+  const lateral = found.filter((x) => /different lateral side/.test(x));
+  found = found.filter((x) => !lateral.includes(x) || x === lateral[0]);
+  const ring = found.find((x) => /ev-network-ring/.test(x));
+  if (ring && found.indexOf(ring) > 2) found.splice(2, 1, found.splice(found.indexOf(ring), 1)[0]);
+  return found.slice(0, 3).map((x) => {
+    const clean = plain(x.replace(/\s*Indicator, not proof\./, "").replace(/^Indicator:\s*/, ""));
+    return { text: clean.charAt(0).toUpperCase() + clean.slice(1), ids: [...new Set(x.match(/ev-[a-z-]+/g) || [])] };
+  });
+}
+function verdict(c, sources) {
+  const photo = sources.find((x) => x.key === "photo"), form = sources.find((x) => x.key === "declared");
+  const past = c.network && c.network.nodes.length > 1 ? c.network.nodes.length - 1 : 0, ring = past ? `, and the claimant is linked to ${past} past claims` : "";
+  if (photo && form && photo.short !== form.short) return `Held for review: the form says ${form.short}, the photo shows ${photo.short}${ring}.`;
+  const d = c.decision;
+  if (d.route === "automatic") return d.decision === "covered" ? `Covered: ${money(d.eligible_amount_eur)} eligible after the deductible.` : `Not covered: the contract excludes this claim.`;
+  return `${ROUTE[d.route]}: ${DECISION[d.decision].toLowerCase()} at fraud score ${fixed(d.fraud_score)}${ring}.`;
+}
+/* The audio is fetched as a blob so its length shows whatever the static server (plain http.server has no byte ranges). */
+function voice(file) {
+  const audio = h("audio", { controls: true, preload: "metadata", "aria-label": "Voice statement" });
+  fetch(`data/${file}`).then((r) => r.blob()).then((b) => { audio.src = URL.createObjectURL(b); }).catch(() => { audio.src = `data/${file}`; });
+  return audio;
 }
 
-function knownLimits() {
-  return el("details", { class: "copy pink" }, el("summary", { text: `Known limits of this prototype (${DATA.known_limits.length})` }),
-    el("ul", {}, DATA.known_limits.map((t) => el("li", { text: t }))));
-}
+export async function renderClaim(root, c) {
+  pageTitle([{ text: "Claims", href: "#/claims" }, { text: c.claim_id }]);
+  const d = c.decision, sources = sourcesOf(c.zones), chains = c.graph.chains, byId = new Map(chains.map((x) => [x.citation, x]));
+  let car = null, selected = null;
+  const rows = new Map(), chips = new Set();
+  const kindOf = (id) => (sources.find((x) => x.evidence === id) || {}).key;
+  const path = h("ol", { class: "path", "aria-label": "Path from the decision to the source line" });
+  const drawPath = (id) => {
+    const x = byId.get(id || (chains.find((k) => !k.citation.startsWith("C-")) || chains[0]).citation), src = x.source;
+    const nodes = [["Decision", `${DECISION[d.decision]}, ${ROUTE[d.route].toLowerCase()}`], ["Rule", `Rule ${c.rule.id}`], ["Evidence", x.citation], ["Source", src.found ? `${src.file}${src.line_no ? ` · line ${src.line_no}` : ""}` : "not located"]];
+    path.replaceChildren(...nodes.map(([k, v], i) => h("li", {}, h("span", { class: "k" }, k), h("span", { class: "v" + (i === 2 || i === 3 ? " mono" : "") }, v))));
+  };
+  const select = (id) => {
+    selected = selected === id ? null : id;
+    chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === selected)));
+    rows.forEach((r, k) => { r.toggleAttribute("data-open", k === selected); r.querySelector(".trail-main").setAttribute("aria-expanded", String(k === selected)); });
+    drawPath(selected); car && car.highlight(selected && sources.some((x) => x.evidence === selected) ? selected : null);
+    if (selected && rows.get(selected)) rows.get(selected).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  const chip = (id) => { const b = h("button", { class: "chip", type: "button", "data-id": id, "data-kind": kindOf(id) || "", "aria-pressed": "false", onclick: () => select(id) }, id); chips.add(b); return b; };
 
-function ringGraph(net) {
-  const n = net.nodes.length, size = 360, cx = size / 2, cy = size / 2, r = 125;
-  const pos = new Map(net.nodes.map((node, i) => {
-    const a = (2 * Math.PI * i) / n - Math.PI / 2;
-    return [node.id, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }];
-  }));
-  const svg = svgEl("svg", { viewBox: `0 0 ${size} ${size}`, class: "ring-graph", role: "img", "aria-labelledby": "ring-title ring-desc" });
-  const title = svgEl("title", { id: "ring-title" }); title.textContent = "Linked past claims";
-  const desc = svgEl("desc", { id: "ring-desc" }); desc.textContent = `${n} claims linked pairwise by shared identifier types. Listed beside the drawing.`;
-  svg.append(title, desc);
-  for (const e of net.edges) {
-    const a = pos.get(e.a), b = pos.get(e.b);
-    svg.append(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "ring-edge" }));
-  }
-  for (const node of net.nodes) {
-    const p = pos.get(node.id);
-    svg.append(svgEl("circle", { cx: p.x, cy: p.y, r: 9, class: node.focus ? "ring-node focus" : "ring-node" }));
-    const label = svgEl("text", { x: p.x, y: p.y + (p.y < cy ? -15 : 24), "text-anchor": "middle", class: "ring-label" });
-    label.textContent = node.id;
-    svg.append(label);
-  }
-  return svg;
-}
+  /* header + hero */
+  const head = h("header", { class: "claim-head" },
+    h("div", {}, h("h1", {}, c.claim_id), h("p", { class: "muted" }, "Auto policy · collision damage")),
+    h("div", { class: "head-status" }, badge(d.decision, DECISION[d.decision]), badge(d.route, ROUTE[d.route]), meter(d.fraud_score)));
+  const facts = [["Confidence", `${Math.round(d.confidence * 100)}%`], ["Eligible amount", money(d.eligible_amount_eur)], ["Processing time", `${Math.round(c.timings_ms.total)} ms`], ["Needs a person", d.needs_human_review ? "Yes" : "No"]];
+  const summary = h("section", { class: "panel summary" },
+    h("p", { class: "rule-line" }, h("span", { class: "mono" }, ruleLine(c)), h("span", { class: "muted" }, plain(c.rule.name))),
+    h("h2", { class: "verdict" }, verdict(c, sources)),
+    h("p", { class: "disagree" }, sources.map((x) => h("span", { class: "src", "data-kind": x.key }, h("i"), `${x.title}: `, h("b", {}, x.short)))),
+    h("ul", { class: "why" }, bullets(d).map((b) => h("li", {}, h("span", {}, b.text), h("span", { class: "ids" }, b.ids.map(chip))))),
+    h("dl", { class: "facts" }, facts.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
 
-function ringSection(net) {
-  if (!net) return null;
-  return el("div", {},
-    el("h2", { text: "Linked past claims" }),
-    el("p", { class: "muted" }, "Past claims of the insurer linked to this one pairwise by at least two shared identifier types, one of them strong (bank account, witness or plate). ",
-      "An indicator, not proof. Identifiers are pseudonymised: only their types are shown. The claim being decided is in red."),
-    el("div", { class: "ring-box" }, ringGraph(net),
-      el("ul", { class: "ring-list" }, net.edges.map((e) => el("li", { text: `${e.a} and ${e.b}: ${e.types.map(human).join(", ")}` })))));
-}
+  const stage = h("div", { class: "stage-canvas" });
+  const tourBtn = h("button", { type: "button", class: "btn", onclick: () => car && car.tour((id) => chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)))) }, "Compare sources");
+  const resetBtn = h("button", { type: "button", class: "btn ghost", onclick: () => { if (selected) select(selected); car && car.reset(); } }, "Reset view");
+  const stagePanel = h("section", { class: "stage" }, stage, h("div", { class: "stage-bar" },
+    h("p", { class: "muted" }, "X-ray view: drag to turn, click a mark for its evidence. Only sides are drawn, the evidence holds no exact spot."), h("div", { class: "stage-actions" }, tourBtn, resetBtn)));
 
-function householdNote(h) {
-  if (!h) return null;
-  return el("p", { class: "household copy canary" }, el("strong", { text: "Household context, no fraud score. " }), h.text);
-}
+  /* traceability */
+  const trailRows = d.citations.map((id) => {
+    const x = byId.get(id), src = x && x.source, ev = x && x.evidence, clause = id.startsWith("C-");
+    const where = src && src.found ? `${src.file}${src.line_no ? ` · line ${src.line_no}` : ""}` : "not located";
+    const lines = src && src.found ? [...(src.context || []).filter((l) => l.line_no < src.line_no), { line_no: src.line_no, text: src.text, hit: true }, ...(src.context || []).filter((l) => l.line_no > src.line_no)] : [];
+    const quote = h("div", { class: "quote" }, src && src.thumbnail ? h("img", { class: "thumb", src: `data/${src.thumbnail}`, alt: "Photo of the damage", width: 96, height: 72 }) : null,
+      h("div", { class: "code" }, lines.length ? lines.map((l) => h("div", { class: l.hit ? "ln hit" : "ln" }, h("span", { class: "no" }, l.line_no ?? ""), h("span", {}, l.text))) : h("div", { class: "ln hit" }, h("span", { class: "no" }), h("span", {}, src && src.text ? src.text : "No source line."))),
+      ev && ev.source_type === "audio" ? voice(c.media.voice.file) : null);
+    const row = h("li", { class: "trail-row", "data-kind": kindOf(id) || (clause ? "clause" : "other") },
+      h("button", { type: "button", class: "trail-main", "aria-expanded": "false", onclick: () => select(id) },
+        h("span", { class: "mono id" }, id), h("span", { class: "claim-text" }, plain(clause ? (src && src.text ? src.text.replace(/^## /, "") : id) : ev ? ev.claim : id)), h("span", { class: "mono where" }, where)),
+      h("div", { class: "trail-detail" }, quote));
+    rows.set(id, row); return row;
+  });
+  const trail = h("section", { class: "sec trace" }, h("h2", {}, "How we got here"), h("p", { class: "muted" }, "Every citation, from the decision down to the line it comes from. Click one to open it."), path,
+    h("div", { class: "trail-head", "aria-hidden": "true" }, h("span", {}, "Citation"), h("span", {}, "What it says"), h("span", {}, "Source")), h("ol", { class: "trail-list" }, trailRows));
+  drawPath(null);
 
-function mediaSection(c) {
-  const m = c.media || { photos: [], voice: null };
-  if (!m.photos.length && !m.voice) return null;
-  const parts = [el("h2", { text: "Photo and voice statement" })];
-  parts.push(el("div", { class: "media" },
-    m.photos.map((p) => el("figure", {}, el("img", { src: `data/${p.file}`, alt: `Damage drawing: ${p.caption}` }), el("figcaption", { text: p.caption }))),
-    m.voice ? el("div", {},
-      el("p", { class: "muted small", text: `Transcript by engine "${m.voice.engine}". The transcript is evidence, never a decision.` }),
-      el("p", { class: "transcript", text: m.voice.transcript }),
-      m.voice.file ? el("audio", { controls: true, preload: "none", src: `data/${m.voice.file}`, "aria-label": "Voice statement" }) : null) : null));
-  return el("div", {}, parts);
-}
+  /* counterfactual */
+  const cf = c.counterfactual, tried = cf.tried || [];
+  const counter = h("section", { class: "sec" }, h("h2", {}, "What would change this?"), h("p", { class: "cf-sentence" }, plain(cf.sentence)),
+    tried.length ? h("table", { class: "cf-table" }, h("caption", { class: "visually-hidden" }, "Effect of each single fix on the fraud score"),
+      h("thead", {}, h("tr", {}, h("th", {}, "If this were fixed"), h("th", {}, "Fraud score"), h("th", {}, "Route"))),
+      h("tbody", {}, tried.map((t) => h("tr", {}, h("td", {}, FIX_LABEL[t.evidence_id] || t.evidence_id), h("td", { class: "num" }, `${fixed(d.fraud_score)} to ${fixed(t.fraud_score_after)}`), h("td", {}, ROUTE[t.route_after]))),
+        cf.all_fixes ? h("tr", { class: "all" }, h("td", {}, "All of them together"), h("td", { class: "num" }, `${fixed(d.fraud_score)} to ${fixed(cf.all_fixes.fraud_score_after)}`), h("td", {}, ROUTE[cf.all_fixes.route_after])) : null)) : null);
 
-export function renderClaim(id) {
-  const c = DATA.claims.find((x) => x.claim_id === id);
-  if (!c) return sheet(el("h1", { text: "Claim not found" }), el("p", {}, `No claim ${id} in this export. `, el("a", { href: "#/claims", text: "Back to the claim queue" }), "."));
-  const d = c.decision, store = c.evidence_store;
-  const signals = d.fraud_signals.length ? d.fraud_signals : ["No fraud indicator."];
-  const issues = store.consistency ? store.consistency.issues : [];
+  /* material: photo, voice, letter, limits */
+  const m = c.media, net = c.network;
+  const material = h("section", { class: "sec" }, h("h2", {}, "Documents"),
+    m.photos.length ? h("div", { class: "doc" }, h("img", { class: "thumb big", src: `data/${m.photos[0].file}`, alt: "Photo of the damage", width: 160, height: 120 }), h("p", { class: "muted" }, plain(m.photos[0].caption.replace(/^ev-[a-z-]+:\s*/, "")))) : null,
+    m.voice ? h("div", { class: "doc voice-doc" }, h("p", { class: "doc-title" }, "Voice statement"), voice(m.voice.file), h("blockquote", {}, m.voice.transcript)) : null,
+    net && net.nodes.length > 1 ? h("div", { class: "doc" }, h("p", { class: "doc-title" }, `Linked to ${net.nodes.length - 1} past claims`), h("p", { class: "muted" }, "They share a bank account and a phone with this claim. A link is an indicator, not proof."),
+      h("p", { class: "mono ids-line" }, net.nodes.filter((n) => !n.focus).map((n) => n.id).join("  "))) : null);
+  const letter = h("details", { class: "sec fold" }, h("summary", {}, "Letter draft", h("span", { class: "muted" }, " · customer-safe, for a person to review")), h("pre", { class: "letter" }, c.letter));
+  const limits = h("details", { class: "sec fold" }, h("summary", {}, "Known limits"), h("ul", { class: "limits" }, DATA.known_limits.map((x) => h("li", {}, x.replace(/`/g, "")))));
 
-  const view = { flat: null, car: null };   // the two drawings of the same marks
-  const t = trail(c, (evidenceId) => { view.flat.highlight(evidenceId); if (view.car) view.car.highlight(evidenceId); sources.press(evidenceId); });
-  const pick = (evidenceId) => t.selectEvidence(evidenceId);
-  view.flat = constat2d(c.zones, pick);
-  const sources = sourceList(c.zones, pick);
-  const disagree = disagreements(sourcesOf(c.zones)).length > 0;
-  const hasZones = c.zones.declared || c.zones.photos.length || c.zones.voice || c.zones.estimate;
-  let sourcesBlock = null;
-  if (hasZones) {
-    const stage = el("div", { class: "stage", "aria-live": "polite" });
-    const flatBox = el("div", { class: "flat" }, view.flat.svg);
-    const tabs = [["3d", "3D view"], ["flat", "Flat diagram"]].map(([key, label]) =>
-      el("button", { type: "button", "aria-pressed": "false", onclick: () => show(key) }, label));
-    const compare = el("button", { type: "button", class: "plain compare", onclick: playTour }, "Compare sources");
-    const reset = el("button", { type: "button", class: "plain", onclick: () => view.car && view.car.reset() }, "Reset view");
-    function playTour() { if (view.car) { show("3d"); view.car.tour((id) => { view.flat.highlight(id); sources.press(id); }); } }
-    function show(key) {
-      tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(["3d", "flat"][i] === key)));
-      stage.dataset.mode = key; reset.hidden = compare.hidden = key !== "3d";
-    }
-    const note = el("p", { class: "small muted figure-note", text: "Drag to turn the car, scroll to zoom. Only sides are drawn: the evidence does not hold the exact spot. Photos are SVG drawings, a stand-in for real photos." });
-    const car = el("div", { class: "car3d", "data-ready": "false" });
-    stage.append(car, flatBox);
-    show("flat");
-    import("./car3d.js").then((m) => m.mountCar3d(car, c.zones, pick)).then((mounted) => {
-      if (!mounted) return;
-      view.car = mounted; onLeave(() => mounted.dispose());
-      car.dataset.ready = "true"; show("3d");
-      if (disagree && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(playTour, 700);   // the one moment of motion
-    }).catch(() => { /* WebGL or modules unavailable: the flat diagram stays */ });
-    sourcesBlock = el("div", {},
-      el("h2", { text: "Where each source puts the damage" }),
-      el("p", { class: "muted" }, "Front of the car to the right in 3D, at the top in the flat diagram. Select a mark or a source to read its evidence."),
-      el("div", { class: "constat" },
-        el("div", {}, el("div", { class: "view-tabs", role: "group", "aria-label": "Drawing" }, ...tabs, compare, reset), el("figure", { class: "constat-figure" }, stage), note),
-        el("div", {}, sources.list, sources.verdict)));
-  }
-
-  const node = sheet(
-    el("p", { class: "small crumbs" }, el("a", { href: "#/claims", text: "Claim queue" }), ` / ${c.claim_id}`),
-    el("h1", { text: c.claim_id }),
-    el("div", { class: "stamp-row" }, stamp(d.decision, "Decision"), stamp(d.route, "Route")),
-    el("div", { class: "fields" },
-      field("Fraud indicator", meter(d.fraud_score)),
-      field("Eligible amount", eur(d.eligible_amount_eur)),
-      field("Confidence", d.confidence === null ? "–" : d.confidence.toFixed(2)),
-      field("Needs a person", d.needs_human_review ? "Yes" : "No"),
-      field("Processing time", c.timings_ms && c.timings_ms.total !== undefined ? `${c.timings_ms.total.toFixed(1)} ms` : "–")),
-    el("p", { class: "explanation", text: d.explanation }),
-    sourcesBlock,
-    el("h2", { text: "Evidence trail" }),
-    el("p", { class: "muted" }, "Every citation of the decision, the rule that used it, and the line of the document it comes from. Select a citation to read it."),
-    ...t.nodes,
-    mediaSection(c),
-    ringSection(c.network),
-    householdNote(c.household),
-    el("div", { class: "columns" },
-      el("div", {},
-        el("h3", { text: "Fraud indicators (not proof of fraud)" }),
-        el("ul", { class: "signals" }, signals.map((s) => el("li", { text: s }))),
-        issues.length ? el("h3", { style: "margin-top:1.25rem", text: `Consistency: ${store.consistency.status}` }) : null,
-        issues.length ? el("ul", { class: "signals" }, issues.map((s) => el("li", { text: s }))) : null,
-        d.errors && d.errors.length ? el("h3", { style: "margin-top:1.25rem", text: "Error states" }) : null,
-        d.errors && d.errors.length ? el("ul", { class: "signals" }, d.errors.map((e) => el("li", { text: `${e.step}: ${e.state}${e.detail ? `, ${e.detail}` : ""}` }))) : null),
-      counterfactual(c.counterfactual)),
-    el("h2", { text: "Letter draft" }),
-    el("p", { class: "muted small", text: "Drafted from the decision and its citations. A person checks and sends it." }),
-    el("pre", { class: "letter", text: c.letter }),
-    el("h2", { text: "Limits" }),
-    knownLimits());
-  node.classList.add("triplicate");
-  return node;
+  root.append(head, h("div", { class: "hero" }, summary, stagePanel), trail, h("div", { class: "lower" }, h("div", {}, counter, letter, limits), material));
+  car = await mountCar(stage, sources, select);
+  if (!car) { stage.replaceChildren(h("p", { class: "muted pad" }, "3D is not available in this browser. The chips above say the same in words.")); tourBtn.hidden = resetBtn.hidden = true; }
+  else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && new Set(sources.map((x) => x.short)).size > 1) setTimeout(() => car && car.tour((id) => chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)))), 900);
+  return () => car && car.dispose();
 }

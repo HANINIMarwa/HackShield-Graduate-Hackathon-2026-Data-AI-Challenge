@@ -1,5 +1,6 @@
-"""The new web front-end (web/js, web/css, next.html): static rules, and a real browser run when Playwright is installed."""
+"""The web front-end (web/index.html, web/js, web/css): static rules, and real-browser runs when Playwright is installed."""
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -7,11 +8,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-SOURCES = sorted([*(WEB / "js").glob("*.js"), *(WEB / "css").glob("*.css"), WEB / "next.html"])
+SOURCES = sorted([*(WEB / "js").glob("*.js"), *(WEB / "css").glob("*.css"), WEB / "index.html"])
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-↪⌀-⏿]")
 
 
-def test_no_emoji_and_no_html_injection_in_the_new_front_end():
+def test_no_emoji_and_no_html_injection_in_the_front_end():
     assert SOURCES
     for path in SOURCES:
         text = path.read_text(encoding="utf-8")
@@ -20,28 +21,51 @@ def test_no_emoji_and_no_html_injection_in_the_new_front_end():
             assert "innerHTML" not in text and "insertAdjacentHTML" not in text and "eval(" not in text, path.name
 
 
-def test_every_file_the_new_page_loads_exists_and_nothing_comes_from_the_network():
-    html = (WEB / "next.html").read_text(encoding="utf-8")
+def test_every_file_the_page_loads_exists_and_nothing_comes_from_the_network():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
     for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html):
-        if not ref.startswith("index.html"):
-            assert (WEB / ref).is_file(), ref
+        assert (WEB / ref).is_file(), ref
     for path in SOURCES:
         assert not re.search(r"https?://(?!www\.w3\.org|localhost)", path.read_text(encoding="utf-8")), f"remote URL in {path.name}"
     for path in (WEB / "js").glob("*.js"):
-        for ref in re.findall(r'from "(\./[^"]+)"', path.read_text(encoding="utf-8")):
+        for ref in re.findall(r'(?:from|import\()\s*"(\./[^"]+)"', path.read_text(encoding="utf-8")):
             assert (path.parent / ref).is_file(), f"{path.name} imports {ref}"
     css = "".join(p.read_text(encoding="utf-8") for p in (WEB / "css").glob("*.css"))
     for font in re.findall(r'url\("\.\./([^"]+)"\)', css):
         assert (WEB / font).is_file(), font
+    assert (WEB / "fonts" / "geist" / "OFL.txt").is_file()
+
+
+def test_three_js_is_vendored_and_mapped_for_offline_use():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    mapping = json.loads(re.search(r'<script type="importmap">(.*?)</script>', html, re.S).group(1))["imports"]
+    assert (WEB / mapping["three"]).is_file() and (WEB / mapping["three/addons/"] / "OrbitControls.js").is_file()
+    assert (WEB / mapping["three/addons/"] / "RoomEnvironment.js").is_file() and (WEB / "vendor" / "three" / "LICENSE").is_file()
 
 
 def test_opening_from_disk_shows_a_clear_banner_with_the_command():
-    html = (WEB / "next.html").read_text(encoding="utf-8")
+    html = (WEB / "index.html").read_text(encoding="utf-8")
     assert 'location.protocol === "file:"' in html and "python scripts/serve_web.py" in html and 'role="alert"' in html
 
 
-def test_legacy_demo_files_are_untouched():
-    assert (WEB / "app.js").is_file() and (WEB / "styles.css").is_file()  # Marwa's version stays reachable
+def test_the_first_demo_stays_reachable_and_untouched():
+    legacy = (WEB / "legacy.html").read_text(encoding="utf-8")
+    assert "app.js" in legacy and "styles.css" in legacy and (WEB / "app.js").is_file() and (WEB / "styles.css").is_file()
+
+
+def test_source_colours_are_the_same_in_css_and_in_the_3d_car():
+    css = (WEB / "css" / "tokens.css").read_text(encoding="utf-8")
+    car = (WEB / "js" / "car.js").read_text(encoding="utf-8")
+    for token, key in (("--src-form", "declared"), ("--src-photo", "photo"), ("--src-voice", "voice"), ("--src-estimate", "estimate")):
+        color = re.search(rf"{token}:\s*(#[0-9a-fA-F]{{6}})", css).group(1).lower()
+        assert re.search(rf'{key}: "{color}"', car.lower()), f"{key} differs between tokens.css and car.js"
+
+
+def test_the_network_export_holds_no_pseudonym_or_identifier():
+    text = (WEB / "data" / "network.js").read_text(encoding="utf-8")
+    assert "pid:" not in text and not re.search(r"\b\d{9,}\b", text)
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    assert {e["kind"] for e in data["edges"]} <= {"ring", "household", "single"} and all(set(e) == {"a", "b", "kind", "types"} for e in data["edges"])
 
 
 def _shots():
@@ -51,59 +75,70 @@ def _shots():
     return module
 
 
-@pytest.fixture(scope="module")
-def browser_run(tmp_path_factory):
-    pytest.importorskip("playwright.sync_api")
-    try:
-        return _shots().capture("next.html", ["#/claims", "#/claim/CLM-DEMO-RING"], "t", tmp_path_factory.mktemp("shots"), ["desktop"])
-    except Exception as exc:  # no browser installed on this machine
-        if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
-            pytest.skip("Chromium for Playwright is not installed")
-        raise
-
-
-def test_pages_load_in_a_real_browser_without_errors(browser_run):
-    files, problems = browser_run
-    assert len(files) == 2 and all(f.stat().st_size > 20_000 for f in files)
-    assert problems == []
-
-
-def test_three_js_is_vendored_and_mapped_for_offline_use():
-    html = (WEB / "next.html").read_text(encoding="utf-8")
-    mapping = __import__("json").loads(re.search(r'<script type="importmap">(.*?)</script>', html, re.S).group(1))["imports"]
-    assert (WEB / mapping["three"]).is_file() and (WEB / mapping["three/addons/"] / "OrbitControls.js").is_file()
-    assert (WEB / "vendor" / "three" / "LICENSE").is_file() and (WEB / "vendor" / "three" / "three.core.js").is_file()
-    assert "cdn" not in html.lower() and "unpkg" not in html.lower()
-
-
-def test_the_3d_view_only_draws_what_the_evidence_holds():
-    js = (WEB / "js" / "car3d.js").read_text(encoding="utf-8")
-    assert "only sides" in js.lower() and "userData.evidence" in js and "dispose" in js
-
-
-def test_the_3d_car_mounts_in_a_real_browser_and_a_mark_click_selects_its_evidence(tmp_path):
+def _browser_session():
+    """(playwright context manager pieces, server, base url) or a skip when Playwright or Chromium is missing."""
     pytest.importorskip("playwright.sync_api")
     from playwright.sync_api import sync_playwright
     shots = _shots()
     server = shots._server()
-    base = f"http://127.0.0.1:{server.server_address[1]}"
+    return sync_playwright, server, f"http://127.0.0.1:{server.server_address[1]}"
+
+
+def _run(check):
+    sync_playwright, server, base = _browser_session()
     try:
         with sync_playwright() as p:
             try:
-                browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+                browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
             except Exception:
                 pytest.skip("Chromium for Playwright is not installed")
-            page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
-            page.goto(f"{base}/next.html#/claim/CLM-DEMO-RING")
-            page.wait_for_selector('.car3d[data-ready="true"] canvas', timeout=15000)
-            assert page.locator(".stage").get_attribute("data-mode") == "3d"
-            page.get_by_role("button", name="Flat diagram").click()
-            assert page.locator(".stage").get_attribute("data-mode") == "flat"
-            page.locator(".sources button", has_text="Photo shows").click()
-            assert page.locator(".node.evidence[aria-pressed='true'] .id").inner_text() == "ev-photo-left-side"
-            page.goto(f"{base}/next.html#/claims")   # leaving the page releases the WebGL context without an error
-            page.wait_for_selector(".ledger")
+            page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            check(page, base)
             browser.close()
+            assert not errors, errors
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_claim_file_in_a_browser_selects_evidence_traces_it_and_plays_the_voice():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/claim/CLM-DEMO-RING")
+        page.wait_for_selector(".stage-canvas canvas", timeout=20000)
+        assert "Rule 4 · C-01 + C-04" in page.locator(".rule-line").inner_text()
+        assert not re.search(r"fraud_review|human_review|not_covered", page.inner_text("#screen"))
+        page.get_by_role("button", name=re.compile("ev-audio-side")).first.click()
+        assert "statement.wav" in page.locator(".path li").nth(3).inner_text() and "line 1" in page.locator(".path li").nth(3).inner_text()
+        assert page.locator(".trail-row[data-open] .ln.hit").count() == 1
+        audio = page.locator(".trail-row[data-open] audio")
+        page.wait_for_function("document.querySelector('.trail-row[data-open] audio').duration > 1", timeout=10000)
+        audio.evaluate("a => a.play()")
+        page.wait_for_function("document.querySelector('.trail-row[data-open] audio').currentTime > 0.2", timeout=10000)
+        assert "<svg" not in page.inner_text("#screen")
+    _run(check)
+
+
+def test_every_page_renders_and_the_threshold_slider_is_only_a_reading_aid():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/claims")
+        assert page.locator(".ledger tbody tr").count() == 6
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".strip, .chart, .kpis")
+        before = page.locator(".readout").inner_text()
+        page.locator("#thr").fill("0.3")
+        assert page.locator(".readout").inner_text() != before and "official threshold 0.5" in page.inner_text("#thr-note").lower()
+        page.get_by_role("button", name="Dev").click()
+        assert "not independent" in page.inner_text(".set-note").lower()
+        page.goto(f"{base}/index.html#/rings")
+        page.wait_for_selector(".ring-stage canvas", timeout=20000)
+        page.get_by_role("button", name=re.compile("Ring A")).click()
+        page.get_by_label("Show decoys").check()
+        assert page.locator(".decoy-list").is_visible() and "not independent" in page.inner_text("#screen").lower()
+        page.goto(f"{base}/index.html#/attack")
+        page.get_by_role("button", name="Run attack").click()
+        page.wait_for_selector(".attack-result .ledger", timeout=60000)
+        assert "Live" in page.inner_text(".mode")   # the test server is scripts/serve_web.py's handler
+    _run(check)

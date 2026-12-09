@@ -6,7 +6,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
 
 export const SIDES = ["left", "right", "front", "rear"];
-export const COLORS = { declared: "#0b1b33", photo: "#e5484d", voice: "#2f6fed", estimate: "#f2a93b" };
+export const COLORS = { declared: "#0b1b33", photo: "#e5484d", voice: "#0f9d9a", estimate: "#f2a93b" };
 const W = 1.9, L = 4.4, Y0 = 0.3, Y1 = 0.92;
 const NORMAL = { left: [0, 0, -1], right: [0, 0, 1], front: [1, 0, 0], rear: [-1, 0, 0] };
 const TARGET = new THREE.Vector3(0, 0.55, 0);
@@ -29,6 +29,10 @@ const patch = (color, kind) => tex((g, w, h) => {
     g.save(); g.clip(); g.strokeStyle = color + "aa"; g.lineWidth = 5;
     for (let i = -h; i < w + h; i += 22) { g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); }
     g.restore(); rr(g, 10, 10, w - 20, h - 20, 40); g.strokeStyle = color; g.lineWidth = 8; g.stroke();
+  } else if (kind === "declared") {   // the form: a navy band with chevrons, on the panel the form names
+    rr(g, 10, 10, w - 20, h - 20, 40); g.fillStyle = color + "2e"; g.fill(); g.strokeStyle = color; g.lineWidth = 8; g.stroke();
+    g.strokeStyle = color; g.lineWidth = 14; g.lineCap = "round"; g.lineJoin = "round";
+    for (let x = 120; x < w - 100; x += 90) { g.beginPath(); g.moveTo(x, h / 2 - 42); g.lineTo(x + 40, h / 2); g.lineTo(x, h / 2 + 42); g.stroke(); }
   } else if (kind === "estimate") {
     rr(g, 10, 10, w - 20, h - 20, 40); g.fillStyle = color + "66"; g.fill(); g.strokeStyle = color; g.lineWidth = 8; g.stroke();
   } else {   // voice: dashed outline, inset
@@ -42,7 +46,7 @@ function pill(text, color) {
     g.shadowColor = "transparent"; g.fillStyle = color; g.beginPath(); g.arc((w - pw) / 2 + 36, h / 2, 11, 0, 7); g.fill();
     g.fillStyle = "#0b1b33"; g.textBaseline = "middle"; g.fillText(text, (w - pw) / 2 + 58, h / 2 + 2);
   }, 512, 128);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(1.9, 0.475, 1); s.renderOrder = 20; return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(1.7, 0.425, 1); s.renderOrder = 20; return s;
 }
 
 export async function mountCar(container, sources, onPick) {
@@ -65,47 +69,41 @@ export async function mountCar(container, sources, onPick) {
   const rings = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.33, 96), new THREE.MeshBasicMaterial({ color: 0xc5d0e0, transparent: true, opacity: 0.8 }));
   rings.rotation.x = -Math.PI / 2; rings.position.y = 0.002; scene.add(rings);
 
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0xe9eef6, metalness: 0.35, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x1a2740, metalness: 0.1, roughness: 0.08, clearcoat: 1 });
-  const tyre = new THREE.MeshStandardMaterial({ color: 0x141b29, roughness: 0.8 }), rim = new THREE.MeshStandardMaterial({ color: 0xaab5c6, metalness: 0.9, roughness: 0.25 });
-  const body = new THREE.Shape(); body.moveTo(-2.2, 0.28);
-  body.lineTo(-2.2, 0.72); body.quadraticCurveTo(-2.18, 0.92, -1.8, 0.95); body.lineTo(1.65, 0.95); body.quadraticCurveTo(2.15, 0.92, 2.2, 0.7); body.lineTo(2.2, 0.28); body.closePath();
-  const bodyGeo = new THREE.ExtrudeGeometry(body, { depth: W - 0.16, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 6, curveSegments: 12 });
-  bodyGeo.translate(0, 0, -(W - 0.16) / 2);
-  const cab = new THREE.Shape(); cab.moveTo(-1.15, 0.9); cab.quadraticCurveTo(-0.8, 1.5, -0.35, 1.5); cab.lineTo(0.55, 1.5); cab.quadraticCurveTo(1.0, 1.45, 1.4, 0.9); cab.closePath();
-  const cabGeo = new THREE.ExtrudeGeometry(cab, { depth: W - 0.5, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 5 });
-  cabGeo.translate(0, 0, -(W - 0.5) / 2);
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xcfdcf0, metalness: 0.1, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide });
+  const tyre = new THREE.MeshStandardMaterial({ color: 0x1b2435, roughness: 0.7 }), rim = new THREE.MeshStandardMaterial({ color: 0xb7c2d3, metalness: 0.9, roughness: 0.25 });
+  const lamp = (c) => new THREE.MeshBasicMaterial({ color: c });
+  const s = new THREE.Shape();   // one silhouette: bumper, boot, cabin, bonnet
+  s.moveTo(-2.2, 0.3); s.lineTo(-2.2, 0.72); s.quadraticCurveTo(-2.15, 0.94, -1.75, 0.97); s.lineTo(-1.25, 1.0);
+  s.bezierCurveTo(-0.95, 1.1, -0.85, 1.5, -0.45, 1.52); s.lineTo(0.35, 1.52); s.bezierCurveTo(0.75, 1.5, 0.95, 1.1, 1.3, 0.99);
+  s.lineTo(1.95, 0.9); s.quadraticCurveTo(2.2, 0.85, 2.2, 0.66); s.lineTo(2.2, 0.3); s.closePath();
+  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: W - 0.3, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 8, curveSegments: 20 });
+  bodyGeo.translate(0, 0, -(W - 0.3) / 2);
   const car = new THREE.Group();
-  const bodyMesh = new THREE.Mesh(bodyGeo, paint), cabMesh = new THREE.Mesh(cabGeo, glass);
-  bodyMesh.castShadow = cabMesh.castShadow = true; car.add(bodyMesh, cabMesh);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, W - 0.6), paint); roof.position.set(0.1, 1.54, 0); roof.castShadow = true; car.add(roof);
-  const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 40), rimGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.32, 24);
+  const bodyMesh = new THREE.Mesh(bodyGeo, shell); bodyMesh.renderOrder = 1; car.add(bodyMesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 28), new THREE.LineBasicMaterial({ color: 0x6f86a8, transparent: true, opacity: 0.8 })); car.add(edges);
+  const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 40), rimGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.32, 24);
   for (const x of [-1.38, 1.38]) for (const z of [-1, 1]) {
-    const grp = new THREE.Group(); grp.rotation.x = Math.PI / 2; grp.position.set(x, 0.4, z * (W / 2 - 0.1));
-    const t = new THREE.Mesh(wheelGeo, tyre), r = new THREE.Mesh(rimGeo, rim); t.castShadow = true; grp.add(t, r); car.add(grp);
+    const grp = new THREE.Group(); grp.rotation.x = Math.PI / 2; grp.position.set(x, 0.4, z * (W / 2 - 0.12));
+    const tt = new THREE.Mesh(wheelGeo, tyre), rr2 = new THREE.Mesh(rimGeo, rim); tt.castShadow = true; grp.add(tt, rr2); car.add(grp);
   }
-  scene.add(car); free.push(bodyGeo, cabGeo, wheelGeo, rimGeo, paint, glass, tyre, rim, roof.geometry);
+  const lights = new THREE.BoxGeometry(0.06, 0.12, 0.34);
+  for (const z of [-0.6, 0.6]) { const hl = new THREE.Mesh(lights, lamp(0xfff3c9)), tl = new THREE.Mesh(lights, lamp(0xe5484d)); hl.position.set(2.2, 0.68, z); tl.position.set(-2.2, 0.68, z); car.add(hl, tl); }
+  scene.add(car); free.push(bodyGeo, wheelGeo, rimGeo, lights, shell, tyre, rim, edges.geometry, edges.material);
 
   const hit = [], fade = [];
   const add = (obj, evidence) => { obj.userData.evidence = evidence; obj.traverse((o) => { o.userData.evidence = evidence; }); hit.push(obj); scene.add(obj); };
-  const mat = (map, base = 1) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: base, toneMapped: false }); fade.push([m, base]); free.push(m, map); return m; };
+  const mat = (map, base = 1) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: base, toneMapped: false, side: THREE.DoubleSide }); fade.push([m, base]); free.push(m, map); return m; };
   for (const s of sources) for (const side of s.sides.filter((x) => SIDES.includes(x))) {
     const f = frame(side, s.key === "voice" ? 0.12 : s.key === "photo" ? 0.1 : 0.09);
-    if (s.key === "declared") {
-      const dir = f.n.clone().multiplyScalar(-1), len = 1.9, grp = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: COLORS.declared, roughness: 0.4 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, len - 0.55, 18), m), head = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 28), m);
-      shaft.position.y = (len - 0.55) / 2; head.position.y = len - 0.3; grp.add(shaft, head); free.push(m, shaft.geometry, head.geometry);
-      const from = f.pos.clone().addScaledVector(f.n, 2.3).add(new THREE.Vector3(0, 1.45, 0));   // starts above the roof line so it is seen from any side
-      const aim = f.pos.clone().addScaledVector(f.n, 0.12), way = aim.clone().sub(from).normalize();
-      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way);
-      grp.position.copy(aim).addScaledVector(way, -len);
-      const label = pill(`Form: ${side}`, COLORS.declared); label.position.copy(from).add(new THREE.Vector3(0, 0.45, 0)).addScaledVector(f.n, 0.2);
-      fade.push([label.material, 1]); const whole = new THREE.Group(); whole.add(grp, label); add(whole, s.evidence);
-    } else {
-      const geo = new THREE.PlaneGeometry(f.w, f.h); free.push(geo);
-      const mesh = new THREE.Mesh(geo, mat(patch(COLORS[s.key], s.key), 1)); mesh.position.copy(f.pos); mesh.rotation.y = f.rotY; mesh.renderOrder = { estimate: 2, photo: 3, voice: 4 }[s.key]; add(mesh, s.evidence);
-    }
+    const geo = new THREE.PlaneGeometry(f.w, f.h); free.push(geo);
+    const mesh = new THREE.Mesh(geo, mat(patch(COLORS[s.key], s.key), 1)); mesh.position.copy(f.pos); mesh.rotation.y = f.rotY;
+    mesh.renderOrder = { declared: 2, estimate: 3, photo: 4, voice: 5 }[s.key]; add(mesh, s.evidence);
   }
+  sources.filter((x) => x.sides.some((y) => SIDES.includes(y))).forEach((x, i) => {   // pills float above the car, stacked, each toward its side
+    const side = x.sides.find((y) => SIDES.includes(y)), n = new THREE.Vector3(...NORMAL[side]);
+    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.7).setY(2.3 + i * 0.5);
+    fade.push([label.material, 1]); label.userData.evidence = x.evidence; hit.push(label); scene.add(label);
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const canvas = renderer.domElement; canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
   canvas.setAttribute("role", "img");

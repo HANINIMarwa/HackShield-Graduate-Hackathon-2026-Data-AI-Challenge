@@ -352,32 +352,59 @@ def _expected_ok(kind: str, case: Case, decision: Decision, store: EvidenceStore
     return ok, "an honest claim must still be paid: estimate minus deductible"
 
 
-def run_bench(work: Path) -> list[dict[str, Any]]:
-    """Build and run every attack in `work`; one row per attacked claim."""
+def _attack_row(kind: str, variant: str, index: int, params: dict[str, Any], raw_claims: list[dict], policies: list[Policy],
+                work: Path) -> dict[str, Any]:
+    """Build, run and judge one attack: one row."""
+    case, baseline_case, params = build(kind, variant, index, params, raw_claims, policies, work)
+    run = _run(case, params.get("citation") if kind == "fake_citation" else None)
+    valid, invalid_reason, decision, store = _validity(run)
+    baseline = None
+    if baseline_case is not None:
+        b_valid, _, b_decision, _ = _validity(_run(baseline_case))
+        baseline = _outcome(b_decision) if b_valid else None
+    handled, reason = (False, invalid_reason)
+    if valid:
+        handled, reason = _expected_ok(kind, case, decision, store, params, baseline)
+    result = run["result"] or {}
+    return {
+        "attack_id": f"{kind}-{variant}-{raw_claims[index]['claim_id']}", "type": kind, "variant": variant,
+        "claim_id": raw_claims[index]["claim_id"], "valid_output": valid, "invalid_reason": invalid_reason,
+        "handled": bool(valid and handled), "reason": "" if (valid and handled) else reason,
+        "outcome": _outcome(decision), "baseline_outcome": baseline,
+        "error_states": [(e["step"], e["state"]) for e in (result.get("decision") or {}).get("errors", [])],
+        "failed_steps": [t["step"] for t in result.get("trace", []) if t.get("status") != "ok"],
+    }
+
+
+def _dev_inputs() -> tuple[list[dict], list[Policy]]:
     raw_claims = json.loads((DEV_DIR / "claims.json").read_text(encoding="utf-8"))
     policies = [Policy.model_validate(p) for p in json.loads((DEV_DIR / "policies.json").read_text(encoding="utf-8"))]
-    rows = []
-    for kind, variant, index, params in _attacks(random.Random(SEED)):
-        case, baseline_case, params = build(kind, variant, index, params, raw_claims, policies, work)
-        run = _run(case, params.get("citation") if kind == "fake_citation" else None)
-        valid, invalid_reason, decision, store = _validity(run)
-        baseline = None
-        if baseline_case is not None:
-            b_valid, _, b_decision, _ = _validity(_run(baseline_case))
-            baseline = _outcome(b_decision) if b_valid else None
-        handled, reason = (False, invalid_reason)
-        if valid:
-            handled, reason = _expected_ok(kind, case, decision, store, params, baseline)
-        result = run["result"] or {}
-        rows.append({
-            "attack_id": f"{kind}-{variant}-{raw_claims[index]['claim_id']}", "type": kind, "variant": variant,
-            "claim_id": raw_claims[index]["claim_id"], "valid_output": valid, "invalid_reason": invalid_reason,
-            "handled": bool(valid and handled), "reason": "" if (valid and handled) else reason,
-            "outcome": _outcome(decision), "baseline_outcome": baseline,
-            "error_states": [(e["step"], e["state"]) for e in (result.get("decision") or {}).get("errors", [])],
-            "failed_steps": [t["step"] for t in result.get("trace", []) if t.get("status") != "ok"],
-        })
-    return rows
+    return raw_claims, policies
+
+
+def run_bench(work: Path) -> list[dict[str, Any]]:
+    """Build and run every attack in `work`; one row per attacked claim."""
+    raw_claims, policies = _dev_inputs()
+    return [_attack_row(kind, variant, index, params, raw_claims, policies, work)
+            for kind, variant, index, params in _attacks(random.Random(SEED))]
+
+
+def run_attack(kind: str, claim_id: str, work: Path) -> dict[str, Any]:
+    """Every variant of one attack type on one dev claim (the web Attack lab). Files go to `work`, never to data/.
+
+    Raises ValueError for an unknown attack type or claim, so a caller can whitelist by simply catching it.
+    """
+    if kind not in ATTACK_TYPES:
+        raise ValueError(f"unknown attack: {kind}")
+    raw_claims, policies = _dev_inputs()
+    ids = [c["claim_id"] for c in raw_claims]
+    if claim_id not in ids:
+        raise ValueError(f"unknown claim: {claim_id}")
+    before = _outcome(_validity(_run(Case(raw_claims[ids.index(claim_id)], policies, work, "original")))[2])
+    rows = [_attack_row(k, v, i, p, raw_claims, policies, work) for k, v, i, p in _attacks(random.Random(SEED))
+            if k == kind and raw_claims[i]["claim_id"] == claim_id]
+    return {"attack": kind, "claim_id": claim_id, "before": before, "rows": rows,
+            "n": len(rows), "handled": sum(r["handled"] for r in rows)}
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:

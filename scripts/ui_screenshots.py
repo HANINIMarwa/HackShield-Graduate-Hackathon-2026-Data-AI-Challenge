@@ -1,6 +1,6 @@
 """Screenshots of the web front-end for self-checking and for the report (needs Playwright, a dev-only tool).
 
-    python scripts/ui_screenshots.py --prefix step1 --page next.html
+    python scripts/ui_screenshots.py --prefix step1
 
 Starts the local server, opens each route in headless Chromium at desktop and phone size, saves PNGs to
 `docs/report/ui/`, and fails when a page logs a console error, a request fails, or anything leaves localhost.
