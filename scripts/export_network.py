@@ -11,6 +11,7 @@ the rules author: the page says so. Whether a claim is *flagged* is computed wit
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import defaultdict
 from itertools import combinations
@@ -50,6 +51,19 @@ def _kinds(history) -> dict[tuple[str, str], set[str]]:
         for a, b in combinations(sorted(ids), 2):
             shared[(a, b)].add(kind)
     return shared
+
+
+def _spread(nodes: dict[str, dict[str, Any]], groups: list[list[str]], radius: float) -> None:
+    """Move the members of each small group onto a sphere around their centre, so no two claims overlap and every
+    link between them can be seen. Deterministic (Fibonacci sphere, no randomness)."""
+    for ids in groups:
+        ids = [c for c in ids if c in nodes]
+        centre = [sum(nodes[c][axis] for c in ids) / len(ids) for axis in "xyz"]
+        for i, c in enumerate(ids):
+            y = 1 - 2 * (i + 0.5) / len(ids)
+            ring = (1 - y * y) ** 0.5
+            angle = i * 2.399963229728653
+            nodes[c].update(x=round(centre[0] + radius * ring * math.cos(angle), 3), y=round(centre[1] + radius * y, 3), z=round(centre[2] + radius * ring * math.sin(angle), 3))
 
 
 def build(history_dir: Path = HISTORY, demo_edges: Optional[list[dict[str, Any]]] = None) -> dict[str, Any]:
@@ -101,6 +115,9 @@ def build(history_dir: Path = HISTORY, demo_edges: Optional[list[dict[str, Any]]
     place = lambda key: {axis: round(float(v) / span * 6.0, 3) for axis, v in zip("xyz", pos[key])}  # noqa: E731
     for c, node in nodes.items():
         node.update(place(c))
+    _spread(nodes, [sorted(ids) + ([DEMO] if r == "RING-A" and demo_edges else []) for r, ids in labels["rings"].items()], 0.9)
+    small = nx.Graph([(e["a"], e["b"]) for e in edges if e["kind"] != "ring" and nodes[e["a"]]["decoy"] and nodes[e["b"]]["decoy"]])
+    _spread(nodes, [sorted(c) for c in nx.connected_components(small) if len(c) <= 3], 0.55)
     return {
         "seed": SEED,
         "note": "Synthetic history written by the rules author. Ring and decoy labels are dev ground truth, not an independent test. "

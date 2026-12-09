@@ -11,9 +11,9 @@ window.VERICLAIM_NETWORK = {
    "flagged": true,
    "decoy": null,
    "garage": null,
-   "x": -0.313,
-   "y": -1.877,
-   "z": 3.97
+   "x": 0.051,
+   "y": -2.566,
+   "z": 4.38
   },
   {
    "id": "CLM-HIS-0001",
@@ -23,9 +23,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": 3.132,
-   "y": 0.017,
-   "z": 1.207
+   "x": 3.672,
+   "y": 0.419,
+   "z": 1.493
   },
   {
    "id": "CLM-HIS-0002",
@@ -119,9 +119,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": -1.26,
-   "y": -2.805,
-   "z": -4.333
+   "x": -0.77,
+   "y": -2.634,
+   "z": -4.181
   },
   {
    "id": "CLM-HIS-0010",
@@ -131,9 +131,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G8",
    "focus": false,
-   "x": 0.604,
-   "y": -3.665,
-   "z": 2.229
+   "x": 1.017,
+   "y": -3.328,
+   "z": 2.582
   },
   {
    "id": "CLM-HIS-0011",
@@ -155,9 +155,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "couple",
    "garage": "G6",
    "focus": false,
-   "x": -2.569,
-   "y": 3.357,
-   "z": 0.424
+   "x": -1.903,
+   "y": 3.78,
+   "z": 0.549
   },
   {
    "id": "CLM-HIS-0013",
@@ -167,9 +167,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G1",
    "focus": false,
-   "x": -2.12,
-   "y": -2.827,
-   "z": -3.236
+   "x": -1.858,
+   "y": -2.42,
+   "z": -3.178
   },
   {
    "id": "CLM-HIS-0014",
@@ -251,9 +251,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G4",
    "focus": false,
-   "x": 1.356,
-   "y": 1.076,
-   "z": 3.254
+   "x": 1.951,
+   "y": 1.657,
+   "z": 3.192
   },
   {
    "id": "CLM-HIS-0021",
@@ -335,9 +335,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G1",
    "focus": false,
-   "x": -1.233,
-   "y": -3.014,
-   "z": -4.029
+   "x": -1.598,
+   "y": -3.184,
+   "z": -3.859
   },
   {
    "id": "CLM-HIS-0028",
@@ -371,9 +371,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "couple",
    "garage": "G3",
    "focus": false,
-   "x": 0.734,
-   "y": 1.3,
-   "z": -1.987
+   "x": 1.161,
+   "y": 1.783,
+   "z": -1.995
   },
   {
    "id": "CLM-HIS-0031",
@@ -479,9 +479,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_trio",
    "garage": "G3",
    "focus": false,
-   "x": 0.655,
-   "y": -1.094,
-   "z": 0.076
+   "x": 0.972,
+   "y": -1.036,
+   "z": 0.631
   },
   {
    "id": "CLM-HIS-0040",
@@ -539,9 +539,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G4",
    "focus": false,
-   "x": 1.343,
-   "y": 1.091,
-   "z": 3.197
+   "x": 0.713,
+   "y": 1.207,
+   "z": 3.781
   },
   {
    "id": "CLM-HIS-0045",
@@ -587,9 +587,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G7",
    "focus": false,
-   "x": -0.26,
-   "y": -2.005,
-   "z": 3.92
+   "x": 0.284,
+   "y": -1.216,
+   "z": 3.908
   },
   {
    "id": "CLM-HIS-0049",
@@ -599,9 +599,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": null,
    "focus": false,
-   "x": -0.369,
-   "y": -1.911,
-   "z": 3.926
+   "x": -0.954,
+   "y": -1.666,
+   "z": 4.496
   },
   {
    "id": "CLM-HIS-0050",
@@ -623,9 +623,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "couple",
    "garage": null,
    "focus": false,
-   "x": 0.636,
-   "y": 1.715,
-   "z": -2.003
+   "x": 0.334,
+   "y": 1.232,
+   "z": -1.673
   },
   {
    "id": "CLM-HIS-0052",
@@ -635,9 +635,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "household",
    "garage": null,
    "focus": false,
-   "x": 2.441,
-   "y": 2.938,
-   "z": 3.075
+   "x": 2.797,
+   "y": 3.235,
+   "z": 3.111
   },
   {
    "id": "CLM-HIS-0053",
@@ -659,9 +659,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G10",
    "focus": false,
-   "x": -0.299,
-   "y": 4.062,
-   "z": 0.683
+   "x": 0.381,
+   "y": 4.144,
+   "z": 0.489
   },
   {
    "id": "CLM-HIS-0055",
@@ -923,9 +923,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G10",
    "focus": false,
-   "x": -0.105,
-   "y": 3.82,
-   "z": 2.299
+   "x": 0.661,
+   "y": 3.854,
+   "z": 2.552
   },
   {
    "id": "CLM-HIS-0077",
@@ -1031,9 +1031,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_trio",
    "garage": "G8",
    "focus": false,
-   "x": 0.624,
-   "y": -1.897,
-   "z": 0.708
+   "x": 0.156,
+   "y": -1.402,
+   "z": 1.003
   },
   {
    "id": "CLM-HIS-0086",
@@ -1079,9 +1079,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "household",
    "garage": null,
    "focus": false,
-   "x": 2.46,
-   "y": 2.829,
-   "z": 3.06
+   "x": 1.982,
+   "y": 2.868,
+   "z": 3.483
   },
   {
    "id": "CLM-HIS-0090",
@@ -1223,9 +1223,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "household",
    "garage": "G4",
    "focus": false,
-   "x": 2.261,
-   "y": 2.838,
-   "z": 3.198
+   "x": 2.423,
+   "y": 2.502,
+   "z": 2.703
   },
   {
    "id": "CLM-HIS-0102",
@@ -1271,9 +1271,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": 0.109,
-   "y": 3.676,
-   "z": 0.295
+   "x": -0.446,
+   "y": 3.594,
+   "z": 0.811
   },
   {
    "id": "CLM-HIS-0106",
@@ -1295,9 +1295,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G3",
    "focus": false,
-   "x": 0.845,
-   "y": -1.819,
-   "z": -2.384
+   "x": 1.508,
+   "y": -1.412,
+   "z": -2.431
   },
   {
    "id": "CLM-HIS-0108",
@@ -1319,9 +1319,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G11",
    "focus": false,
-   "x": 3.26,
-   "y": 0.271,
-   "z": 1.778
+   "x": 2.845,
+   "y": -0.131,
+   "z": 1.814
   },
   {
    "id": "CLM-HIS-0110",
@@ -1439,9 +1439,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G5",
    "focus": false,
-   "x": -0.304,
-   "y": -1.771,
-   "z": 3.814
+   "x": -0.235,
+   "y": -2.116,
+   "z": 3.039
   },
   {
    "id": "CLM-HIS-0120",
@@ -1475,9 +1475,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G11",
    "focus": false,
-   "x": 1.508,
-   "y": 0.938,
-   "z": 3.146
+   "x": 1.431,
+   "y": 0.757,
+   "z": 2.324
   },
   {
    "id": "CLM-HIS-0123",
@@ -1679,9 +1679,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G1",
    "focus": false,
-   "x": 0.642,
-   "y": -2.119,
-   "z": -2.511
+   "x": 0.173,
+   "y": -2.012,
+   "z": -1.823
   },
   {
    "id": "CLM-HIS-0140",
@@ -1811,9 +1811,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_trio",
    "garage": "G5",
    "focus": false,
-   "x": 0.406,
-   "y": -1.216,
-   "z": 1.11
+   "x": 0.598,
+   "y": -1.769,
+   "z": 0.223
   },
   {
    "id": "CLM-HIS-0151",
@@ -1967,9 +1967,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G7",
    "focus": false,
-   "x": 0.541,
-   "y": -2.482,
-   "z": 4.434
+   "x": 1.088,
+   "y": -2.034,
+   "z": 4.51
   },
   {
    "id": "CLM-HIS-0164",
@@ -2039,9 +2039,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G5",
    "focus": false,
-   "x": 1.214,
-   "y": 0.824,
-   "z": 3.172
+   "x": 1.717,
+   "y": 0.307,
+   "z": 3.665
   },
   {
    "id": "CLM-HIS-0170",
@@ -2063,9 +2063,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G7",
    "focus": false,
-   "x": 0.478,
-   "y": -3.54,
-   "z": 2.935
+   "x": 0.19,
+   "y": -3.878,
+   "z": 2.904
   },
   {
    "id": "CLM-HIS-0172",
@@ -2075,9 +2075,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": 0.683,
-   "y": -2.135,
-   "z": 4.586
+   "x": 0.261,
+   "y": -2.584,
+   "z": 4.832
   },
   {
    "id": "CLM-HIS-0173",
@@ -2099,9 +2099,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G9",
    "focus": false,
-   "x": 3.667,
-   "y": -2.834,
-   "z": -1.556
+   "x": 4.327,
+   "y": -2.518,
+   "z": -1.376
   },
   {
    "id": "CLM-HIS-0175",
@@ -2267,9 +2267,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "couple",
    "garage": "G10",
    "focus": false,
-   "x": -2.189,
-   "y": 3.654,
-   "z": 0.674
+   "x": -2.73,
+   "y": 3.23,
+   "z": 0.871
   },
   {
    "id": "CLM-HIS-0189",
@@ -2279,9 +2279,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": -2.548,
-   "y": -2.564,
-   "z": -3.119
+   "x": -2.685,
+   "y": -2.97,
+   "z": -2.856
   },
   {
    "id": "CLM-HIS-0190",
@@ -2303,9 +2303,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": "G4",
    "focus": false,
-   "x": 0.475,
-   "y": 3.339,
-   "z": 2.804
+   "x": -0.166,
+   "y": 3.304,
+   "z": 2.873
   },
   {
    "id": "CLM-HIS-0192",
@@ -2351,9 +2351,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": null,
    "garage": "G9",
    "focus": false,
-   "x": 1.024,
-   "y": -2.097,
-   "z": -2.398
+   "x": 0.896,
+   "y": -2.612,
+   "z": -3.099
   },
   {
    "id": "CLM-HIS-0196",
@@ -2375,9 +2375,9 @@ window.VERICLAIM_NETWORK = {
    "decoy": "single_pairs",
    "garage": null,
    "focus": false,
-   "x": 4.034,
-   "y": -2.752,
-   "z": -1.197
+   "x": 3.499,
+   "y": -3.068,
+   "z": -1.055
   },
   {
    "id": "CLM-HIS-0198",

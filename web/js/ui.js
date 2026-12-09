@@ -26,7 +26,7 @@ export function plain(text) {
     .replace(/,\s*ev-[a-z-]+(?=\))/g, "").replace(/\s*\((?:ev-[a-z0-9-]+(?::[^)]*)?)\)/g, "").replace(/\bbank_account\b/g, "bank account")
     .replace(/\s{2,}/g, " ").replace(/\s+([.,])/g, "$1");
 }
-export const money = (v) => (v === null || v === undefined ? "Not set" : `${Number(v).toLocaleString("en-GB")} EUR`);
+export const money = (v) => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("en-GB")} EUR`);
 export const fixed = (v) => Number(v).toFixed(2);
 export const meter = (score) => h("span", { class: "meter" + (score >= 0.5 ? " high" : "") }, fixed(score),
   h("span", { class: "track", role: "img", "aria-label": `Fraud score ${fixed(score)} of 1; official threshold 0.5` }, h("span", { class: "fill", style: `width:${score * 100}%` })));
@@ -45,7 +45,10 @@ export function sideWords(sides) {
   const words = [...axial, ...lateral].join("-");
   return !words ? "a side" : set.length === 1 && lateral.length ? `${words} side` : words;
 }
-export const shortSides = (sides) => sideWords(sides).replace(/ side$/, "");
+const NAMED = ["left", "right", "front", "rear"];
+export const hasSide = (sides) => (sides || []).some((x) => NAMED.includes(x));
+/* "front-left", "right"; when the evidence names no side ("a lateral impact"), say so instead of inventing one. */
+export const shortSides = (sides) => (hasSide(sides) ? sideWords(sides).replace(/ side$/, "") : "side not stated");
 export function pageTitle(crumbs) {
   document.getElementById("crumbs").replaceChildren(...crumbs.flatMap((c, i) => [i ? h("span", {}, "/") : null, c.href ? h("a", { href: c.href }, c.text) : h("span", {}, c.text)]).filter(Boolean));
 }

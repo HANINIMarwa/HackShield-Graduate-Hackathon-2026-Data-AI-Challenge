@@ -9,7 +9,7 @@ export const SIDES = ["left", "right", "front", "rear"];
 export const COLORS = { declared: "#0b1b33", photo: "#e5484d", voice: "#0f9d9a", estimate: "#f2a93b" };
 const W = 1.9, L = 4.4, Y0 = 0.3, Y1 = 0.92;
 const NORMAL = { left: [0, 0, -1], right: [0, 0, 1], front: [1, 0, 0], rear: [-1, 0, 0] };
-const TARGET = new THREE.Vector3(0, 0.55, 0);
+const TARGET = new THREE.Vector3(0, 0.95, 0);
 const HOME = new THREE.Vector3(6.0, 3.7, -5.8);   // three-quarter view from the front left; the right side's arrow shows beyond the roof
 const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -101,7 +101,7 @@ export async function mountCar(container, sources, onPick) {
   }
   sources.filter((x) => x.sides.some((y) => SIDES.includes(y))).forEach((x, i) => {   // pills float above the car, stacked, each toward its side
     const side = x.sides.find((y) => SIDES.includes(y)), n = new THREE.Vector3(...NORMAL[side]);
-    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.7).setY(2.3 + i * 0.5);
+    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.6).setY(2.0 + i * 0.4);
     fade.push([label.material, 1]); label.userData.evidence = x.evidence; hit.push(label); scene.add(label);
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -133,7 +133,7 @@ export async function mountCar(container, sources, onPick) {
   const resize = () => {
     const w = container.clientWidth || 600, h = container.clientHeight || 400;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    const next = Math.max(1, 1.55 / camera.aspect); if (next !== fit) { camera.position.sub(TARGET).multiplyScalar(next / fit).add(TARGET); fit = next; } request();
+    const next = Math.max(1, 1.7 / camera.aspect); if (next !== fit) { camera.position.sub(TARGET).multiplyScalar(next / fit).add(TARGET); fit = next; } request();
   };
   const observer = new ResizeObserver(resize); observer.observe(container); resize();
   const ray = new THREE.Raycaster(), pointer = new THREE.Vector2(); let down = null;

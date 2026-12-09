@@ -1,6 +1,6 @@
 /* Claim file: the verdict is the hero; below it the traceability trail (decision, rule, evidence, source line) is the star. */
 import { mountCar } from "./car.js";
-import { DATA, h, s, ROUTE, DECISION, badge, plain, money, fixed, meter, ruleLine, clauses, FIX_LABEL, sideWords, shortSides, pageTitle } from "./ui.js";
+import { DATA, h, s, ROUTE, DECISION, badge, plain, money, fixed, meter, ruleLine, clauses, FIX_LABEL, sideWords, shortSides, hasSide, pageTitle } from "./ui.js";
 
 function sourcesOf(z) {
   const out = [];
@@ -17,18 +17,38 @@ function bullets(decision) {
   found = found.filter((x) => !lateral.includes(x) || x === lateral[0]);
   const ring = found.find((x) => /ev-network-ring/.test(x));
   if (ring && found.indexOf(ring) > 2) found.splice(2, 1, found.splice(found.indexOf(ring), 1)[0]);
-  return found.slice(0, 3).map((x) => {
+  const out = found.slice(0, 3).map((x) => {
     const clean = plain(x.replace(/\s*Indicator, not proof\./, "").replace(/^Indicator:\s*/, ""));
     return { text: clean.charAt(0).toUpperCase() + clean.slice(1), ids: [...new Set(x.match(/ev-[a-z-]+/g) || [])] };
   });
+  if (out.length) return out;   // no cited sentence (a plain decision): say the reason as it is, with the evidence it cites
+  return [{ text: plain(decision.explanation).replace(/_/g, " "), ids: decision.citations.filter((x) => !x.startsWith("C-")).slice(0, 4) }];
 }
+/* Do two sources name opposite sides (left against right, front against rear)? Unnamed sides never conflict. */
+function conflicts(sources) {
+  for (const axis of [["left", "right"], ["front", "rear"]]) {
+    const named = sources.map((x) => x.sides.filter((y) => axis.includes(y))).filter((x) => x.length);
+    for (let i = 0; i < named.length; i++) for (let j = i + 1; j < named.length; j++) if (!named[i].some((y) => named[j].includes(y))) return true;
+  }
+  return false;
+}
+/* One headline per outcome: covered, not covered, needs a person, fraud review. */
 function verdict(c, sources) {
-  const photo = sources.find((x) => x.key === "photo"), form = sources.find((x) => x.key === "declared");
-  const past = c.network && c.network.nodes.length > 1 ? c.network.nodes.length - 1 : 0, ring = past ? `, and the claimant is linked to ${past} past claims` : "";
-  if (photo && form && photo.short !== form.short) return `Held for review: the form says ${form.short}, the photo shows ${photo.short}${ring}.`;
-  const d = c.decision;
-  if (d.route === "automatic") return d.decision === "covered" ? `Covered: ${money(d.eligible_amount_eur)} eligible after the deductible.` : `Not covered: the contract excludes this claim.`;
-  return `${ROUTE[d.route]}: ${DECISION[d.decision].toLowerCase()} at fraud score ${fixed(d.fraud_score)}${ring}.`;
+  const d = c.decision, ev = (id) => c.evidence_store.evidences.find((e) => e.evidence_id === id);
+  const past = c.network && c.network.nodes.length > 1 ? c.network.nodes.length - 1 : 0;
+  const named = sources.filter((x) => hasSide(x.sides)), disagree = conflicts(sources);
+  if (d.decision === "covered") {
+    const ded = ((ev("ev-policy-deductible") || {}).claim || "").match(/deductible of (\d+)/);
+    return `Covered: ${money(d.eligible_amount_eur)} ${ded ? `after the ${Number(ded[1]).toLocaleString("en-GB")} EUR deductible` : "eligible"}.${named.length > 1 && !disagree ? " All sources agree." : ""}`;
+  }
+  if (d.decision === "not_covered") return "Not covered: the policy does not cover this kind of incident.";
+  if (d.route === "fraud_review") {
+    const photo = named.find((x) => x.key === "photo"), form = named.find((x) => x.key === "declared");
+    if (disagree && photo && form && photo.short !== form.short) return `Held for fraud review: the form says ${form.short}, the photo shows ${photo.short}${past ? `, and the claimant is linked to ${past} past claims` : ""}.`;
+    return `Held for fraud review: ${past ? `linked to ${past} past claims and ` : ""}${bullets(d).length} ${bullets(d).length === 1 ? "indicator needs" : "indicators need"} a person to check (score ${fixed(d.fraud_score)}).`;
+  }
+  if (/missing or unusable/i.test(d.explanation)) return "Needs a person: a required document is missing or unusable.";
+  return `Needs a person: the evidence is not enough for an automatic decision.`;
 }
 /* The audio is fetched as a blob so its length shows whatever the static server (plain http.server has no byte ranges). */
 function voice(file) {
@@ -66,7 +86,7 @@ export async function renderClaim(root, c) {
   const summary = h("section", { class: "panel summary" },
     h("p", { class: "rule-line" }, h("span", { class: "mono" }, ruleLine(c)), h("span", { class: "muted" }, plain(c.rule.name))),
     h("h2", { class: "verdict" }, verdict(c, sources)),
-    h("p", { class: "disagree" }, sources.map((x) => h("span", { class: "src", "data-kind": x.key }, h("i"), `${x.title}: `, h("b", {}, x.short)))),
+    h("p", { class: "disagree" }, sources.map((x) => h("span", { class: "src", "data-kind": x.key, "data-unstated": String(!hasSide(x.sides)) }, h("i"), `${x.title}: `, h("b", {}, x.short)))),
     h("ul", { class: "why" }, bullets(d).map((b) => h("li", {}, h("span", {}, b.text), h("span", { class: "ids" }, b.ids.map(chip))))),
     h("dl", { class: "facts" }, facts.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
 

@@ -16,10 +16,10 @@ export function renderAttack(root) {
   pageTitle([{ text: "Attack lab" }]);
   const R = DATA.robustness; let kind = "pdf_prompt_injection", claim = CLAIMS[0];
   const list = h("div", { class: "attack-list", role: "radiogroup", "aria-label": "Attack" }), result = h("div", { class: "attack-result", "aria-live": "polite" });
-  const select = h("select", { id: "claim", onchange: (e) => (claim = e.target.value) }, CLAIMS.map((c) => h("option", { value: c }, c)));
+  const select = h("select", { id: "claim", onchange: (e) => { claim = e.target.value; run(go); } }, CLAIMS.map((c) => h("option", { value: c }, c)));
   const mode = h("span", { class: "mode" }, "");
-  const drawList = () => list.replaceChildren(...Object.keys(TYPES).map((k) => h("button", { type: "button", role: "radio", "aria-checked": String(k === kind), class: "attack-item", onclick: () => { kind = k; drawList(); } },
-    h("b", {}, TYPES[k]), h("span", {}, EXPLAIN[k]), h("span", { class: "muted" }, `${R.by_type[k].handled} of ${R.by_type[k].n} stored runs handled`))));
+  const drawList = () => list.replaceChildren(...Object.keys(TYPES).map((k) => h("button", { type: "button", role: "radio", "aria-checked": String(k === kind), class: "attack-item", onclick: () => { kind = k; drawList(); run(go); } },
+    h("b", {}, TYPES[k]), h("span", { class: "count" }, `${R.by_type[k].handled}/${R.by_type[k].n} handled`), h("span", { class: "why" }, EXPLAIN[k]))));
   const show = (r) => {
     const rows = r.rows;
     result.replaceChildren(
@@ -47,5 +47,6 @@ export function renderAttack(root) {
   root.append(h("header", { class: "page-head" }, h("div", {}, h("h1", {}, "Attack lab"), h("p", { class: "muted" }, `${R.handled} of ${R.n_attacks} stored attacks handled. Try one on a real claim and watch what the pipeline does.`))),
     h("div", { class: "lab" }, h("div", {}, h("h2", {}, "1. Pick an attack"), list), h("div", {}, h("h2", {}, "2. Pick a claim"), h("label", { for: "claim", class: "visually-hidden" }, "Claim"), select,
       h("div", { class: "lab-go" }, go, mode), h("h2", { class: "mt" }, "3. What happened"), result)));
+  run(go);   // never an empty panel: the preselected attack runs on load
   return null;
 }

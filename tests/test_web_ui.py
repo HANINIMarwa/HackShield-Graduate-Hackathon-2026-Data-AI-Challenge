@@ -142,3 +142,50 @@ def test_every_page_renders_and_the_threshold_slider_is_only_a_reading_aid():
         page.wait_for_selector(".attack-result .ledger", timeout=60000)
         assert "Live" in page.inner_text(".mode")   # the test server is scripts/serve_web.py's handler
     _run(check)
+
+
+HEADLINES = {
+    "CLM-SYN-001": ("Covered: 1,550 EUR after the 300 EUR deductible.", "side not stated"),
+    "CLM-SYN-002": ("Needs a person: a required document is missing or unusable.", None),
+    "CLM-SYN-003": ("Held for fraud review", None),
+    "CLM-SYN-004": ("Not covered:", None),
+    "CLM-DEMO-001": ("Needs a person: a required document is missing or unusable.", None),
+    "CLM-DEMO-RING": ("Held for fraud review: the form says right, the photo shows front-left, and the claimant is linked to 3 past claims.", None),
+}
+
+
+def test_the_headline_matches_the_outcome_of_each_of_the_six_claims():
+    def check(page, base):
+        for claim_id, (headline, chip) in HEADLINES.items():
+            page.goto(f"{base}/index.html#/claim/{claim_id}")
+            page.wait_for_selector(".verdict")
+            text = page.inner_text(".verdict")
+            assert text.startswith(headline), (claim_id, text)
+            if claim_id == "CLM-SYN-001":
+                assert "All sources agree" in text and "Held" not in text
+                chips = " ".join(page.inner_text(".disagree").split())
+                assert "Form: side not stated" in chips and "Form: a " not in chips
+        page.goto(f"{base}/index.html#/claims")
+        assert "Not set" not in page.inner_text(".ledger") and "—" in page.inner_text(".ledger")
+    _run(check)
+
+
+def test_the_attack_lab_never_shows_an_empty_result_and_every_attack_shows_its_count():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/attack")
+        page.wait_for_selector(".attack-result .ledger", timeout=60000)
+        assert page.locator(".attack-item[aria-checked='true']").inner_text().startswith("Hidden instruction in the estimate")
+        assert page.locator("#claim").input_value() == "CLM-SYN-001"
+        counts = page.locator(".attack-item .count").all_inner_texts()
+        assert len(counts) == 12 and all(re.fullmatch(r"\d+/\d+ handled", c) for c in counts)
+    _run(check)
+
+
+def test_picking_a_ring_flies_there_and_names_its_members():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/rings")
+        page.wait_for_selector(".ring-stage canvas", timeout=20000)
+        page.get_by_role("button", name=re.compile("Ring A")).click()
+        panel = page.inner_text(".ring-panel")
+        assert "Every pair of them shares bank account + phone" in panel and "CLM-DEMO-RING" in panel
+    _run(check)
