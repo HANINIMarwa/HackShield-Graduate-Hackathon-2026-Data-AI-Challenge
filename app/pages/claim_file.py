@@ -8,5 +8,8 @@ import streamlit as st
 
 from vericlaim.portal_ui import render_claim_file
 
-st.set_page_config(page_title="VeriClaim - claim file", layout="wide")
+try:  # already set when the page runs through the entry point
+    st.set_page_config(page_title="VeriClaim - claim file", layout="wide")
+except st.errors.StreamlitAPIException:
+    pass
 render_claim_file()

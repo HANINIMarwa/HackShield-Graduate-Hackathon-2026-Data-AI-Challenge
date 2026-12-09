@@ -102,3 +102,9 @@ def test_dot_output_is_escaped_and_lists_every_edge(results):
     assert dot.count("->") == len(graph["edges"])
     graph["nodes"][0]["label"] = 'a "quoted" label\nnext line'
     assert '\\"quoted\\"' in to_dot(graph)
+
+
+def test_dot_has_no_named_graph_and_a_rounded_rule_box(results):
+    dot = to_dot(build_graph(results["CLM-SYN-001"], ROOTS))
+    assert dot.startswith("digraph {") and "diamond" not in dot
+    assert 'shape=box, style="filled,rounded"' in dot

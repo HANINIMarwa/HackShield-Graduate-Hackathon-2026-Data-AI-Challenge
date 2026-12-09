@@ -123,3 +123,9 @@ def test_pages_start_without_the_package_installed_and_from_any_folder(page, tit
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     done = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-800:]
+
+
+def test_claim_page_shows_the_letter_draft(db):
+    at = _claim_page("CLM-SYN-001", db)
+    assert not at.exception
+    assert "Contract clauses applied:" in _texts(at) and "1550 EUR" in _texts(at)

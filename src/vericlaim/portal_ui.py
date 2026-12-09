@@ -15,7 +15,8 @@ import streamlit as st
 
 from vericlaim.cases import load_cases, needs_review, source_roots
 from vericlaim.evidence_graph import build_graph, to_dot
-from vericlaim.models import Decision, DecisionLabel, Route
+from vericlaim.letter import draft_letter
+from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
 from vericlaim.pipeline import DISCLAIMER
 from vericlaim.review_store import DEFAULT_DB, latest_reviews, reviews_for, save_review
 
@@ -182,6 +183,10 @@ def render_claim_file() -> None:
     with st.expander("Trace: what each step did and how long it took"):
         st.dataframe(pd.DataFrame(case["trace"]).assign(output_ids=lambda t: t["output_ids"].map(", ".join)),
                      hide_index=True, width="stretch")
+
+    with st.expander("Settlement letter draft"):
+        st.code(draft_letter(Decision.model_validate(d), EvidenceStore.model_validate(case["evidence_store"])),
+                language=None)
 
     _review_panel(case)
     show_disclaimer()
