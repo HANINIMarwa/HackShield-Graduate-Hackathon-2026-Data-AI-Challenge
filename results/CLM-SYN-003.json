@@ -27,7 +27,7 @@
   },
   "rule": {
     "id": 4,
-    "name": "contradictions or fraud indicators need a human (clause C-04)"
+    "name": "contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)"
   },
   "evidence_store": {
     "claim_id": "CLM-SYN-003",
@@ -138,6 +138,23 @@
         }
       },
       {
+        "evidence_id": "ev-photo-left-side",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#damage",
+        "claim": "The photo damage-left-side.svg shows moderate damage (front/left/side).",
+        "confidence": 0.9,
+        "attributes": {
+          "damaged": true,
+          "severity": "moderate",
+          "sides": [
+            "front",
+            "left",
+            "side"
+          ],
+          "damage_ratio": 0.07
+        }
+      },
+      {
         "evidence_id": "ev-clause-c-01",
         "source_type": "contract",
         "source_ref": "contracts/auto-policy-synthetic.md#C-01",
@@ -209,23 +226,24 @@
     }
   },
   "timings_ms": {
-    "validation": 0.458,
-    "form": 0.146,
-    "estimate": 0.307,
-    "rag": 0.118,
-    "consistency": 0.09,
-    "fraud": 0.083,
-    "store": 0.09,
-    "arbiter": 0.144,
-    "citation_check": 0.06,
-    "rag_check": 0.927,
-    "total": 2.877
+    "validation": 0.604,
+    "form": 0.131,
+    "estimate": 0.424,
+    "vision": 2.395,
+    "rag": 1.158,
+    "consistency": 1.911,
+    "fraud": 0.926,
+    "store": 0.065,
+    "arbiter": 0.095,
+    "citation_check": 0.039,
+    "rag_check": 0.485,
+    "total": 11.185
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.458,
+      "duration_ms": 0.604,
       "output_ids": [],
       "summary": "0 problem(s)",
       "error": null
@@ -233,7 +251,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 0.146,
+      "duration_ms": 0.131,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -249,7 +267,7 @@
     {
       "step": "estimate",
       "status": "ok",
-      "duration_ms": 0.307,
+      "duration_ms": 0.424,
       "output_ids": [
         "ev-pdf-estimate-amount",
         "ev-pdf-estimate-date",
@@ -259,9 +277,19 @@
       "error": null
     },
     {
+      "step": "vision",
+      "status": "ok",
+      "duration_ms": 2.395,
+      "output_ids": [
+        "ev-photo-left-side"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.118,
+      "duration_ms": 1.158,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -269,7 +297,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 1.911,
       "output_ids": [],
       "summary": "inconsistent, 2 issue(s)",
       "error": null
@@ -277,7 +305,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.083,
+      "duration_ms": 0.926,
       "output_ids": [],
       "summary": "score 0.8, 2 indicator(s)",
       "error": null
@@ -285,15 +313,15 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 0.09,
+      "duration_ms": 0.065,
       "output_ids": [],
-      "summary": "15 evidences",
+      "summary": "16 evidences",
       "error": null
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.144,
+      "duration_ms": 0.095,
       "output_ids": [
         "C-01",
         "C-04",
@@ -308,7 +336,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 0.06,
+      "duration_ms": 0.039,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -316,7 +344,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 0.927,
+      "duration_ms": 0.485,
       "output_ids": [],
       "summary": "v1 agrees: False; v2 agrees: True",
       "error": null

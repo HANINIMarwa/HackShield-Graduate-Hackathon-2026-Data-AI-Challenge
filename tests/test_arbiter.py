@@ -195,3 +195,15 @@ def test_unknown_incident_type_goes_to_a_human_not_to_an_automatic_denial():
 
 def test_known_types_keep_their_rules():
     assert decide(build_store(3)).decision == "not_covered"  # mechanical_failure -> rule 2
+
+
+def test_ambiguous_evidences_go_to_human_review_not_fraud_review():
+    """D41: ambiguity (e.g. damage declared, none visible in the photo) is never automated and never a fraud finding."""
+    from vericlaim.models import Consistency
+    store = build_store(0)
+    store = store.model_copy(update={"consistency": Consistency(
+        status="ambiguous", issues=["Damage is declared (ev-form-description) but no photo shows any (ev-form-incident-date)."])})
+    d, rule = decide_with_rule(store)
+    assert (d.decision, d.route, rule) == ("undetermined", "human_review", 4)
+    assert "C-03" in d.citations and "C-04" not in d.citations and "not a fraud finding" in d.explanation
+    assert check_decision(store, d) is d

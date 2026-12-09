@@ -76,3 +76,61 @@ def test_every_issue_of_syn_003_names_existing_evidences():
 def test_large_amounts_are_not_written_in_scientific_notation():
     evs = [_ev("ev-form-amount", amount_eur=1_000_000), _ev("ev-pdf-estimate-amount", amount_eur=1850)]
     assert "1000000 EUR" in audit(evs).issues[0]
+
+
+# ---- cross-modal: photo side vs declared side vs estimate zone (D41)
+
+PHOTOS = ROOT / "data" / "sample-claim"
+
+
+def _photo(name: str) -> list[Evidence]:
+    from vericlaim.extractors.vision import extract_photo
+    return extract_photo(PHOTOS / name)[0]
+
+
+def _with_description(evidences: list[Evidence], text: str) -> list[Evidence]:
+    return [e.model_copy(update={"attributes": {**e.attributes, "description": text}})
+            if e.evidence_id == "ev-form-description" else e for e in evidences]
+
+
+def _with_zone(evidences: list[Evidence], zone: str) -> list[Evidence]:
+    return [e.model_copy(update={"attributes": {**e.attributes, "zone": zone}})
+            if e.evidence_id == "ev-pdf-estimate-zone" else e for e in evidences]
+
+
+def test_photo_side_contradicts_declared_side():
+    """Photo shows damage on the left, the claimant declares the right side: clear conflict -> inconsistent."""
+    evidences = _with_description(_evidences(0), "Impact on the right side while parking.") + _photo("damage-left-side.svg")
+    result = audit(evidences)
+    assert result.status == "inconsistent"
+    (issue,) = result.issues
+    assert "lateral" in issue and set(evidence_ids_in(issue)) == {"ev-photo-left-side", "ev-form-description"}
+
+
+def test_photo_front_contradicts_estimate_zone_rear():
+    evidences = _with_zone(_evidences(0), "pare-chocs arriere") + _photo("damage-left-side.svg")
+    result = audit(evidences)
+    # the left-side photo is about the front-left: front vs rear is a longitudinal conflict with the estimate
+    assert result.status == "inconsistent" and "longitudinal" in result.issues[0]
+    assert "ev-pdf-estimate-zone" in evidence_ids_in(result.issues[0])
+
+
+def test_matching_photo_declared_side_and_estimate_zone_are_consistent():
+    """SYN-001: lateral impact declared, estimate 'avant gauche', photo left side."""
+    assert audit(_evidences(0) + _photo("damage-left-side.svg")).status == "consistent"
+    assert audit(_with_description(_evidences(0), "Impact on the left side.") + _photo("damage-left-side.svg")).status == "consistent"
+
+
+def test_damage_declared_but_photo_shows_none_is_only_ambiguous():
+    """The photo may show another angle: ambiguous (human review), not inconsistent (no fraud signal)."""
+    evidences = _with_description(_evidences(0), "Front impact at low speed.") + _photo("damage-front-bumper.svg")
+    result = audit(evidences)
+    assert result.status == "ambiguous" and len(result.issues) == 1
+    assert evidence_ids_in(result.issues[0]) == ["ev-form-description", "ev-photo-front-bumper"]
+
+
+def test_no_photo_or_silent_sources_add_nothing():
+    assert audit(_evidences(0)).status == "consistent"
+    silent = _with_description(_evidences(0), "Major damage after an alleged overnight incident.")
+    assert audit(silent + _photo("damage-left-side.svg")).status == "consistent"  # no declared side to compare
+    assert audit(silent + _photo("damage-rear-view.svg")).status == "consistent"  # no damage, nothing declared

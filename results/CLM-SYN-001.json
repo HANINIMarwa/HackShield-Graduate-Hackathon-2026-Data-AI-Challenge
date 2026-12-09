@@ -136,6 +136,23 @@
         }
       },
       {
+        "evidence_id": "ev-photo-left-side",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#damage",
+        "claim": "The photo damage-left-side.svg shows moderate damage (front/left/side).",
+        "confidence": 0.9,
+        "attributes": {
+          "damaged": true,
+          "severity": "moderate",
+          "sides": [
+            "front",
+            "left",
+            "side"
+          ],
+          "damage_ratio": 0.07
+        }
+      },
+      {
         "evidence_id": "ev-clause-c-01",
         "source_type": "contract",
         "source_ref": "contracts/auto-policy-synthetic.md#C-01",
@@ -201,23 +218,24 @@
     }
   },
   "timings_ms": {
-    "validation": 0.663,
-    "form": 1.848,
-    "estimate": 3.036,
-    "rag": 0.92,
-    "consistency": 2.09,
-    "fraud": 0.119,
-    "store": 2.58,
-    "arbiter": 0.387,
-    "citation_check": 3.487,
-    "rag_check": 0.538,
-    "total": 18.05
+    "validation": 0.459,
+    "form": 0.442,
+    "estimate": 1.001,
+    "vision": 1.641,
+    "rag": 1.149,
+    "consistency": 0.334,
+    "fraud": 1.11,
+    "store": 0.113,
+    "arbiter": 0.104,
+    "citation_check": 1.092,
+    "rag_check": 0.472,
+    "total": 10.568
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.663,
+      "duration_ms": 0.459,
       "output_ids": [],
       "summary": "0 problem(s)",
       "error": null
@@ -225,7 +243,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 1.848,
+      "duration_ms": 0.442,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -241,7 +259,7 @@
     {
       "step": "estimate",
       "status": "ok",
-      "duration_ms": 3.036,
+      "duration_ms": 1.001,
       "output_ids": [
         "ev-pdf-estimate-amount",
         "ev-pdf-estimate-date",
@@ -251,9 +269,19 @@
       "error": null
     },
     {
+      "step": "vision",
+      "status": "ok",
+      "duration_ms": 1.641,
+      "output_ids": [
+        "ev-photo-left-side"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.92,
+      "duration_ms": 1.149,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -261,7 +289,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 2.09,
+      "duration_ms": 0.334,
       "output_ids": [],
       "summary": "consistent, 0 issue(s)",
       "error": null
@@ -269,7 +297,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.119,
+      "duration_ms": 1.11,
       "output_ids": [],
       "summary": "score 0, 0 indicator(s)",
       "error": null
@@ -277,15 +305,15 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 2.58,
+      "duration_ms": 0.113,
       "output_ids": [],
-      "summary": "15 evidences",
+      "summary": "16 evidences",
       "error": null
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.387,
+      "duration_ms": 0.104,
       "output_ids": [
         "C-01",
         "C-05",
@@ -299,7 +327,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 3.487,
+      "duration_ms": 1.092,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -307,7 +335,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 0.538,
+      "duration_ms": 0.472,
       "output_ids": [],
       "summary": "v1 agrees: False; v2 agrees: False",
       "error": null

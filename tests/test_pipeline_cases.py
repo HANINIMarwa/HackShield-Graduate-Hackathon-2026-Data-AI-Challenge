@@ -163,3 +163,39 @@ def test_fraud_label_follows_expected_results_except_the_known_false_positive(re
         assert label == "high" and EXPECTED[claim_id]["fraud_risk"] == "low"
     else:
         assert label == EXPECTED[claim_id]["fraud_risk"]
+
+
+# ---- photo modality (D41)
+
+def _photo_ids(result):
+    return sorted(e.evidence_id for e in result.store.evidences if e.evidence_id.startswith("ev-photo-"))
+
+
+def test_dev_cases_carry_their_photo_evidences_and_decisions_do_not_change(results):
+    assert _photo_ids(results["CLM-SYN-001"]) == ["ev-photo-left-side"]
+    assert _photo_ids(results["CLM-SYN-002"]) == ["ev-photo-front-bumper"]
+    assert _photo_ids(results["CLM-SYN-003"]) == ["ev-photo-left-side"]
+    assert _photo_ids(results["CLM-SYN-004"]) == []
+    assert results["CLM-SYN-001"].store.consistency.status == "consistent"
+    assert results["CLM-SYN-002"].store.consistency.status == "ambiguous"  # front impact declared, front photo clear
+    assert results["CLM-SYN-002"].decision.route == "human_review"
+
+
+def test_photo_side_conflict_end_to_end_feeds_the_fraud_score_and_routes_to_fraud_review():
+    raw = dict(RAW[0], incident=dict(RAW[0]["incident"], description="Impact on the right side while parking."))
+    r = process_claim(raw, POLICIES, SYNTHETIC)
+    d = r.decision
+    assert (d.decision, d.route, d.fraud_score, d.fraud_label) == ("undetermined", "fraud_review", 0.4, "low")
+    assert "ev-photo-left-side" in d.citations and r.store.consistency.status == "inconsistent"
+    assert any("photo" in s.lower() for s in d.fraud_signals) and not any("fraud" in s.lower().replace("indicator", "") for s in d.fraud_signals)
+
+
+def test_unreadable_photo_goes_to_a_human_and_is_traced(tmp_path):
+    (tmp_path / "bad.svg").write_text("this is not an svg", encoding="utf-8")
+    (tmp_path / "repair-estimate.txt").write_text((SYNTHETIC.parent / "sample-claim" / "repair-estimate.txt").read_text(encoding="utf-8"),
+                                                  encoding="utf-8")
+    raw = dict(RAW[0], attachments=["bad.svg", "repair-estimate.txt"])
+    r = process_claim(raw, POLICIES, tmp_path)
+    assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
+    assert any(e.state.value == "low_quality" and e.step == "vision" for e in r.decision.errors)
+    assert next(t for t in r.trace if t["step"] == "vision")["status"] == "ok"

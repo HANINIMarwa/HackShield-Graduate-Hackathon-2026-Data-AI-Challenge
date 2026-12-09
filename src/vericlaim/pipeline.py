@@ -21,6 +21,7 @@ from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, bu
 from vericlaim.evidence_store import build_store, check_decision
 from vericlaim.extractors.estimate import extract_estimate
 from vericlaim.extractors.form import extract_form
+from vericlaim.extractors.vision import extract_photo
 from vericlaim.fraud import score_fraud
 from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, Evidence, EvidenceStore, Fraud, Policy
 from vericlaim.validation import ValidationResult, validate_claim
@@ -200,7 +201,9 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_pat
     if validation.estimate_path is not None:
         est_job = run.start("estimate", lambda: extract_estimate(validation.estimate_path), ([], []),
                             ErrorState.EXTRACTION_FAILED)
-    for name, job in (("form", form_job), ("estimate", est_job)):
+    photo_jobs = [run.start("vision", lambda path=path: extract_photo(path), ([], []), ErrorState.EXTRACTION_FAILED)
+                  for path in validation.photo_paths]
+    for name, job in (("form", form_job), ("estimate", est_job), *(("vision", j) for j in photo_jobs)):
         if job is not None:
             found, found_errors = run.collect(job)
             evidences += found

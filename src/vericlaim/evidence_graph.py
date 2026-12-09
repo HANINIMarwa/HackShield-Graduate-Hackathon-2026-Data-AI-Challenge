@@ -33,6 +33,9 @@ def _locate(name: str, roots: Sequence[Path]) -> Optional[Path]:
     return None
 
 
+locate_file = _locate  # public name, used by the portal to show the photos
+
+
 def _lines(path: Path) -> list[str]:
     return path.read_text(encoding="utf-8", errors="replace").splitlines()
 
@@ -49,6 +52,18 @@ def _json_key_line(lines: list[str], owner_key: str, owner_id: str, key: str) ->
         return None
     wanted = re.compile(rf'"{re.escape(key)}"\s*:')
     return next((i for i in range(start, len(lines)) if wanted.search(lines[i])), None)
+
+
+_FILL_HEX = re.compile(r'fill="#([0-9a-fA-F]{6})"')
+
+
+def _has_red_fill(line: str) -> bool:
+    """True when a line of an SVG has a red fill (same colour test as the photo extractor)."""
+    for digits in _FILL_HEX.findall(line):
+        r, g, b = (int(digits[i:i + 2], 16) for i in (0, 2, 4))
+        if r >= 150 and g <= 120 and b <= 120:
+            return True
+    return False
 
 
 def source_line(ref: Optional[str], roots: Sequence[Path]) -> dict[str, Any]:
@@ -76,6 +91,9 @@ def source_line(ref: Optional[str], roots: Sequence[Path]) -> dict[str, Any]:
         elif path.suffix == ".txt":
             label = re.compile(rf"^\s*{re.escape(anchor)}\s*:", re.IGNORECASE)
             index = next((i for i, line in enumerate(lines) if label.match(line)), None)
+        elif path.suffix == ".svg":  # photo evidences (D41): `#damage` = the red shape, `#title` = the title line
+            index = next((i for i, line in enumerate(lines) if (_has_red_fill(line) if anchor == "damage" else "<title" in line)),
+                         None)
         else:  # e.g. a PDF: the file is known, the line is not
             index = None
         return _found(path, index, lines, ref) if index is not None else _not_found(ref)

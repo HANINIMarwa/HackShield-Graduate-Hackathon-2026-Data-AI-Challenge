@@ -32,6 +32,7 @@ class ValidationResult:
     claim: Optional[Claim] = None
     policy: Optional[Policy] = None
     estimate_path: Optional[Path] = None
+    photo_paths: list[Path] = field(default_factory=list)
     evidences: list[Evidence] = field(default_factory=list)
     errors: list[ErrorRecord] = field(default_factory=list)
 
@@ -115,4 +116,5 @@ def validate_claim(raw: Any, policies: list[Policy], base_dir: Path) -> Validati
                            "repair estimate missing (no .txt or .pdf attachment)", f"{ref}#/attachments")
     else:
         result.estimate_path = Path(base_dir) / estimate
+    result.photo_paths = [Path(base_dir) / a for a, suffix in suffixes.items() if suffix == ".svg"]
     return result

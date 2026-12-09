@@ -108,3 +108,21 @@ def test_dot_has_no_named_graph_and_a_rounded_rule_box(results):
     dot = to_dot(build_graph(results["CLM-SYN-001"], ROOTS))
     assert dot.startswith("digraph {") and "diamond" not in dot
     assert 'shape=box, style="filled,rounded"' in dot
+
+
+def test_photo_evidences_are_in_the_graph_and_point_at_the_svg_line():
+    found = source_line("damage-left-side.svg#damage", ROOTS)
+    assert found["found"] and found["file"] == "damage-left-side.svg" and "#dc4b4b" in found["text"]
+    assert found["line_no"] == _line_of(SAMPLE / "damage-left-side.svg", "#dc4b4b")
+    clear = source_line("damage-front-bumper.svg#title", ROOTS)
+    assert clear["found"] and "<title" in clear["text"]
+
+
+def test_photo_evidence_is_cited_in_a_photo_conflict_decision():
+    raw = dict(RAW[0], claim_id="CLM-PHOTO-X", incident=dict(RAW[0]["incident"], description="Impact on the right side."))
+    result = process_claim(raw, POLICIES, SYNTHETIC).to_json_dict()
+    graph = build_graph(result, ROOTS)
+    node = next(n for n in graph["nodes"] if n["id"] == "ev-photo-left-side")
+    assert node["kind"] == "evidence" and node["source_type"] == "image"
+    chain = next(c for c in graph["chains"] if c["citation"] == "ev-photo-left-side")
+    assert chain["source"]["found"] and chain["source"]["file"] == "damage-left-side.svg"

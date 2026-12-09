@@ -1,4 +1,4 @@
-"""Fraud-risk indicators (D14): a score in 0..1 built from three fixed, explainable signals.
+"""Fraud-risk indicators (D14): a score in 0..1 built from fixed, explainable signals (three from the form and the estimate, one from the photo, D41).
 
 Weights are fixed before any held-out run. A high amount alone is NOT a signal. Signals are
 worded as "indicator", never as a fraud fact (clause C-04). Each signal names the evidence
@@ -7,13 +7,14 @@ The decision threshold (0.5) is applied by the arbiter, not here.
 """
 from __future__ import annotations
 
-from vericlaim.consistency import AMOUNT_TOLERANCE, attribute, parse_date
+from vericlaim.consistency import AMOUNT_TOLERANCE, attribute, cross_modal, parse_date
 from vericlaim.formatting import format_amount
 from vericlaim.models import Evidence, Fraud
 
 AMOUNT_MISMATCH_WEIGHT = 0.4
 ESTIMATE_BEFORE_INCIDENT_WEIGHT = 0.4
 LATE_ESTIMATE_WEIGHT = 0.2
+PHOTO_SIDE_CONFLICT_WEIGHT = 0.4  # D41: only a clear side conflict; "damage declared, none visible" adds nothing
 LATE_ESTIMATE_SIGNAL_DAYS = 30
 
 
@@ -48,5 +49,10 @@ def score_fraud(evidences: list[Evidence]) -> Fraud:
                 f"Indicator: estimate dated {estimate_day} (ev-pdf-estimate-date) is {gap} days after "
                 f"the incident date {incident} (ev-form-incident-date)."
             )
+
+    conflicts, _ = cross_modal(evidences)
+    if conflicts:
+        score += PHOTO_SIDE_CONFLICT_WEIGHT
+        signals += [f"Indicator: {text[0].lower()}{text[1:]}" for text in conflicts]
 
     return Fraud(score=round(min(score, 1.0), 2), signals=signals)

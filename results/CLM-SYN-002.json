@@ -120,6 +120,21 @@
         }
       },
       {
+        "evidence_id": "ev-photo-front-bumper",
+        "source_type": "image",
+        "source_ref": "damage-front-bumper.svg#title",
+        "claim": "The photo damage-front-bumper.svg shows no notable damage (front).",
+        "confidence": 0.86,
+        "attributes": {
+          "damaged": false,
+          "severity": "none",
+          "sides": [
+            "front"
+          ],
+          "damage_ratio": 0.0
+        }
+      },
+      {
         "evidence_id": "ev-clause-c-01",
         "source_type": "contract",
         "source_ref": "contracts/auto-policy-synthetic.md#C-01",
@@ -180,27 +195,30 @@
       "signals": []
     },
     "consistency": {
-      "status": "consistent",
-      "issues": []
+      "status": "ambiguous",
+      "issues": [
+        "Damage is declared (ev-form-description) but no photo shows any (ev-photo-front-bumper); it may be another angle, so a human should look."
+      ]
     }
   },
   "timings_ms": {
-    "validation": 2.459,
-    "form": 0.798,
-    "rag": 0.845,
-    "consistency": 1.945,
-    "fraud": 0.603,
-    "store": 3.186,
-    "arbiter": 2.961,
-    "citation_check": 2.81,
-    "rag_check": 0.464,
-    "total": 16.776
+    "validation": 0.783,
+    "form": 2.477,
+    "vision": 2.086,
+    "rag": 0.11,
+    "consistency": 0.102,
+    "fraud": 0.112,
+    "store": 0.987,
+    "arbiter": 1.974,
+    "citation_check": 1.906,
+    "rag_check": 2.857,
+    "total": 16.079
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 2.459,
+      "duration_ms": 0.783,
       "output_ids": [
         "ev-validation-missing-estimate"
       ],
@@ -210,7 +228,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 0.798,
+      "duration_ms": 2.477,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -224,9 +242,19 @@
       "error": null
     },
     {
+      "step": "vision",
+      "status": "ok",
+      "duration_ms": 2.086,
+      "output_ids": [
+        "ev-photo-front-bumper"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.845,
+      "duration_ms": 0.11,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -234,15 +262,15 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 1.945,
+      "duration_ms": 0.102,
       "output_ids": [],
-      "summary": "consistent, 0 issue(s)",
+      "summary": "ambiguous, 1 issue(s)",
       "error": null
     },
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.603,
+      "duration_ms": 0.112,
       "output_ids": [],
       "summary": "score 0, 0 indicator(s)",
       "error": null
@@ -250,15 +278,15 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 3.186,
+      "duration_ms": 0.987,
       "output_ids": [],
-      "summary": "13 evidences",
+      "summary": "14 evidences",
       "error": null
     },
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 2.961,
+      "duration_ms": 1.974,
       "output_ids": [
         "C-03",
         "ev-validation-missing-estimate"
@@ -269,7 +297,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 2.81,
+      "duration_ms": 1.906,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -277,7 +305,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 0.464,
+      "duration_ms": 2.857,
       "output_ids": [],
       "summary": "v1 agrees: False; v2 agrees: True",
       "error": null
@@ -295,11 +323,11 @@
     "recall": 0.0,
     "agrees": false,
     "v2": {
-      "query": "collision needs human review repair estimate missing (no .txt or .pdf attachment)",
+      "query": "collision Damage is declared () but no photo shows any (); it may be another angle, so a human should look. needs human review repair estimate missing (no .txt or .pdf attachment)",
       "bm25_top3": [
         "C-03",
         "C-04",
-        "C-02"
+        "C-01"
       ],
       "rule_clauses": [
         "C-03"

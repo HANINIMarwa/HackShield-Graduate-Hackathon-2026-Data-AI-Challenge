@@ -206,23 +206,23 @@
     }
   },
   "timings_ms": {
-    "validation": 0.303,
-    "form": 0.125,
-    "estimate": 0.242,
-    "rag": 0.095,
-    "consistency": 0.076,
-    "fraud": 0.112,
-    "store": 0.069,
-    "arbiter": 0.125,
-    "citation_check": 0.066,
-    "rag_check": 0.839,
-    "total": 2.453
+    "validation": 0.281,
+    "form": 0.107,
+    "estimate": 0.227,
+    "rag": 0.067,
+    "consistency": 0.062,
+    "fraud": 0.062,
+    "store": 0.048,
+    "arbiter": 0.106,
+    "citation_check": 0.045,
+    "rag_check": 0.912,
+    "total": 2.192
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.303,
+      "duration_ms": 0.281,
       "output_ids": [],
       "summary": "0 problem(s)",
       "error": null
@@ -230,7 +230,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 0.125,
+      "duration_ms": 0.107,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -246,7 +246,7 @@
     {
       "step": "estimate",
       "status": "ok",
-      "duration_ms": 0.242,
+      "duration_ms": 0.227,
       "output_ids": [
         "ev-pdf-estimate-amount",
         "ev-pdf-estimate-date",
@@ -258,7 +258,7 @@
     {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.095,
+      "duration_ms": 0.067,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -266,7 +266,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 0.076,
+      "duration_ms": 0.062,
       "output_ids": [],
       "summary": "inconsistent, 2 issue(s)",
       "error": null
@@ -274,7 +274,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.112,
+      "duration_ms": 0.062,
       "output_ids": [],
       "summary": "score 0.8, 2 indicator(s)",
       "error": null
@@ -282,7 +282,7 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 0.069,
+      "duration_ms": 0.048,
       "output_ids": [],
       "summary": "15 evidences",
       "error": null
@@ -290,7 +290,7 @@
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 0.125,
+      "duration_ms": 0.106,
       "output_ids": [
         "C-02",
         "ev-form-incident-type",
@@ -302,7 +302,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 0.066,
+      "duration_ms": 0.045,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -310,7 +310,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 0.839,
+      "duration_ms": 0.912,
       "output_ids": [],
       "summary": "v1 agrees: True; v2 agrees: True",
       "error": null

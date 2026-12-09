@@ -10,6 +10,8 @@ Rules (thresholds shared with fraud.py and D13):
 - declared amount vs estimate amount differ by more than 15%  -> inconsistent
 - estimate dated before the incident                           -> inconsistent
 - estimate dated more than 60 days after the incident          -> ambiguous
+- photo vs declared side vs estimate zone (D41): a clear left/right or front/rear conflict -> inconsistent;
+  damage declared but no photo shows any (it may be another angle) -> ambiguous
 Checks whose evidences are missing are skipped (a missing document is validation's job).
 """
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Optional
 
 from vericlaim.formatting import format_amount
 from vericlaim.models import Consistency, Evidence
+from vericlaim.zones import conflicts, sides_in
 
 AMOUNT_TOLERANCE = 0.15
 LATE_ESTIMATE_DAYS = 60
@@ -44,6 +47,41 @@ def parse_date(value) -> Optional[dt.date]:
         return dt.date.fromisoformat(value) if value else None
     except ValueError:
         return None
+
+
+def _photos(evidences: list[Evidence]) -> list[Evidence]:
+    return [e for e in evidences if e.evidence_id.startswith("ev-photo-")]
+
+
+def cross_modal(evidences: list[Evidence]) -> tuple[list[str], list[str]]:
+    """Photo side versus declared side versus estimate zone (D41): `(hard issues, soft issues)`.
+
+    Hard: the damaged photos and the declared description (or the estimate zone) name opposite sides
+    (left vs right, front vs rear). Soft: damage is declared but every photo shows none, which may only be
+    another angle. A source that states no side is skipped; nothing is compared without a photo.
+    """
+    photos = _photos(evidences)
+    if not photos:
+        return [], []
+    hard: list[str] = []
+    soft: list[str] = []
+    damaged = [p for p in photos if p.attributes.get("damaged") is True]
+    description = next((e for e in evidences if e.evidence_id == "ev-form-description"), None)
+    zone = next((e for e in evidences if e.evidence_id == "ev-pdf-estimate-zone"), None)
+    declared = sides_in(description.attributes.get("description")) if description else frozenset()
+    if damaged:
+        seen = frozenset(s for p in damaged for s in p.attributes.get("sides", []))
+        names = ", ".join(p.evidence_id for p in damaged)
+        for source, label, evidence_id in ((declared, "declared description", "ev-form-description"),
+                                           (sides_in(zone.attributes.get("zone")) if zone else frozenset(),
+                                            "estimate zone", "ev-pdf-estimate-zone")):
+            for axis in conflicts(seen, source):
+                hard.append(f"Damage seen in the photo ({names}: {', '.join(sorted(seen)) or 'no side'}) is on a "
+                            f"different {axis} side than the {label} ({evidence_id}: {', '.join(sorted(source))}).")
+    elif declared:
+        soft.append(f"Damage is declared (ev-form-description) but no photo shows any ({', '.join(p.evidence_id for p in photos)}); "
+                    "it may be another angle, so a human should look.")
+    return hard, soft
 
 
 def audit(evidences: list[Evidence]) -> Consistency:
@@ -75,5 +113,8 @@ def audit(evidences: list[Evidence]) -> Consistency:
                 f"incident date {incident} (ev-form-incident-date)."
             )
 
+    cross_hard, cross_soft = cross_modal(evidences)
+    hard += cross_hard
+    soft += cross_soft
     status = "inconsistent" if hard else "ambiguous" if soft else "consistent"
     return Consistency(status=status, issues=hard + soft)

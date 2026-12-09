@@ -8,6 +8,7 @@ Rules (docs/decisions.md, first match wins):
 2. incident type not covered by the policy                              -> not_covered, C-02
 3. incident date outside the policy period (D13)                        -> not_covered or human_review, C-01
 4. inconsistent evidences or fraud score >= 0.5                         -> fraud_review, C-01 + C-04
+   (ambiguous evidences only                                            -> human_review, C-03, D41)
 5. otherwise                                                            -> covered, estimate - deductible, C-01 + C-05
 """
 from __future__ import annotations
@@ -150,6 +151,11 @@ def _rule_3_outside_period(store: EvidenceStore, errors: list[ErrorRecord]) -> O
 def _rule_4_fraud_review(store: EvidenceStore, errors: list[ErrorRecord]) -> Optional[Decision]:
     """Inconsistent evidences or fraud score above the threshold: fraud review (clause C-04)."""
     if store.consistency.status != "inconsistent" and store.fraud.score < FRAUD_REVIEW_THRESHOLD:
+        if store.consistency.status == "ambiguous":  # not a contradiction, but not safe to automate (D41)
+            behind = [i for text in store.consistency.issues for i in evidence_ids_in(text)]
+            explanation = ("The evidences are ambiguous, not contradictory: " + " ".join(store.consistency.issues)
+                           + " A human must check the file; this is not a fraud finding.")
+            return _result(store, "undetermined", "human_review", ["C-03"] + behind, explanation, errors)
         return None
     behind = [i for text in store.consistency.issues + store.fraud.signals for i in evidence_ids_in(text)]
     explanation = (f"Fraud indicators need a human check (score {store.fraud.score:.2f}, consistency "
@@ -176,7 +182,7 @@ RULES = {
     1: "required evidence is missing or unusable (clause C-03)",
     2: "incident type not covered by the policy (clause C-02)",
     3: "incident date outside the policy period (clause C-01)",
-    4: "contradictions or fraud indicators need a human (clause C-04)",
+    4: "contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
     5: "covered, deductible subtracted (clauses C-01 and C-05)",
 }
 

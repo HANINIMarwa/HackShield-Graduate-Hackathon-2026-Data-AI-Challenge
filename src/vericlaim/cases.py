@@ -62,3 +62,17 @@ def known_limits(decisions_md: Path = DECISIONS_MD) -> list[str]:
         elif line.strip() and items:  # continuation of the previous bullet
             items[-1] += " " + line.strip()
     return items
+
+
+def photo_files(case: dict[str, Any], roots: list[Path]) -> list[tuple[str, Path, str]]:
+    """`(evidence_id, svg file, caption)` of every SVG photo evidence of a case (display only)."""
+    from vericlaim.evidence_graph import locate_file
+    found = []
+    for ev in case["evidence_store"]["evidences"]:
+        ref = ev.get("source_ref") or ""
+        if ev["source_type"] != "image" or ".svg#" not in ref:
+            continue
+        path = locate_file(ref.split("#", 1)[0], roots)
+        if path is not None:
+            found.append((ev["evidence_id"], path, f"{ev['evidence_id']}: {ev['claim']}"))
+    return found

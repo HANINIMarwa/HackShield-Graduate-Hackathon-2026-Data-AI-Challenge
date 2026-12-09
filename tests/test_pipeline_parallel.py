@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SYNTHETIC = ROOT / "data" / "synthetic-dataset"
 RAW = json.loads((SYNTHETIC / "claims.json").read_text(encoding="utf-8"))
 POLICIES = [Policy.model_validate(p) for p in json.loads((SYNTHETIC / "policies.json").read_text(encoding="utf-8"))]
-STEPS = ["validation", "form", "estimate", "rag", "consistency", "fraud", "store", "arbiter", "citation_check",
+STEPS = ["validation", "form", "estimate", "vision", "rag", "consistency", "fraud", "store", "arbiter", "citation_check",
          "rag_check"]
 
 
@@ -82,7 +82,7 @@ def test_trace_marks_a_crashing_step_as_error(monkeypatch):
 
 def test_trace_is_in_the_result_json_and_skips_steps_that_did_not_run():
     r = process_claim(RAW[1], POLICIES, SYNTHETIC)  # CLM-SYN-002 has no estimate
-    assert "estimate" not in [t["step"] for t in r.trace]
+    assert "estimate" not in [t["step"] for t in r.trace] and "vision" in [t["step"] for t in r.trace]
     assert r.to_json_dict()["trace"] == r.trace
 
 

@@ -139,3 +139,15 @@ def test_known_limits_are_shown_on_both_pages(db):
         assert not at.exception
         assert any(e.label == "Known limits of this prototype" for e in at.expander)
         assert "CLM-SYN-004" in _texts(at)
+
+
+def test_claim_page_shows_the_photo_and_its_evidence(db):
+    from vericlaim.cases import photo_files, source_roots
+    cases_ = importlib.import_module("vericlaim.portal_ui").get_cases()
+    photos = photo_files(cases_["CLM-SYN-001"], source_roots())
+    assert [p[0] for p in photos] == ["ev-photo-left-side"] and photos[0][1].name == "damage-left-side.svg"
+    assert photo_files(cases_["CLM-SYN-004"], source_roots()) == []
+    at = _claim_page("CLM-SYN-001", db)
+    assert not at.exception
+    assert len(at.get("image")) == 1
+    assert len(_claim_page("CLM-SYN-004", db).get("image")) == 0  # no photo attached

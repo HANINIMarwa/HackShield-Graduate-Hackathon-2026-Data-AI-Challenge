@@ -13,7 +13,7 @@ from typing import Any, get_args
 import pandas as pd
 import streamlit as st
 
-from vericlaim.cases import known_limits, load_cases, needs_review, source_roots
+from vericlaim.cases import known_limits, load_cases, needs_review, photo_files, source_roots
 from vericlaim.evidence_graph import build_graph, to_dot
 from vericlaim.letter import draft_letter
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
@@ -176,6 +176,13 @@ def render_claim_file() -> None:
         st.caption("Fraud indicators (not proof of fraud)")
         for signal in d["fraud_signals"]:
             st.text(f"- {signal}")
+
+    photos = photo_files(case, source_roots())
+    if photos:
+        st.subheader("Photos (what the vision step measured)")
+        for column, (evidence_id, path, caption) in zip(st.columns(len(photos)), photos):
+            with column:
+                st.image(path.read_text(encoding="utf-8", errors="replace"), caption=caption)
 
     st.subheader("What would change this decision")
     st.info(case["counterfactual"]["sentence"])
