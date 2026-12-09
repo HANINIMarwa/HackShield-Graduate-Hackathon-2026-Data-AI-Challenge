@@ -72,6 +72,20 @@ the decision, the fraud indicators, what would change the decision (counterfactu
 approve, or override with a mandatory reason. Reviews are saved in `local/reviews.sqlite` (git-ignored; set
 `VERICLAIM_REVIEW_DB` to use another file). The disclaimer is shown on every page.
 
+## Web demo (static page)
+
+A read-only presentation of the same results: claim list, claim file with the evidence trail (decision, rule,
+evidence, source line), results (dev vs held-out, fraud, time and cost, robustness). No server and no extra
+dependency; it shows only what `results/` and `reports/` contain.
+
+```bash
+python scripts/export_web_data.py
+python -m http.server 8000 --directory web
+```
+
+Then open http://localhost:8000. Opening `web/index.html` directly from disk also works. To approve or override a
+decision, use the Streamlit portal above.
+
 ## Test
 
 ```bash

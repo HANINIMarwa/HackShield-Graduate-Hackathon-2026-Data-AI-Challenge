@@ -1,0 +1,93 @@
+"""Tests for the static web demo: scripts/export_web_data.py and the files web/index.html loads."""
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+
+
+def _export_module():
+    spec = importlib.util.spec_from_file_location("export_web_data", ROOT / "scripts" / "export_web_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def exported(tmp_path_factory):
+    out = tmp_path_factory.mktemp("web") / "data"
+    data = _export_module().export(out)
+    return out, data
+
+
+def test_export_runs_and_writes_every_claim(exported):
+    out, data = exported
+    assert (out / "data.js").is_file() and (out / "vericlaim.json").is_file()
+    js = (out / "data.js").read_text(encoding="utf-8")
+    assert js.startswith("window.VERICLAIM_DATA = ") and json.loads(js.split(" = ", 1)[1].rstrip().rstrip(";")) == data
+    ids = [c["claim_id"] for c in data["claims"]]
+    results = sorted(p.stem for p in (ROOT / "results").glob("CLM-*.json"))
+    assert set(results) <= set(ids)  # every saved result is in the export
+    for case in data["claims"]:
+        assert case["disclaimer"] and case["decision"]["citations"]
+        assert case["graph"]["chains"] and "letter" in case and "counterfactual" in case
+
+
+def test_results_screen_data_is_copied_unchanged(exported):
+    _, data = exported
+    for name in ("metrics", "robustness"):
+        original = json.loads((ROOT / "reports" / f"{name}.json").read_text(encoding="utf-8"))
+        assert data[name] == original  # shown as measured, nothing recomputed
+    assert data["known_limits"]
+
+
+def test_every_file_the_page_loads_exists(exported):
+    out, data = exported
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    refs = re.findall(r'(?:src|href)="([^"#:]+)"', html)
+    assert "data/data.js" in refs
+    for ref in refs:
+        if ref.startswith("data/"):
+            assert (out / ref[len("data/"):]).is_file(), ref
+        else:
+            assert (WEB / ref).is_file(), ref
+    css = (WEB / "styles.css").read_text(encoding="utf-8")
+    for font in re.findall(r'url\("([^"]+)"\)', css):
+        assert (WEB / font).is_file(), font
+    for fig in data["figures"]:
+        assert (out / fig).is_file(), fig
+    assert (WEB / "fonts" / "public-sans" / "OFL.txt").is_file() and (WEB / "fonts" / "courier-prime" / "OFL.txt").is_file()
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield k
+            yield from _strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _strings(v)
+
+
+def test_no_personal_data_or_absolute_path_in_the_export(exported):
+    """Checked on the decoded strings (data.js holds the same object, checked equal above) and on file names."""
+    out, _ = exported
+    personal = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}|(?<![A-Za-z])[A-Za-z]:[\\/]|/home/|/Users/|hanini|jelfa|lenovo",
+                          re.IGNORECASE)
+    data = json.loads((out / "vericlaim.json").read_text(encoding="utf-8"))
+    hits = [s[:80] for s in _strings(data) if personal.search(s)]
+    assert not hits, hits[:3]
+    assert not [p.name for p in out.rglob("*") if personal.search(p.name)]
+
+
+def test_disclaimer_is_on_every_screen():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "Prototype, not a real insurance decision" in html  # one band, outside the screens, always visible
+    assert "innerHTML" not in js  # claim text is inserted as text, never as HTML
