@@ -2,7 +2,8 @@
 
 Numbers come from `docs/decisions.md`, `reports/audio_wer.json`, `results/` and the test suite. All are
 **development** numbers on synthetic data (4 claims of the challenge pack, plus 2 audio variants); none is a held-out
-result. TODO: add the held-out numbers once `data/eval/` is frozen and `scripts/evaluate.py` has run once.
+result. The held-out set (`data/eval/`, 56 claims) is frozen; its numbers are filled in sections 8 and 10 to 12
+after its single run.
 
 ## Challenges met
 
@@ -30,6 +31,6 @@ result. TODO: add the held-out numbers once `data/eval/` is frozen and `scripts/
 | Calibration | Fraud weights (0.4, 0.4, 0.2, photo 0.4), thresholds (0.5 review, 15% amount gap, 0.03 and 0.20 photo severity) and confidence values (form 1.0, estimate 0.99, photo 0.90 and 0.86, audio 0.8) are documented heuristics, fixed before any held-out run, not fitted. They should be calibrated on a larger labelled set. | open |
 | Cross-modal sources of truth | The side of a photo and a statement is read from words; a real photo would need a model that localises damage. | open |
 | Counterfactual coverage | No fix is proposed for an out-of-period incident date or for a missing document. | open (Known limits) |
-| Evaluation at scale | A frozen held-out set, an attack benchmark and a dashboard. | TODO: owned by the data side; results to be added in sections 7 to 12 |
+| Evaluation at scale | A frozen held-out set, an attack benchmark and a dashboard. | done: frozen 56-claim held-out set, 230-attack benchmark, dashboard page; protocol in section 7, numbers in sections 8 and 10 to 12 (held-out numbers filled after the single run) |
 | Settlement letter | A local language model could rewrite the template letter, with the template as fallback. | optional (D34), not built |
-| Windows verification | The README commands for Windows are written but not run. | TODO |
+| Windows verification | Run the README install and run commands on Windows, not only on Linux. | done: verified on Windows 10 with Python 3.11 (`py -3.11 -m venv venv`, install, `pytest`, CLI and portal) |

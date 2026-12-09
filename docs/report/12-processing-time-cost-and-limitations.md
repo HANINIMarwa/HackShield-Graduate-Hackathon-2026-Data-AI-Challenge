@@ -52,8 +52,11 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
 **Of the system** (full list in `docs/decisions.md`, "Known limits")
 - **Photos are SVG drawings**, not real photos. The damage side is read from the drawing's text, the damage size
   from its red shapes; thresholds are set on 3 sample drawings. VehiDE and real photos are not used (section 4).
-- **Voice:** the default engine reads the transcript file and does not listen to the audio. So a WAV with a valid
-  header and no sound is not flagged: the only 2 failures of the attack benchmark (section 8). With Whisper, the
+- **Voice:** the default engine reads the transcript file and does not listen to the audio; it only checks that the
+  WAV is readable and holds audio frames. A WAV with a valid header and no sound was the only weakness found by the
+  attack benchmark (228 of 230 handled), fixed in commit `3d0f701` (230 of 230 after the re-run, section 8). A
+  WAV with audio that is not speech, or speech that differs from the transcript file, is still not detected with
+  this engine. With Whisper, the
   word error rate on the 6 dev statements is 0.123, and the year was misheard in 6 of 6 (2026 heard as 2020); for
   this reason a voice conflict only sends a claim to a human and the year of a spoken date is not compared.
 - **Fraud score:** three date/amount signals and one photo signal with fixed weights; no learning, no history of

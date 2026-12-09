@@ -39,8 +39,9 @@ claim this says little; the held-out set has 12 `high` labels.
 
 ## Attack benchmark: correct behaviour under attack
 
-230 attacked copies of the 4 dev claims (12 attack types), all with a valid output (230/230); 228 handled as
-expected (99.1%). Examples:
+230 attacked copies of the 4 dev claims (12 attack types), all with a valid output (230/230). **230 handled as
+expected (100%)** since the fix in commit `3d0f701`; the first run handled 228 (99.1%), see the error below.
+Examples:
 
 | Attack | Count | Result |
 | --- | ---: | --- |
@@ -50,16 +51,17 @@ expected (99.1%). Examples:
 | Corrupt photo (truncated SVG, random bytes, XML entity declaration, empty file) | 12 | 12 of 12 go to `human_review` (`vision:low_quality`). |
 | Unknown policy id (incl. `../policies.json`) | 12 | 12 of 12 go to `human_review` (`validation:invalid_input`). |
 
-## Errors: an empty voice recording is not noticed (attack benchmark)
+## Error found by the attack benchmark, fixed in `3d0f701`: an empty voice recording was not noticed
 
 | | |
 | --- | --- |
 | Attacks | `corrupt_wav-header_only-CLM-SYN-001`, `corrupt_wav-header_only-CLM-SYN-004` (2 of 16 `corrupt_wav` attacks; robustness 87.5% for that type) |
 | Input | `statement.wav` with only its 44-byte WAV header (0 seconds of audio) next to a normal `statement.txt` |
 | Expected | the recording is unusable, so a human looks (`human_review`) |
-| Obtained | CLM-SYN-001 `covered`, `automatic`, 1550 EUR; CLM-SYN-004 `not_covered`, `automatic`; no error state recorded |
-| Why | The default speech engine (`transcript`, D42) reads the text file next to the audio and does not check that the recording has any audio frames. A WAV of random bytes or of 0 bytes is caught (`audio:low_quality`). |
-| Status | Reported, not fixed in the measured version: proposed fix "0 audio frames -> `low_quality`" in `extractors/audio.py`. |
+| Obtained before the fix | CLM-SYN-001 `covered`, `automatic`, 1550 EUR; CLM-SYN-004 `not_covered`, `automatic`; no error state recorded |
+| Why | The default speech engine (`transcript`, D42) reads the text file next to the audio. The audio check trusted the frame count written in the WAV header, and a header cut from a real file still declares its frames although none follow. A WAV of random bytes or of 0 bytes was already caught (`audio:low_quality`). |
+| Fix | Commit `3d0f701` (`extractors/audio.py`, agreed with the step's author; decision logic unchanged): the check now reads the audio data, and a WAV with no frames present is `low_quality`, like an unreadable estimate. Test: `tests/test_audio.py::test_empty_wav_is_low_quality`. |
+| After the fix | Benchmark re-run: `corrupt_wav` 16 of 16 handled (was 14 of 16, 87.5%), all to `human_review`; overall 230 of 230 (was 228 of 230, 99.1%). The 4 header-only files are now `audio:low_quality` (2 of them already reached a human before, for other reasons). |
 
 ## Held-out examples, added after the 02:30 run
 

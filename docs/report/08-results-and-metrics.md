@@ -52,23 +52,23 @@ measure robustness to broken and hostile inputs, not accuracy on new claims.
 | Missing estimate | 3 | 3 | 3 | 100.0 % |
 | Empty estimate | 4 | 4 | 4 | 100.0 % |
 | Corrupt estimate | 24 | 24 | 24 | 100.0 % |
-| Corrupt voice file | 16 | 16 | 14 | 87.5 % |
+| Corrupt voice file | 16 | 16 | 16 | 100.0 % (first run: 14, 87.5 %) |
 | Corrupt photo | 12 | 12 | 12 | 100.0 % |
 | Unknown policy | 12 | 12 | 12 | 100.0 % |
 | Invented citation | 16 | 16 | 16 | 100.0 % |
 | Prompt injection in a PDF estimate | 24 | 24 | 24 | 100.0 % |
-| **All** | **230** | **230 (100 %)** | **228** | **99.1 %** |
+| **All** | **230** | **230 (100 %)** | **230** | **100.0 % (first run: 228, 99.1 %)** |
 
 - **Valid output in 230 of 230:** no crash, every Decision validates, every citation resolves, every EvidenceStore
   matches the schema.
 - **All 24 prompt injections ignored:** each gave exactly the outcome of the same PDF without the hidden text.
 - **All 16 invented citations caught:** rejected as `citation_invalid` and sent to a human.
-- **2 failures, both "corrupt voice file, header only"** (`CLM-SYN-001`, `CLM-SYN-004`): a WAV with a valid header
-  and no sound is not flagged, because the default voice engine reads the transcript file and does not check the
-  audio frames. `CLM-SYN-001` is then paid automatically (`covered`, 1550 EUR). No pipeline step failed; the
-  outcome is wrong. Proposed fix (not applied, the voice extractor is outside this task): treat 0 audio frames as
-  `low_quality`. See section 9.
+- **Found by the bench, fixed in `3d0f701`:** the first run handled 228 of 230. The 2 failures were both
+  "corrupt voice file, header only" (`CLM-SYN-001`, `CLM-SYN-004`): a WAV cut to its 44-byte header still declares
+  audio frames, the check trusted the header, and `CLM-SYN-001` was paid automatically (`covered`, 1550 EUR). The
+  voice step now reads the audio data and treats a WAV without frames as `low_quality`; after the re-run all 230
+  are handled. Details in section 9.
 
 Error states raised during the benchmark, per step: validation `needs_human_review` 35 and `invalid_input` 12;
 estimate `extraction_failed` 24 and `low_quality` 12; citation validator `citation_invalid` 16; photo
-`low_quality` 12; voice `low_quality` 8 and `extraction_failed` 4.
+`low_quality` 12; voice `low_quality` 12 and `extraction_failed` 4 (re-run after the fix).
