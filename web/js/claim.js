@@ -1,6 +1,6 @@
 /* The claim file: decision, where each source puts the damage, the evidence trail, media, ring, counterfactual, letter. */
-import { DATA, el, svgEl, stamp, meter, eur, human, field, sheet } from "./util.js";
-import { constat2d, sourceList } from "./constat2d.js";
+import { DATA, el, svgEl, stamp, meter, eur, human, field, sheet, onLeave } from "./util.js";
+import { constat2d, sourceList, sourcesOf, disagreements } from "./constat2d.js";
 import { trail } from "./trail.js";
 
 function counterfactual(cf) {
@@ -82,16 +82,43 @@ export function renderClaim(id) {
   const signals = d.fraud_signals.length ? d.fraud_signals : ["No fraud indicator."];
   const issues = store.consistency ? store.consistency.issues : [];
 
-  const t = trail(c, (evidenceId) => { diagram.highlight(evidenceId); sources.press(evidenceId); });
+  const view = { flat: null, car: null };   // the two drawings of the same marks
+  const t = trail(c, (evidenceId) => { view.flat.highlight(evidenceId); if (view.car) view.car.highlight(evidenceId); sources.press(evidenceId); });
   const pick = (evidenceId) => t.selectEvidence(evidenceId);
-  const diagram = constat2d(c.zones, pick);
+  view.flat = constat2d(c.zones, pick);
   const sources = sourceList(c.zones, pick);
-  const sourcesBlock = c.zones.declared || c.zones.photos.length || c.zones.voice || c.zones.estimate
-    ? el("div", {},
-        el("h2", { text: "Where each source puts the damage" }),
-        el("p", { class: "muted" }, "Seen from above, front at the top. Select a mark or a source to read its evidence."),
-        el("div", { class: "constat" }, el("figure", { class: "constat-figure" }, diagram.svg), el("div", {}, sources.list, sources.verdict)))
-    : null;
+  const disagree = disagreements(sourcesOf(c.zones)).length > 0;
+  const hasZones = c.zones.declared || c.zones.photos.length || c.zones.voice || c.zones.estimate;
+  let sourcesBlock = null;
+  if (hasZones) {
+    const stage = el("div", { class: "stage", "aria-live": "polite" });
+    const flatBox = el("div", { class: "flat" }, view.flat.svg);
+    const tabs = [["3d", "3D view"], ["flat", "Flat diagram"]].map(([key, label]) =>
+      el("button", { type: "button", "aria-pressed": "false", onclick: () => show(key) }, label));
+    const compare = el("button", { type: "button", class: "plain compare", onclick: playTour }, "Compare sources");
+    const reset = el("button", { type: "button", class: "plain", onclick: () => view.car && view.car.reset() }, "Reset view");
+    function playTour() { if (view.car) { show("3d"); view.car.tour((id) => { view.flat.highlight(id); sources.press(id); }); } }
+    function show(key) {
+      tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(["3d", "flat"][i] === key)));
+      stage.dataset.mode = key; reset.hidden = compare.hidden = key !== "3d";
+    }
+    const note = el("p", { class: "small muted figure-note", text: "Drag to turn the car, scroll to zoom. Only sides are drawn: the evidence does not hold the exact spot. Photos are SVG drawings, a stand-in for real photos." });
+    const car = el("div", { class: "car3d", "data-ready": "false" });
+    stage.append(car, flatBox);
+    show("flat");
+    import("./car3d.js").then((m) => m.mountCar3d(car, c.zones, pick)).then((mounted) => {
+      if (!mounted) return;
+      view.car = mounted; onLeave(() => mounted.dispose());
+      car.dataset.ready = "true"; show("3d");
+      if (disagree && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(playTour, 700);   // the one moment of motion
+    }).catch(() => { /* WebGL or modules unavailable: the flat diagram stays */ });
+    sourcesBlock = el("div", {},
+      el("h2", { text: "Where each source puts the damage" }),
+      el("p", { class: "muted" }, "Front of the car to the right in 3D, at the top in the flat diagram. Select a mark or a source to read its evidence."),
+      el("div", { class: "constat" },
+        el("div", {}, el("div", { class: "view-tabs", role: "group", "aria-label": "Drawing" }, ...tabs, compare, reset), el("figure", { class: "constat-figure" }, stage), note),
+        el("div", {}, sources.list, sources.verdict)));
+  }
 
   const node = sheet(
     el("p", { class: "small crumbs" }, el("a", { href: "#/claims", text: "Claim queue" }), ` / ${c.claim_id}`),

@@ -67,3 +67,8 @@ export function why(c) {
   if (c.decision.route === "automatic") return c.decision.decision === "covered" ? `covered, ${eur(c.decision.eligible_amount_eur)}` : `rule ${c.rule.id}, not covered`;
   return parts.length ? parts.join(", ") : `rule ${c.rule.id}`;
 }
+
+/* Things a page must release when the user leaves it (a WebGL context, for instance). */
+const leaving = [];
+export const onLeave = (fn) => leaving.push(fn);
+export function runLeave() { while (leaving.length) { try { leaving.pop()(); } catch (e) { /* a cleanup must never block navigation */ } } }

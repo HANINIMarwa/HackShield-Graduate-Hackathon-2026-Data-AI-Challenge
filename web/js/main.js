@@ -1,5 +1,5 @@
 /* Router of the VeriClaim front-end. Pages are added here as they are built. */
-import { DATA, el, sheet } from "./util.js";
+import { DATA, el, sheet, runLeave } from "./util.js";
 import { renderQueue } from "./queue.js";
 import { renderClaim } from "./claim.js";
 
@@ -13,6 +13,7 @@ async function render(hash) {
 
 async function route() {
   const hash = location.hash || "#/claims";
+  runLeave();
   const { view, tab, title } = await render(hash);
   document.querySelectorAll(".tabs a").forEach((a) => (a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   screen.replaceChildren(view);

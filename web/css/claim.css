@@ -6,9 +6,20 @@
 .explanation { font-size: var(--s1); color: var(--ink); max-width: 70ch; margin-top: 1.25rem; }
 
 /* the constat diagram */
-.constat { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; margin-top: 0.75rem; }
+.constat { display: grid; grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; margin-top: 0.75rem; }
 .constat-figure { margin: 0; background: var(--paper); border: 1px solid var(--rule); padding: 0.5rem; }
 .constat-figure svg { display: block; width: 100%; height: auto; }
+.stage[data-mode="3d"] .flat, .stage[data-mode="flat"] .car3d { display: none; }
+.car3d { height: 22rem; background: var(--paper); }
+.flat { padding: 0.5rem; }
+.constat-figure { padding: 0; }
+.view-tabs { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+.view-tabs button { font: inherit; font-size: var(--s-1); font-weight: 600; padding: 0.3rem 0.8rem; background: var(--sheet); border: 1.5px solid var(--typed); border-radius: 3px; cursor: pointer; }
+.view-tabs button[aria-pressed="true"] { background: var(--typed); color: var(--sheet); }
+.view-tabs button.plain { border-color: var(--rule); font-weight: 400; }
+.view-tabs button.compare { margin-left: auto; }
+.view-tabs button[hidden] { display: none; }
+.figure-note { margin-top: 0.5rem; }
 .constat-figure .zone { cursor: pointer; }
 .sources { list-style: none; margin: 0; padding: 0; }
 .sources li { margin: 0 0 0.6rem; }

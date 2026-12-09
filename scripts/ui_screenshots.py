@@ -35,7 +35,7 @@ def _name(prefix: str, route: str, size: str) -> str:
     return f"{prefix}-{slug}-{size}.png"
 
 
-def capture(page_file: str, routes: list[str], prefix: str, out: Path = OUT, sizes: Optional[list[str]] = None) -> tuple[list[Path], list[str]]:
+def capture(page_file: str, routes: list[str], prefix: str, out: Path = OUT, sizes: Optional[list[str]] = None, wait_ms: int = 1500) -> tuple[list[Path], list[str]]:
     """Take the screenshots; returns (files written, problems found)."""
     from playwright.sync_api import sync_playwright
 
@@ -51,14 +51,16 @@ def capture(page_file: str, routes: list[str], prefix: str, out: Path = OUT, siz
                 width, height = SIZES[size]
                 context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="no-preference")
                 page = context.new_page()
-                page.on("console", lambda m, s=size: problems.append(f"console {m.type}: {m.text}") if m.type in ("error", "warning") else None)
+                # a software GL driver (SwiftShader) warns about reading pixels back for the screenshot: not a page problem
+                page.on("console", lambda m: problems.append(f"console {m.type}: {m.text}")
+                        if m.type in ("error", "warning") and "GL Driver Message" not in m.text else None)
                 page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
                 page.on("requestfailed", lambda r: problems.append(f"request failed: {r.url}"))
                 page.on("request", lambda r: problems.append(f"external request: {r.url}") if not r.url.startswith((base, "data:", "blob:")) else None)
                 for route in routes:
                     page.goto(f"{base}/{page_file}{route}")
                     page.wait_for_load_state("networkidle")
-                    page.wait_for_timeout(1500)  # the trail draws itself once
+                    page.wait_for_timeout(wait_ms)  # the trail draws itself once
                     path = out / _name(prefix, route, size)
                     page.screenshot(path=str(path), full_page=True)
                     written.append(path)
@@ -77,9 +79,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--route", action="append", help="route to capture (repeatable); default: the main pages")
     parser.add_argument("--size", action="append", choices=list(SIZES))
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--wait", type=int, default=1500, help="milliseconds to wait after a page loads (animations)")
     args = parser.parse_args(argv)
     try:
-        files, problems = capture(args.page, args.route or DEFAULT_ROUTES, args.prefix, args.out, args.size)
+        files, problems = capture(args.page, args.route or DEFAULT_ROUTES, args.prefix, args.out, args.size, args.wait)
     except ImportError:
         print("error: Playwright is not installed. Run: pip install -r requirements-dev.txt && python -m playwright install chromium", file=sys.stderr)
         return 2

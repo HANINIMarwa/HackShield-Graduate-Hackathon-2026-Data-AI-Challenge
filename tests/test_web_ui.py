@@ -66,3 +66,44 @@ def test_pages_load_in_a_real_browser_without_errors(browser_run):
     files, problems = browser_run
     assert len(files) == 2 and all(f.stat().st_size > 20_000 for f in files)
     assert problems == []
+
+
+def test_three_js_is_vendored_and_mapped_for_offline_use():
+    html = (WEB / "next.html").read_text(encoding="utf-8")
+    mapping = __import__("json").loads(re.search(r'<script type="importmap">(.*?)</script>', html, re.S).group(1))["imports"]
+    assert (WEB / mapping["three"]).is_file() and (WEB / mapping["three/addons/"] / "OrbitControls.js").is_file()
+    assert (WEB / "vendor" / "three" / "LICENSE").is_file() and (WEB / "vendor" / "three" / "three.core.js").is_file()
+    assert "cdn" not in html.lower() and "unpkg" not in html.lower()
+
+
+def test_the_3d_view_only_draws_what_the_evidence_holds():
+    js = (WEB / "js" / "car3d.js").read_text(encoding="utf-8")
+    assert "only sides" in js.lower() and "userData.evidence" in js and "dispose" in js
+
+
+def test_the_3d_car_mounts_in_a_real_browser_and_a_mark_click_selects_its_evidence(tmp_path):
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    shots = _shots()
+    server = shots._server()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+            except Exception:
+                pytest.skip("Chromium for Playwright is not installed")
+            page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+            page.goto(f"{base}/next.html#/claim/CLM-DEMO-RING")
+            page.wait_for_selector('.car3d[data-ready="true"] canvas', timeout=15000)
+            assert page.locator(".stage").get_attribute("data-mode") == "3d"
+            page.get_by_role("button", name="Flat diagram").click()
+            assert page.locator(".stage").get_attribute("data-mode") == "flat"
+            page.locator(".sources button", has_text="Photo shows").click()
+            assert page.locator(".node.evidence[aria-pressed='true'] .id").inner_text() == "ev-photo-left-side"
+            page.goto(f"{base}/next.html#/claims")   # leaving the page releases the WebGL context without an error
+            page.wait_for_selector(".ledger")
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
