@@ -205,18 +205,116 @@
     }
   },
   "timings_ms": {
-    "validation": 0.032,
-    "form": 0.027,
-    "estimate": 0.082,
-    "rag": 0.015,
-    "consistency": 0.012,
-    "fraud": 0.009,
-    "store": 0.007,
-    "arbiter": 0.032,
-    "citation_check": 0.005,
-    "rag_check": 0.6,
-    "total": 0.867
+    "validation": 0.237,
+    "form": 0.912,
+    "estimate": 0.446,
+    "rag": 2.661,
+    "consistency": 0.75,
+    "fraud": 0.054,
+    "store": 0.11,
+    "arbiter": 0.234,
+    "citation_check": 2.65,
+    "rag_check": 0.821,
+    "total": 10.532
   },
+  "trace": [
+    {
+      "step": "validation",
+      "status": "ok",
+      "duration_ms": 0.237,
+      "output_ids": [],
+      "summary": "0 problem(s)",
+      "error": null
+    },
+    {
+      "step": "form",
+      "status": "ok",
+      "duration_ms": 0.912,
+      "output_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-amount",
+        "ev-form-description",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
+      "step": "estimate",
+      "status": "ok",
+      "duration_ms": 0.446,
+      "output_ids": [
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
+      "step": "rag",
+      "status": "ok",
+      "duration_ms": 2.661,
+      "output_ids": [],
+      "summary": "5 clauses loaded",
+      "error": null
+    },
+    {
+      "step": "consistency",
+      "status": "ok",
+      "duration_ms": 0.75,
+      "output_ids": [],
+      "summary": "inconsistent, 2 issue(s)",
+      "error": null
+    },
+    {
+      "step": "fraud",
+      "status": "ok",
+      "duration_ms": 0.054,
+      "output_ids": [],
+      "summary": "score 0.8, 2 indicator(s)",
+      "error": null
+    },
+    {
+      "step": "store",
+      "status": "ok",
+      "duration_ms": 0.11,
+      "output_ids": [],
+      "summary": "15 evidences",
+      "error": null
+    },
+    {
+      "step": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.234,
+      "output_ids": [
+        "C-02",
+        "ev-form-incident-type",
+        "ev-policy-coverage"
+      ],
+      "summary": "not_covered/automatic by rule 2",
+      "error": null
+    },
+    {
+      "step": "citation_check",
+      "status": "ok",
+      "duration_ms": 2.65,
+      "output_ids": [],
+      "summary": "ok",
+      "error": null
+    },
+    {
+      "step": "rag_check",
+      "status": "ok",
+      "duration_ms": 0.821,
+      "output_ids": [],
+      "summary": "v1 agrees: True; v2 agrees: True",
+      "error": null
+    }
+  ],
   "rag": {
     "query": "mechanical_failure Engine failure without a collision.",
     "bm25_top3": [

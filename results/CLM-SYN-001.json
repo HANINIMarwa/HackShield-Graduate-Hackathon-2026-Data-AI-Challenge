@@ -200,18 +200,118 @@
     }
   },
   "timings_ms": {
-    "validation": 0.055,
-    "form": 0.076,
-    "estimate": 0.543,
-    "rag": 0.092,
-    "consistency": 0.025,
-    "fraud": 0.008,
-    "store": 0.011,
-    "arbiter": 0.063,
-    "citation_check": 0.007,
-    "rag_check": 0.378,
-    "total": 1.352
+    "validation": 1.649,
+    "form": 1.256,
+    "estimate": 0.951,
+    "rag": 0.191,
+    "consistency": 0.123,
+    "fraud": 0.046,
+    "store": 0.102,
+    "arbiter": 0.131,
+    "citation_check": 0.04,
+    "rag_check": 0.522,
+    "total": 6.155
   },
+  "trace": [
+    {
+      "step": "validation",
+      "status": "ok",
+      "duration_ms": 1.649,
+      "output_ids": [],
+      "summary": "0 problem(s)",
+      "error": null
+    },
+    {
+      "step": "form",
+      "status": "ok",
+      "duration_ms": 1.256,
+      "output_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-amount",
+        "ev-form-description",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
+      "step": "estimate",
+      "status": "ok",
+      "duration_ms": 0.951,
+      "output_ids": [
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
+      "step": "rag",
+      "status": "ok",
+      "duration_ms": 0.191,
+      "output_ids": [],
+      "summary": "5 clauses loaded",
+      "error": null
+    },
+    {
+      "step": "consistency",
+      "status": "ok",
+      "duration_ms": 0.123,
+      "output_ids": [],
+      "summary": "consistent, 0 issue(s)",
+      "error": null
+    },
+    {
+      "step": "fraud",
+      "status": "ok",
+      "duration_ms": 0.046,
+      "output_ids": [],
+      "summary": "score 0, 0 indicator(s)",
+      "error": null
+    },
+    {
+      "step": "store",
+      "status": "ok",
+      "duration_ms": 0.102,
+      "output_ids": [],
+      "summary": "15 evidences",
+      "error": null
+    },
+    {
+      "step": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.131,
+      "output_ids": [
+        "C-01",
+        "C-05",
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-policy-deductible"
+      ],
+      "summary": "covered/automatic by rule 5",
+      "error": null
+    },
+    {
+      "step": "citation_check",
+      "status": "ok",
+      "duration_ms": 0.04,
+      "output_ids": [],
+      "summary": "ok",
+      "error": null
+    },
+    {
+      "step": "rag_check",
+      "status": "ok",
+      "duration_ms": 0.522,
+      "output_ids": [],
+      "summary": "v1 agrees: False; v2 agrees: False",
+      "error": null
+    }
+  ],
   "rag": {
     "query": "collision Lateral impact while parking.",
     "bm25_top3": [

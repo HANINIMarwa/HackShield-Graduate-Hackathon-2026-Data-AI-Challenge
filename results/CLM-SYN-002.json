@@ -184,17 +184,104 @@
     }
   },
   "timings_ms": {
-    "validation": 0.057,
-    "form": 0.031,
-    "rag": 0.022,
-    "consistency": 0.007,
-    "fraud": 0.006,
-    "store": 0.008,
-    "arbiter": 0.039,
-    "citation_check": 0.005,
-    "rag_check": 0.395,
-    "total": 0.631
+    "validation": 0.275,
+    "form": 0.175,
+    "rag": 0.167,
+    "consistency": 0.07,
+    "fraud": 0.195,
+    "store": 2.23,
+    "arbiter": 0.209,
+    "citation_check": 0.832,
+    "rag_check": 0.562,
+    "total": 7.232
   },
+  "trace": [
+    {
+      "step": "validation",
+      "status": "ok",
+      "duration_ms": 0.275,
+      "output_ids": [
+        "ev-validation-missing-estimate"
+      ],
+      "summary": "1 problem(s)",
+      "error": null
+    },
+    {
+      "step": "form",
+      "status": "ok",
+      "duration_ms": 0.175,
+      "output_ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-amount",
+        "ev-form-description",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-policy-deductible"
+      ],
+      "summary": "0 error(s)",
+      "error": null
+    },
+    {
+      "step": "rag",
+      "status": "ok",
+      "duration_ms": 0.167,
+      "output_ids": [],
+      "summary": "5 clauses loaded",
+      "error": null
+    },
+    {
+      "step": "consistency",
+      "status": "ok",
+      "duration_ms": 0.07,
+      "output_ids": [],
+      "summary": "consistent, 0 issue(s)",
+      "error": null
+    },
+    {
+      "step": "fraud",
+      "status": "ok",
+      "duration_ms": 0.195,
+      "output_ids": [],
+      "summary": "score 0, 0 indicator(s)",
+      "error": null
+    },
+    {
+      "step": "store",
+      "status": "ok",
+      "duration_ms": 2.23,
+      "output_ids": [],
+      "summary": "13 evidences",
+      "error": null
+    },
+    {
+      "step": "arbiter",
+      "status": "ok",
+      "duration_ms": 0.209,
+      "output_ids": [
+        "C-03",
+        "ev-validation-missing-estimate"
+      ],
+      "summary": "undetermined/human_review by rule 1",
+      "error": null
+    },
+    {
+      "step": "citation_check",
+      "status": "ok",
+      "duration_ms": 0.832,
+      "output_ids": [],
+      "summary": "ok",
+      "error": null
+    },
+    {
+      "step": "rag_check",
+      "status": "ok",
+      "duration_ms": 0.562,
+      "output_ids": [],
+      "summary": "v1 agrees: False; v2 agrees: True",
+      "error": null
+    }
+  ],
   "rag": {
     "query": "collision Front impact at low speed.",
     "bm25_top3": [
