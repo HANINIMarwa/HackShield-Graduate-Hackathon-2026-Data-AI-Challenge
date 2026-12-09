@@ -149,7 +149,23 @@ are in [docs/decisions.md](docs/decisions.md).
 | `docs/PIPELINE.md` | approach and architecture |
 | `docs/decisions.md` | technical choices (D1...), specification, known limits |
 
-Metrics on a held-out set are added in the next gate (see `docs/decisions.md`).
+## Results (baseline v1, held-out run once)
+
+Measured by `python scripts/evaluate.py --held-out` (`reports/metrics.json`). No rule or threshold was changed after seeing these numbers. The 4 dev cases are the design set and are shown apart.
+
+| Metric | dev (4) | held-out (56) |
+| --- | --- | --- |
+| Decision accuracy | 100.0 % | 100.0 % |
+| Route accuracy | 100.0 % | 94.6 % |
+| Human-review rate (obtained / expected) | 50.0 / 50.0 % | 53.6 / 53.6 % |
+| Uncited / invalid citations | 0 % / 0 % | 0 % / 0 % |
+| Fraud P / R / F1 @0.5 (official threshold) | 50.0 / 100.0 / 66.7 % | 100.0 / **16.7** / 28.6 % |
+| Fraud F1 @0.3 | 66.7 % | 88.9 % (reported only, threshold not changed) |
+| `fraud_review` routing P / R | 100 / 100 % | 75.0 / 75.0 % |
+| Latency mean / p95 (ms) | 2.8 / 3.7 | 4.2 / 4.7 |
+| Cost per claim | 0 API calls, 0 EUR | 0 API calls, 0 EUR |
+
+**Fraud limit:** at 0.5 the score finds only 2 of 12 high-risk claims; the routing finds 9 of 12 through the consistency rule. Next step: calibrate the threshold on a separate validation set. Details by group (hand-labelled, generated), latency and cost: `docs/decisions.md`, "Results".
 
 ---
 
