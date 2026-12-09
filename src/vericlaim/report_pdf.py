@@ -244,7 +244,7 @@ SECTIONS = [  # (number, title, markdown file or None)
     (6, "Modifications to the starter project", "06-modifications-to-the-starter-project.md"),
     (7, "Test cases and protocol", None),
     (8, "Results and metrics", None),
-    (9, "Examples: correct, errors, false positives", None),
+    (9, "Examples: correct, errors, false positives", "09-examples.md"),
     (10, "Fraud-detection performance", None),
     (11, "Decision accuracy and human-review rate", None),
     (12, "Processing time, cost and limitations", None),

@@ -11,7 +11,8 @@ Rule: every number comes from `results/`, `docs/decisions.md` or the test suite;
 | 4 Datasets and sources | - | to write |
 | 5 Models, algorithms, technologies | [05-models-algorithms-technologies.md](05-models-algorithms-technologies.md) | drafted |
 | 6 Modifications to the starter project | [06-modifications-to-the-starter-project.md](06-modifications-to-the-starter-project.md) | drafted |
-| 7 to 12 Tests, results, examples, fraud, accuracy, limits | - | to write after the held-out evaluation |
+| 7, 8, 10 to 12 Tests, results, fraud, accuracy, limits | - | to write after the held-out evaluation |
+| 9 Examples: correct, errors, false positives | [09-examples.md](09-examples.md) | drafted from dev + attack benchmark; held-out examples TO FILL after the held-out run |
 | 13 Challenges and future improvements | [13-challenges-and-future-improvements.md](13-challenges-and-future-improvements.md) | drafted |
 | Demo script (not a report section) | [demo-script.md](demo-script.md) | drafted |
 
