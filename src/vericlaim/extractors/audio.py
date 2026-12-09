@@ -113,7 +113,8 @@ def _check_audio(path: Path) -> Optional[tuple[ErrorState, str]]:
     if path.suffix.lower() == ".wav":
         try:
             with wave.open(str(path), "rb") as f:
-                if f.getnframes() == 0:
+                # count the frames really present: a header alone can declare frames that are not in the file
+                if f.getnframes() == 0 or not f.readframes(1):
                     return ErrorState.LOW_QUALITY, f"audio has no samples: {path.name}"
         except (wave.Error, EOFError, OSError):
             return ErrorState.LOW_QUALITY, f"unreadable audio: {path.name}"

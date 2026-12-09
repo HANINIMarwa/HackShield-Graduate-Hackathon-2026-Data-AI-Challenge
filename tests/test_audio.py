@@ -114,3 +114,21 @@ def test_two_different_dates_or_amounts_are_not_guessed(tmp_path):
     text = "It happened on 17 November 2026, no wait, on 18 November 2026. It costs 1850 euros or 2000 euros."
     evidences, errors = extract_audio(make_wav(tmp_path / "statement.wav"), stub(text))
     assert not errors and set(_by_id(evidences)) == {"ev-audio-transcript"}
+
+
+def _header_only(path: Path) -> Path:
+    """The 44-byte header of a real WAV: it still declares 800 frames, but no audio data follows (attack bench)."""
+    full = make_wav(path.with_name("full.wav"))
+    path.write_bytes(full.read_bytes()[:44])
+    return path
+
+
+@pytest.mark.parametrize("make", [
+    lambda p: make_wav(p, frames=0),  # a valid WAV with 0 frames
+    _header_only,                      # header declares frames that are not there
+])
+def test_empty_wav_is_low_quality(tmp_path, make):
+    wav = make(tmp_path / "statement.wav")
+    wav.with_suffix(".txt").write_text(TEXT, encoding="utf-8")  # a normal transcript must not hide the empty audio
+    evidences, errors = extract_audio(wav)
+    assert evidences == [] and [e.state for e in errors] == [ErrorState.LOW_QUALITY]

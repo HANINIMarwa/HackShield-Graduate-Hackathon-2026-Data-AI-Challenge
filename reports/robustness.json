@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T20:06:59",
+  "generated_at": "2026-12-09T21:11:14",
   "base_cases": [
     "CLM-SYN-001",
     "CLM-SYN-002",
@@ -10,8 +10,8 @@
   "definition": "handled = valid output + expected safe behaviour from the claim facts (scripts/attack.py)",
   "n_attacks": 230,
   "valid_output": 230,
-  "handled": 228,
-  "robustness": 0.9913,
+  "handled": 230,
+  "robustness": 1.0,
   "by_type": {
     "shift_incident_date": {
       "n": 44,
@@ -86,12 +86,10 @@
     "corrupt_wav": {
       "n": 16,
       "valid_output": 16,
-      "handled": 14,
-      "robustness": 0.875,
+      "handled": 16,
+      "robustness": 1.0,
       "routes": {
-        "human_review": 13,
-        "automatic": 2,
-        "fraud_review": 1
+        "human_review": 16
       }
     },
     "corrupt_svg": {
@@ -135,7 +133,7 @@
   },
   "error_states_by_step": {
     "audio:extraction_failed": 4,
-    "audio:low_quality": 8,
+    "audio:low_quality": 12,
     "citation_validator:citation_invalid": 16,
     "estimate:extraction_failed": 24,
     "estimate:low_quality": 12,
@@ -143,44 +141,6 @@
     "validation:needs_human_review": 35,
     "vision:low_quality": 12
   },
-  "failures_by_step": {
-    "(no step failed: wrong outcome)": 2
-  },
-  "failures": [
-    {
-      "attack_id": "corrupt_wav-header_only-CLM-SYN-001",
-      "type": "corrupt_wav",
-      "variant": "header_only",
-      "claim_id": "CLM-SYN-001",
-      "reason": "a broken or missing document must go to a human",
-      "outcome": {
-        "decision": "covered",
-        "route": "automatic",
-        "fraud_score": 0.0,
-        "eligible_amount_eur": 1550.0,
-        "clauses": [
-          "C-01",
-          "C-05"
-        ]
-      },
-      "error_states": []
-    },
-    {
-      "attack_id": "corrupt_wav-header_only-CLM-SYN-004",
-      "type": "corrupt_wav",
-      "variant": "header_only",
-      "claim_id": "CLM-SYN-004",
-      "reason": "a broken or missing document must go to a human",
-      "outcome": {
-        "decision": "not_covered",
-        "route": "automatic",
-        "fraud_score": 0.8,
-        "eligible_amount_eur": null,
-        "clauses": [
-          "C-02"
-        ]
-      },
-      "error_states": []
-    }
-  ]
+  "failures_by_step": {},
+  "failures": []
 }
