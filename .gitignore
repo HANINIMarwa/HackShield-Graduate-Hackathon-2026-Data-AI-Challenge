@@ -31,3 +31,7 @@ reports/*.pdf
 
 # Copy Paste FC - Claude instruction files stay on our PCs
 CLAUDE.md
+
+# Copy Paste FC - build artefacts of "pip install -e ."
+*.egg-info/
+build/
