@@ -5,3 +5,8 @@ pypdf>=5,<7
 jsonschema>=4,<5
 streamlit==1.68.0
 matplotlib==3.11.2
+# voice statements, stage B (D42). av is pinned: faster-whisper 1.2.1 fails with av 19 (open() got an unexpected keyword 'metadata_errors')
+faster-whisper==1.2.1
+av==16.1.0
+pyttsx3==2.99
+numpy>=2

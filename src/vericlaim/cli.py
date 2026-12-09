@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -132,7 +133,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="add the counterfactual: what would change the decision (D18)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for the result files")
     parser.add_argument("--traces", type=Path, default=DEFAULT_TRACES, help="folder for the per-step trace files")
+    parser.add_argument("--asr", choices=("transcript", "whisper"),
+                        help="speech engine for voice statements (default: VERICLAIM_ASR or transcript)")
     args = parser.parse_args(argv)
+    if args.asr:
+        os.environ["VERICLAIM_ASR"] = args.asr
 
     try:
         claims, policies = load_dataset(args.data)

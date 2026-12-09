@@ -79,6 +79,14 @@ pytest -q
 The tests run the real extractors, the arbiter and the CLI on the 4 synthetic claims, plus perturbations
 (removed estimate, changed date, unreadable PDF, invented citation).
 
+### Voice statements (optional)
+
+A claim can list a `.wav` voice statement. By default the pipeline reads the transcript text file next to it
+(`statement.txt`); `python -m vericlaim.cli --data data/dev-audio --all --asr whisper` transcribes the audio with
+faster-whisper (the model is downloaded once, then it runs offline on the CPU). To rebuild the audio dev set and measure
+the word error rate: `python scripts/generate_statements.py` then `python scripts/audio_wer.py`
+(needs the OS speech voice: `espeak-ng` on Linux, built in on Windows).
+
 ## Architecture
 
 The pipeline is a fixed graph written in plain Python; no language model decides which step runs. Specialist steps

@@ -228,11 +228,11 @@ def test_matching_statement_keeps_the_covered_decision_and_is_traced(tmp_path):
     assert entry["status"] == "ok" and "ev-audio-date" in entry["output_ids"]
 
 
-def test_contradicting_statement_goes_to_fraud_review_citing_the_audio_evidence(tmp_path):
+def test_contradicting_statement_goes_to_human_review_citing_the_audio_evidence_without_fraud_score(tmp_path):
     raw, folder = _claim_with_statement(tmp_path, "It happened on 18 November 2026 on the left side.")
     r = process_claim(raw, POLICIES, folder)
     d = r.decision
-    assert (d.route, d.fraud_label, d.fraud_score) == ("fraud_review", "high", 0.4)
+    assert (d.route, d.fraud_label, d.fraud_score) == ("human_review", "unknown", 0.0)  # speech recognition errs (D42)
     assert "ev-audio-date" in d.citations and invalid_citations(r.store, d.citations) == []
     assert all("fraud" not in s.lower().replace("indicator", "") for s in d.fraud_signals)
 

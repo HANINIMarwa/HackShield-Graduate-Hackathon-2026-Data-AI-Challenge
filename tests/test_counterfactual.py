@@ -146,6 +146,6 @@ def _audio_claim(text, tmp_path):
 ])
 def test_audio_conflicts_have_a_fix(text, fragment, tmp_path):
     result = _audio_claim(text, tmp_path)
-    assert result.decision.route == "fraud_review" and result.decision.fraud_score == 0.4
+    assert result.decision.route == "human_review" and result.decision.fraud_score == 0.0  # ambiguous, not fraud
     cf = explain(result.store, result.decision)
     assert cf.changed and fragment in cf.sentence and cf.new_decision.route == "automatic"

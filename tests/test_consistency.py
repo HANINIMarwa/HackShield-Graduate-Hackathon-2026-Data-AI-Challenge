@@ -159,22 +159,22 @@ def test_matching_statement_is_consistent(tmp_path):
     assert result.status == "consistent" and result.issues == []
 
 
-def test_statement_with_another_side_is_inconsistent(tmp_path):
+def test_statement_with_another_side_is_ambiguous(tmp_path):
     result = audit(_evidences(0) + _photo("damage-left-side.svg") + _audio("The impact was on the right side.", tmp_path))
-    assert result.status == "inconsistent" and len(result.issues) == 2  # vs estimate zone and vs photo (SYN-001 declares a lateral impact, no left/right)
+    assert result.status == "ambiguous" and len(result.issues) == 2  # vs estimate zone and vs photo (SYN-001 declares a lateral impact, no left/right)
     assert all("ev-audio-side" in evidence_ids_in(i) for i in result.issues)
 
 
-def test_statement_with_another_date_is_inconsistent(tmp_path):
+def test_statement_with_another_date_is_ambiguous(tmp_path):
     result = audit(_evidences(0) + _audio("It happened on 18 November 2026.", tmp_path))
     (issue,) = result.issues
-    assert result.status == "inconsistent" and set(evidence_ids_in(issue)) == {"ev-audio-date", "ev-form-incident-date"}
+    assert result.status == "ambiguous" and set(evidence_ids_in(issue)) == {"ev-audio-date", "ev-form-incident-date"}
 
 
-def test_statement_with_another_amount_is_inconsistent_only_beyond_15_percent(tmp_path):
+def test_statement_with_another_amount_is_ambiguous_only_beyond_15_percent(tmp_path):
     assert audit(_evidences(0) + _audio("It costs 2000 euros.", tmp_path)).status == "consistent"  # 8% away
     result = audit(_evidences(0) + _audio("It costs 3000 euros.", tmp_path))
-    assert result.status == "inconsistent" and len(result.issues) == 2  # vs declared and vs estimate
+    assert result.status == "ambiguous" and len(result.issues) == 2  # vs declared and vs estimate
 
 
 def test_statement_that_says_nothing_comparable_adds_nothing(tmp_path):

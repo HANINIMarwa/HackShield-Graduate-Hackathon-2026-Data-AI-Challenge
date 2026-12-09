@@ -13,7 +13,8 @@ Rules (thresholds shared with fraud.py and D13):
 - photo vs declared side vs estimate zone (D41): a clear left/right or front/rear conflict -> inconsistent;
   damage declared but no photo shows any (it may be another angle) -> ambiguous
 - voice statement vs form / photo / estimate (D42): another side, another date, or an amount more than 15% away
-  -> inconsistent. A fact the statement does not give is skipped.
+  -> ambiguous (a human checks; never a fraud indicator, because speech recognition makes mistakes).
+  A fact the statement does not give is skipped.
 Checks whose evidences are missing are skipped (a missing document is validation's job).
 """
 from __future__ import annotations
@@ -87,7 +88,7 @@ def cross_modal(evidences: list[Evidence]) -> tuple[list[str], list[str]]:
 
 
 def audio_conflicts(evidences: list[Evidence]) -> list[str]:
-    """Voice statement versus the form, the photos and the estimate (D42): the hard issues, one sentence each."""
+    """Voice statement versus the form, the photos and the estimate (D42): the issues, one sentence each (soft)."""
     if not any(e.evidence_id.startswith("ev-audio-") for e in evidences):
         return []
     issues: list[str] = []
@@ -150,7 +151,7 @@ def audit(evidences: list[Evidence]) -> Consistency:
             )
 
     cross_hard, cross_soft = cross_modal(evidences)
-    hard += cross_hard + audio_conflicts(evidences)
-    soft += cross_soft
+    hard += cross_hard
+    soft += cross_soft + audio_conflicts(evidences)
     status = "inconsistent" if hard else "ambiguous" if soft else "consistent"
     return Consistency(status=status, issues=hard + soft)
