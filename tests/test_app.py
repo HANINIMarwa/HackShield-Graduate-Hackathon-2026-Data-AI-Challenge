@@ -1,5 +1,8 @@
 """Tests for the Streamlit screens (app/ and src/vericlaim/portal_ui.py), run headless with AppTest."""
 import importlib
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -108,3 +111,15 @@ def test_claim_page_shows_the_trace_of_every_step(db):
     traces = [d.value for d in at.dataframe if "duration_ms" in d.value.columns]
     assert len(traces) == 1
     assert list(traces[0]["step"])[:3] == ["validation", "form", "estimate"] and set(traces[0]["status"]) == {"ok"}
+
+
+@pytest.mark.parametrize("page, title", [(HOME, "Review portal"), (CLAIM_PAGE, "Claim file")])
+def test_pages_start_without_the_package_installed_and_from_any_folder(page, title, tmp_path):
+    """Regression: `streamlit run app/streamlit_app.py` failed with "No module named 'vericlaim'"."""
+    code = (f"from streamlit.testing.v1 import AppTest\n"
+            f"at = AppTest.from_file({page!r}, default_timeout=30).run()\n"
+            f"assert not at.exception, [e.value for e in at.exception]\n"
+            f"assert at.title[0].value == {title!r}\n")
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    done = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-800:]

@@ -63,7 +63,7 @@ in `policies.json`, so it is sent to `human_review`: it is our degraded case (se
 streamlit run app/streamlit_app.py
 ```
 
-Open the address printed in the terminal (usually http://localhost:8501). The **Review portal** page lists the claims
+The demo also starts when the package is not installed with `pip install -e .`. Open the address printed in the terminal (usually http://localhost:8501). The **Review portal** page lists the claims
 the system sent to a human (`human_review`, `fraud_review`). The **claim file** page (sidebar) shows, for one claim:
 the decision, the fraud indicators, what would change the decision (counterfactual), the **evidence graph**
 (decision, rule, evidence, source line; click a citation to follow it back to the raw line) and a reviewer panel:
