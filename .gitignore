@@ -19,6 +19,7 @@ results/*.tmp
 
 # Copy Paste FC - local files
 CLAUDE.local.md
+PROGRESS.md
 venv/
 .ipynb_checkpoints/
 *.pt
