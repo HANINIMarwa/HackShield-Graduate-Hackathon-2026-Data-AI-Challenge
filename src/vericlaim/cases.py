@@ -6,6 +6,7 @@ Each case is a JSON-ready dict: the pipeline result (`PipelineResult.to_json_dic
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -16,15 +17,24 @@ from vericlaim.pipeline import process_claim
 SAMPLE_DIR = DEFAULT_DATA.parent / "sample-claim"
 
 
-def source_roots(data_dir: Path = DEFAULT_DATA, sample_dir: Path = SAMPLE_DIR) -> list[Path]:
+DATA_ENV = "VERICLAIM_DATA"
+
+
+def active_data_dir() -> Path:
+    """The dataset folder the portal shows: `VERICLAIM_DATA` if set (e.g. `data/dev-audio`), else the synthetic dataset."""
+    return Path(os.environ.get(DATA_ENV) or DEFAULT_DATA)
+
+
+def source_roots(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -> list[Path]:
     """Folders where the portal looks for the raw lines behind an evidence (display only)."""
-    return [Path(data_dir), Path(sample_dir)]
+    return [Path(data_dir or active_data_dir()), Path(sample_dir)]
 
 
-def load_cases(data_dir: Path = DEFAULT_DATA, sample_dir: Path = SAMPLE_DIR) -> dict[str, dict[str, Any]]:
+def load_cases(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -> dict[str, dict[str, Any]]:
     """Run every dataset claim, then the sample claim if it exists; return `claim_id -> case`."""
+    data_dir = Path(data_dir or active_data_dir())
     claims, policies = load_dataset(data_dir)
-    jobs = [(raw, Path(data_dir)) for raw in claims]
+    jobs = [(raw, data_dir) for raw in claims]
     sample = Path(sample_dir) / "claim.json"
     if sample.is_file():
         jobs.append((json.loads(sample.read_text(encoding="utf-8")), Path(sample_dir)))

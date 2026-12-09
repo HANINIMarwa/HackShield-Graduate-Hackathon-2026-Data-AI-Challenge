@@ -183,3 +183,13 @@ def test_claim_page_shows_the_voice_statement(db, tmp_path, monkeypatch):
     assert not at.exception
     assert "The impact was on the left side." in _texts(at)
     assert any(e.type == "subheader" and e.value == "Voice statement" for e in at.main)
+
+
+def test_the_portal_can_show_the_audio_dev_set_through_an_environment_variable(monkeypatch):
+    from vericlaim.cases import load_cases, source_roots, voice_statement
+    monkeypatch.setenv("VERICLAIM_DATA", str(ROOT / "data" / "dev-audio"))
+    cases_ = load_cases()
+    assert {"CLM-AUD-005", "CLM-AUD-006", "CLM-SYN-001"} <= set(cases_)
+    voice = voice_statement(cases_["CLM-AUD-006"], source_roots())
+    assert voice["engine"] == "transcript" and voice["path"].name == "statement.wav"
+    assert cases_["CLM-AUD-006"]["decision"]["route"] == "human_review"  # day 19 vs 17

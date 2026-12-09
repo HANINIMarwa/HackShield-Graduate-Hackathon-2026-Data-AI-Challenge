@@ -51,3 +51,5 @@ local/
 .claude/skills/
 VeriClaim_task_order.md
 VeriClaim_task_order.pdf
+demo/live-degraded.json
+results/CLM-DEMO-*.json
