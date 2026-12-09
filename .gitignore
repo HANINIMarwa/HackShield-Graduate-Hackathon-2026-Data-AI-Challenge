@@ -16,3 +16,18 @@ participants-email-list*.txt
 data/vehide/*
 !data/vehide/README.md
 results/*.tmp
+
+# Copy Paste FC - local files
+CLAUDE.local.md
+venv/
+.ipynb_checkpoints/
+*.pt
+*.pth
+.vscode/
+.idea/
+
+# Copy Paste FC - report not committed until AXA says how to submit it
+reports/*.pdf
+
+# Copy Paste FC - Claude instruction files stay on our PCs
+CLAUDE.md

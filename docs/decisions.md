@@ -4,11 +4,183 @@ _To be filled as we build. Only measured numbers go here._
 
 ## Technical choices
 
+Each decision cites the starter-project file it comes from.
+
+| # | Decision | Source |
+| --- | --- | --- |
+| D1 | Python 3.11+ on Linux and Windows | team standard |
+| D2 | Labels used exactly as in the starter repo, no mapping: `decision` = `covered` / `not_covered` / `undetermined`; `route` = `automatic` / `human_review` / `fraud_review` | `data/synthetic-dataset/expected-results.json`, `RESULTS_EXPECTATIONS.md` |
+| D3 | Fraud score on a 0..1 scale; a high score routes to fraud review and is never presented as proof | `contracts/evidence-store.schema.json`, `RESULTS_EXPECTATIONS.md` |
+| D4 | Modalities: claim form + repair estimate (+ policy) in gate G1; damage photo and voice statement added in gate G2 (superseded "no images in v1" on 2026-12-09, full Advanced scope). Images and audio only *produce evidence*; they never decide | `BRIEF.md` (Advanced level), `DATASETS.md`, `README.md` |
+| D5 | Rules-based, deterministic arbiter that reads ONLY the EvidenceStore. No LLM, no API key | `ARCHITECTURE.md`, `README.md` |
+| D6 | Contract clause retrieval with BM25 (`rank_bm25`) over clauses C-01..C-05 | project sheet (.docx), section 7 |
+| D7 | Held-out evaluation set of ~16 synthetic claims in `data/eval/` (perturbations of the 4 cases: missing document, changed date, unreadable file, unknown policy, plus honest high-amount claims to measure false positives). Never used for tuning | `data/synthetic-dataset/README.md`, `EVALUATOR_GUIDE.md` |
+| D8 | Folders: `scripts/` (evaluate.py), `app/` (streamlit_app.py), `reports/` (figures, PDF). Decision JSONs stay in `results/`, including `results/example-decision.json` | `RESULTS_EXPECTATIONS.md` |
+| D9 | Settlement letter: optional, done last as a simple template generated from the Decision, only if time is left | `BRIEF.md` ("si possible") |
+| D10 | Fraud is scored honestly on every claim, with no special case to match a label. CLM-SYN-004 (excluded mechanical failure) reuses the CLM-SYN-001 estimate, so it gets a high score; the decision is still `not_covered` because the exclusion rule runs before the fraud rule. It is reported as a fraud false positive against its `low` label | `data/synthetic-dataset/claims.json`, `expected-results.json`, `EVALUATOR_GUIDE.md` (no tuning on dev labels) |
+| D11 | Clauses live in the EvidenceStore as `ev-clause-c-0X` evidences (`source_type` `contract`, `attributes.clause_id`). `Decision.citations` cites clauses only as `C-0X` (never `ev-clause-*`), like the example output; the validator resolves `C-0X` through `attributes.clause_id` and rejects it if no such clause evidence is in the store | `RESULTS_EXPECTATIONS.md` (example output), `contracts/evidence-store.schema.json`, `ARCHITECTURE.md` (blind arbiter) |
+| D12 | Fraud metrics: positive = label `high`; predicted positive = score >= threshold (independent of the route); `unknown` labels excluded from precision / recall / F1 and counted separately; routing to `fraud_review` reported in a second table | `RESULTS_EXPECTATIONS.md` (fraud metrics), `expected-results.json` (`fraud_risk` values) |
+| D13 | Coverage period: only the incident date is compared with the policy period (an estimate made after the period end is normal). Incident date outside the period + consistent estimate (dated on or after the incident, within 60 days) -> `not_covered` + `automatic`, citing C-01. If the estimate contradicts the incident date -> `undetermined` + `human_review`, citing C-01, both date evidences and `ev-policy-period` | clause C-01 (`data/synthetic-dataset/contracts/auto-policy-synthetic.md`), `README.md` (ambiguous cases go to a human) |
+| D14 | Fraud signals fixed before any held-out run: amount mismatch > 15% (0.4), estimate dated before the incident (0.4), estimate dated > 30 days after the incident (0.2); score capped at 1.0; review threshold 0.5. A high amount alone is not a signal. `evaluate.py` also reports P/R/F1 at 0.3 / 0.5 / 0.7 for the report; the official threshold stays 0.5 | clause C-04 (`auto-policy-synthetic.md`), `RESULTS_EXPECTATIONS.md` (explainable signals, score distribution and threshold) |
+| D15 | The estimate extractor reads `.txt` and text-based `.pdf` with `pypdf`; no OCR (a PDF without text -> `low_quality`). Synthetic PDF estimates are added to `data/eval/` | `DATASETS.md` (the .txt stands in for a document; teams may use a real PDF), project sheet (.docx) section 7 (pypdf) |
+| D16 | `confidence` = minimum confidence of the evidences cited by the decision (heuristic, not a probability); below 0.6 the claim goes to `human_review`. A clause selected by an explicit rule (mechanical_failure -> C-02, missing document -> C-03, covered -> C-01, deductible -> C-05, fraud review -> C-04) has confidence 1.0; normalised BM25 is the confidence only for a clause found by text retrieval alone | `RESULTS_EXPECTATIONS.md` (confidence is an essential field), `SUBMISSION.md` (deterministic vs probabilistic) |
+| D17 | ★1 Attack benchmark (`scripts/attack.py`): generated perturbed claims (dates, amounts, missing / empty / corrupted documents, unknown policy, fake citation, prompt injection hidden in a PDF) -> robustness % per attack type and failures per step. Every attack must end with a valid output; text inside documents is data, never an instruction | `EVALUATOR_GUIDE.md` (perturbation test), project sheet (.docx) sections 5 and 12 (perturbation generator, PDF injection) |
+| D18 | ★2 Counterfactual explanation (`counterfactual.py`): reads the EvidenceStore only and states the smallest evidence change that would change the decision (e.g. CLM-SYN-003: estimate dated after the incident -> score 0.8 -> 0.4) | `BRIEF.md` (human in the loop), `EVALUATOR_GUIDE.md` traceability and fraud bands |
+| D19 | ★3 Evidence graph in the demo: decision -> rule -> evidence -> source line of the raw file (the link to the raw file is display-only, never read by the arbiter) | `EVALUATOR_GUIDE.md` traceability top band, `SUBMISSION.md` demo step 3 |
+| D20 | Vision agent (`extractors/vision.py`, gate G2): damage zone and severity from the synthetic SVG geometry (red damage shape -> zone) and from photos; conflict with the declared impact side goes to the consistency auditor. A VehiDE subset (Apache 2.0, never committed) is used only to measure a photo detector in gate G3 | `DATASETS.md`, `data/vehide/README.md`, `EVALUATION.md` (multimodal 20 pts) |
+| D21 | Disclaimer "prototype, not a real insurance decision" shown in the README, the CLI output and the demo | `DATASETS.md` ("Interdictions": no claim of a real insurance decision) |
+| D22 | Only domain `auto` is accepted: a claim whose `domain` is present and not `auto` -> `invalid_input`. The synthetic claims have no `domain` field, so a missing `domain` is treated as `auto` (otherwise the 4 required cases would be rejected) | `contracts/evidence-store.schema.json` (`domain` enum = `auto`), `data/synthetic-dataset/claims.json`, `data/sample-claim/claim.json` |
+| D23 | Probabilistic components (embeddings, reranker, Whisper, router, vision, optional local LLM) only *produce evidence* with a confidence; every decision is taken by deterministic rules in the blind arbiter | `ARCHITECTURE.md` (coordinator is code), `SUBMISSION.md` (deterministic vs probabilistic) |
+| D24 | Parallel orchestration: `pipeline.py` runs the specialist agents with a `ThreadPoolExecutor`, one timeout and one retry per agent; a timeout becomes the extra error state `agent_timeout` and the claim still ends with a valid output | `ARCHITECTURE.md` (orchestrator, retries, error states), project sheet section 5 |
+| D25 | Audio agent: `faster-whisper` (tiny/base, CPU) transcribes the voice statement; rules extract date, impact side and amount as `ev-audio-*` evidences. Synthetic voice files are generated offline with the OS voice (`pyttsx3`) | `BRIEF.md` (audio), project sheet sections 3-4 (Whisper) |
+| D26 | Router (gate G3): zero-shot claim-type classification with a small sentence-embedding model (auto / home / liability / health); non-auto -> `invalid_input` (with D22) | project sheet section 3 (zero-shot routing) |
+| D27 | Hybrid contract RAG: BM25 + `bge-small` embeddings + cross-encoder reranker; 3-level citation check: (1) id exists, (2) clause exists in the contract, (3) the clause is the one required by the rule that fired | project sheet section 5 (hybrid search, reranker, 3-level validator) |
+| D28 | Review portal: Streamlit page with the queue of `human_review` / `fraud_review` claims; a reviewer can approve or override with a mandatory reason; stored in a local SQLite file (instead of Supabase) | `BRIEF.md` (Advanced: review portal), project sheet section 3 |
+| D29 | Evaluation dashboard: Streamlit page reading `reports/metrics.json` and figures (dev vs held-out, robustness, latency, cost) | `BRIEF.md` (Advanced: dashboard), `RESULTS_EXPECTATIONS.md` |
+| D30 | Traces: one JSONL line per step in `traces/<claim_id>.jsonl` (step, duration, input / output evidence ids, error); replaces Langfuse, which needs keys | `README.md` (Langfuse optional), project sheet (LLMOps) |
+| D31 | Synthetic generator `scripts/generate_claims.py`: in G1 it builds claims with .txt and text-PDF estimates (`data/eval/`, frozen); in G2 it adds SVG damage drawings and WAV statements in a separate frozen set `data/eval-mm/`, so the G1 set is never modified. Labels are known by construction | `data/synthetic-dataset/README.md` (separate held-out split), `DATASETS.md` (synthetic data only) |
+| D32 | Gate G3 extras, only if gate G2 is green: FastAPI (`api.py`), local LLM letter rewrite via Ollama with template fallback, VehiDE photo detector measured on a subset | project sheet section 7, AXA email (no API key) |
+| D33 | Build order in 3 gates: G1 core (4 synthetic cases pass, Thu 08:00), G2 Advanced (feature freeze Thu 15:30), G3 extras. A late item is dropped, never allowed to break the branch | `BRIEF.md` (complete measured chain before coverage), `README.md` |
+| D34 | Ollama (local LLM) is used only in gate G3, to rewrite the settlement letter, with the template letter as fallback; it is never part of the core pipeline or of any decision | AXA email (no API key, local tools), `ARCHITECTURE.md` (coordinator is code) |
+| D35 | Reda's G2 items 1-3 (parallel orchestrator + traces, review portal + claim file, counterfactual) must be done at the Fri 00:00 checkpoint; otherwise items 4-5 (cross-modal consistency, hybrid RAG) are dropped to "future improvements" | `BRIEF.md` (complete measured chain before coverage), D33 |
+
+## Pipeline specification
+
+Technical reference for [PIPELINE.md](PIPELINE.md) (the master plan). Decisions D1-D35 above are the source of each rule.
+
+Level: full Advanced (`BRIEF.md`), built in 3 gates (D33): G1 core, G2 Advanced, G3 extras.
+
+### Labels and error states
+
+- `decision` = `covered` / `not_covered` / `undetermined`; `route` = `automatic` / `human_review` / `fraud_review` (D2). Fraud score in 0..1 (D3).
+- Error states (`ARCHITECTURE.md`): `invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`, `needs_human_review`, plus `agent_timeout` (D24). An error state never stops the pipeline: it is recorded and the claim still gets a valid output (usually `undetermined` + `human_review`).
+
+### Steps: input, output, error states
+
+| Step | File | Input | Output | Error states |
+| --- | --- | --- | --- | --- |
+| 0 Data contract | `models.py` | `contracts/evidence-store.schema.json`, output format of `RESULTS_EXPECTATIONS.md` | `Claim`, `Policy`, `Evidence` (id `^ev-[a-z0-9-]+$`, confidence 0..1), `EvidenceStore`, `Decision`, `ErrorState` | schema violation -> validation error |
+| 1 Validation | `validation.py` | raw claim, `policies.json`, attachment paths | `Claim`, `Policy` or none, error states, `ev-validation-*` evidences | `invalid_input` (missing field, unknown policy, unsupported file type, domain present and not `auto` - D22), `needs_human_review` (required document missing) |
+| 2 Extractors | `extractors/form.py`, `extractors/estimate.py` | claim + policy; estimate `.txt` or text `.pdf` (D15) | `ev-form-incident-date`, `-incident-type`, `-amount`, `-description`; `ev-policy-period`, `-coverage`, `-deductible`; `ev-pdf-estimate-amount`, `-date`, `-zone` | `extraction_failed` (field not found), `low_quality` (empty file, PDF without text) |
+| 3 Evidence store | `evidence_store.py` | evidences of steps 1-2 | `EvidenceStore` valid against the JSON schema; citation validator | `extraction_failed` (evidence rejected), `citation_invalid` |
+| 4 Clauses, consistency, fraud | `contract_rag.py`, `consistency.py`, `fraud.py` | `EvidenceStore`, `contracts/auto-policy-synthetic.md` | `ev-clause-c-0X` evidences; `consistency {status, issues}`; `fraud {score, signals}` | `extraction_failed` (no clause), `needs_human_review` (inconsistent, score >= threshold) |
+| 5 Blind arbiter | `arbiter.py` | `EvidenceStore` only | `Decision` (decision, route, fraud_score, fraud_signals, eligible_amount_eur, citations, confidence, needs_human_review, explanation) | `citation_invalid` (decision rejected -> `human_review`), `needs_human_review` |
+| 6 Orchestrator | `pipeline.py`, `cli.py` | claim id or file | `results/<claim_id>.json` (decision, store, error states, timings), `results/example-decision.json` | collects all; never crashes on a bad claim |
+| 7 Held-out set | `data/eval/` | perturbations of the 4 dev cases | ~16 claims + `expected-results.json` + `FROZEN.sha256` | - |
+| 8 Evaluation | `scripts/evaluate.py` | dev + held-out claims and labels | `reports/metrics.json`, figures, results table | counts each error state |
+| 9 Demo | `cli.py` (CLI) + `app/streamlit_app.py` | a claim chosen in the UI | evidences, decision, citations, fraud signals, error states, D21 disclaimer | shows them only |
+| ★ Attack benchmark (D17) | `scripts/attack.py` | the 4 dev cases | hundreds of perturbed claims, robustness table in `reports/` | counts error states per attack type |
+| ★ Counterfactual (D18) | `src/vericlaim/counterfactual.py` | `EvidenceStore` + `Decision` | "what would change the decision" sentence | - |
+| ★ Vision (D20) | `src/vericlaim/extractors/vision.py` | damage photo | `ev-image-*` evidences | `low_quality` (unusable image) |
+| Optional letter (D9) | `src/vericlaim/letter.py` | `Decision` | settlement letter draft | - |
+
+### Citation format (D11)
+
+- Each clause is stored as an evidence: `evidence_id` `ev-clause-c-01`, `source_type` `contract`, `source_ref` `contracts/auto-policy-synthetic.md#C-01`, `claim` = clause text, `attributes.clause_id` = `C-01`, `attributes.selected_by` = `rule:<name>` or `bm25`.
+- `Decision.citations` cites clauses **only** as `C-0X`, never `ev-clause-*`, like `RESULTS_EXPECTATIONS.md`: e.g. `["ev-form-incident-date", "ev-pdf-estimate-amount", "C-01", "C-05"]`.
+- Validator: an `ev-...` id must exist in the store; a `C-0X` id is resolved through `attributes.clause_id` and must have a clause evidence in the store. Anything else -> `citation_invalid`, decision rejected, claim routed to `human_review`.
+
+### Fraud signals (D14), fixed before any held-out run
+
+| Signal | Weight | Evidences cited |
+| --- | ---: | --- |
+| Declared amount and estimate amount differ by more than 15% | 0.4 | `ev-form-amount`, `ev-pdf-estimate-amount` |
+| Estimate dated before the incident | 0.4 | `ev-form-incident-date`, `ev-pdf-estimate-date` |
+| Estimate dated more than 30 days after the incident | 0.2 | `ev-form-incident-date`, `ev-pdf-estimate-date` |
+
+Score = sum of weights, capped at 1.0. Official review threshold **0.5** (P/R/F1 also reported at 0.3 and 0.7). A high amount alone is not a signal. Signals say "indicator", never "fraud" as a fact (C-04).
+Expected on dev: CLM-SYN-001 = 0.0, CLM-SYN-003 = 0.8, CLM-SYN-004 = 0.8 (D10), CLM-SYN-002 = 0.0 (no estimate, label `unknown`).
+
+### Arbiter rules (step 5), first match wins
+
+1. Required document missing, or an `invalid_input` / `low_quality` / `extraction_failed` state -> `undetermined`, `human_review`, cite C-03 + the `ev-validation-*` evidence.
+2. Incident type not covered by the policy (e.g. `mechanical_failure` with only `third_party_liability`) -> `not_covered`, `automatic`, cite C-02 + `ev-form-incident-type` + `ev-policy-coverage`.
+3. Coverage period (D13): only the incident date is compared with the policy period. Incident date outside the period:
+   - estimate consistent (dated on or after the incident, within 60 days) -> `not_covered`, `automatic`, cite C-01 + `ev-form-incident-date` + `ev-policy-period`;
+   - estimate contradicts it -> `undetermined`, `human_review`, cite C-01 + `ev-form-incident-date` + `ev-pdf-estimate-date` + `ev-policy-period`.
+4. Consistency `inconsistent` or fraud score >= 0.5 -> `undetermined`, `fraud_review`, cite C-01 + C-04 + the evidences behind each issue.
+5. Otherwise -> `covered`, `automatic`, eligible amount = estimate - deductible, cite C-01 + C-05 + `ev-form-incident-date` + `ev-pdf-estimate-amount` + `ev-policy-deductible`.
+
+Confidence (D16): minimum confidence of the cited evidences (form/policy fields 1.0, regex extraction 0.9-0.99, a `C-0X` = its clause evidence: 1.0 if rule-selected, normalised BM25 only if found by text retrieval alone). Final check: confidence < 0.6 -> `undetermined`, `human_review`.
+
+### Expected results on the 4 dev cases
+
+| Case | decision | route | fraud label | citations must include |
+| --- | --- | --- | --- | --- |
+| CLM-SYN-001 | covered | automatic | low | C-01, C-05; eligible 1850 - 300 = 1550 EUR |
+| CLM-SYN-002 | undetermined | human_review | unknown | C-03 (no estimate attached) |
+| CLM-SYN-003 | undetermined | fraud_review | high | C-01, C-04; 2 issues: 9800 vs 1850 EUR, estimate 2026-11-18 before incident 2026-11-25 |
+| CLM-SYN-004 | not_covered | automatic | low (our score is high, D10) | C-02 |
+
+### Known data risks
+
+- CLM-SYN-004 reuses the CLM-SYN-001 estimate, so it shows the same 2 contradictions as CLM-SYN-003; it stays `not_covered` (rule 2 before rule 4) and counts as a fraud false positive (D10).
+- Only 4 labelled dev cases: results are reported on `data/eval/` only.
+
+### Held-out set content (D7)
+
+~16 claims, some estimates as synthetic text PDFs (written by a script, no extra library): missing document; incident date outside the period with a consistent estimate (`not_covered`); incident date outside with a contradicting estimate (`human_review`); incident inside but estimate dated before it (`fraud_review`); empty / unreadable estimate; unknown policy id; honest high-amount claims (false-positive check).
+
+### Metrics (`RESULTS_EXPECTATIONS.md`), dev and held-out reported separately
+
+- Decision and routing: accuracy, routing precision, human-review rate, rate of decisions without a valid citation (must be 0).
+- Fraud (D12): positive = label `high`, predicted = score >= threshold whatever the route; `unknown` excluded and counted; P/R/F1 at 0.3 / 0.5 / 0.7; confusion matrix; score distribution; `fraud_review` routing table; false positive / negative examples.
+- Extraction and evidence: exact match of extracted fields, existing-citation rate, supporting-citation rate (manual sample), schema errors and rejected outputs.
+- Operations: mean and p95 latency per claim, failure rate per step, cost per claim (local CPU, hardware stated), behaviour when a document is missing.
+- ★ Robustness (D17): % of attacks handled correctly per attack type, failures per step.
+
+### Test catalogue (acceptance tests per file)
+
+- `test_models.py`: `test_expected_evidence_store_loads`, `test_rejects_bad_evidence_id`, `test_rejects_confidence_above_1`
+- `test_validation.py`: `test_syn_002_missing_estimate_flags_human_review`, `test_unknown_policy_is_invalid_input`, `test_unsupported_file_type_is_invalid_input`, `test_non_auto_domain_is_invalid_input`, `test_missing_domain_is_treated_as_auto`
+- `test_form_extractor.py`: `test_syn_001_form_evidences`
+- `test_estimate_extractor.py`: `test_reads_amount_1850_and_date`, `test_reads_same_fields_from_pdf`, `test_empty_file_is_low_quality`, `test_pdf_without_text_is_low_quality`
+- `test_evidence_store.py`: `test_store_matches_json_schema`, `test_rejects_unknown_evidence_id`, `test_rejects_unknown_clause_id`, `test_accepts_clause_id_backed_by_clause_evidence`, `test_duplicate_evidence_id_rejected`
+- `test_contract_rag.py`: `test_parses_five_clauses`, `test_mechanical_failure_retrieves_c02`, `test_missing_evidence_retrieves_c03`, `test_rule_selected_clause_has_confidence_1`
+- `test_consistency.py`: `test_syn_003_two_issues`, `test_syn_001_consistent`
+- `test_fraud.py`: `test_syn_003_high_score_with_signals`, `test_syn_001_low_score`, `test_score_in_0_1`, `test_high_amount_alone_is_not_a_signal`
+- `test_arbiter.py`: `test_each_rule`, `test_confidence_is_min_of_cited_evidences`, `test_low_confidence_goes_to_human_review`, `test_arbiter_runs_without_raw_files`
+- `test_arbiter_isolation.py` (exists): no `extractors` import, no file access
+- `test_pipeline_cases.py`: `test_syn_001_covered_automatic`, `test_syn_002_human_review_missing_estimate`, `test_syn_003_fraud_review`, `test_syn_004_not_covered`, `test_syn_004_fraud_signals_still_reported`, `test_every_citation_exists_in_store`, `test_syn_001_confidence_not_lowered_by_bm25`, `test_clauses_cited_only_as_c_ids`
+- `test_perturbations.py`: `test_removed_estimate_goes_to_human_review`, `test_incident_outside_period_consistent_estimate_not_covered`, `test_incident_outside_period_estimate_contradicts_human_review`, `test_unreadable_estimate_low_quality_still_outputs_decision`, `test_invented_citation_is_rejected`
+- `test_eval_set.py`: `test_eval_set_is_valid`, `test_eval_ids_do_not_overlap_dev`, `test_eval_set_matches_frozen_hashes`
+- `test_evaluate.py`: `test_metrics_keys_present`, `test_uncited_decision_rate_is_zero`, `test_fraud_metrics_exclude_unknown_labels`
+- `test_app.py`: `test_app_imports`, `test_dashboard_reads_metrics`
+- `test_generate_claims.py`: `test_generated_claim_is_valid`
+- `test_audio.py`: `test_statement_wav_gives_incident_date`
+- `test_router.py`: `test_auto_claim_routed_to_auto`
+- `test_pipeline_parallel.py`: `test_slow_agent_times_out_and_claim_still_decided`
+- `test_contract_rag.py` (G2): `test_hybrid_beats_or_equals_bm25_on_clause_queries`
+- `test_consistency.py` (G2): `test_photo_side_contradicts_declared_side`
+- `test_review_store.py`: `test_override_is_saved_with_reason`
+- G3 `test_api.py`: `test_post_claim_returns_decision`; `test_letter.py`: `test_falls_back_without_ollama`
+- ★ `test_attack.py`: `test_every_attack_ends_with_valid_output`, `test_pdf_prompt_injection_is_ignored`
+- ★ `test_counterfactual.py`: `test_syn_003_estimate_date_flip_changes_route`
+- ★ `test_vision.py`: `test_left_side_image_detects_left_damage`
+- optional `test_letter.py`: `test_letter_cites_decision`
+- `test_cli.py`: `test_output_shows_disclaimer` (D21)
+
+### Jury questions (`SUBMISSION.md`)
+
+| Question | Answered by |
+| --- | --- |
+| Deterministic vs probabilistic? | Decisions are deterministic: rules in the blind arbiter, BM25 ranking. Probabilistic components (embeddings, reranker, Whisper, router, vision, optional local LLM) only produce evidence with a confidence; they never decide (D23). `confidence` is a documented heuristic (D16). |
+| How is the arbiter kept away from raw files? | `arbiter.py` takes an `EvidenceStore` only; `test_arbiter_isolation.py`, `test_arbiter.py::test_arbiter_runs_without_raw_files`. |
+| How is an invented citation detected? | Validator in `evidence_store.py`; `test_rejects_unknown_evidence_id`, `test_rejects_unknown_clause_id`, `test_invented_citation_is_rejected`. |
+| Which cases must go to a human? | Arbiter rules 1, 3 (contradicting estimate), 4 and the confidence check; `test_pipeline_cases.py`, `test_perturbations.py`. |
+| What was measured, what was not? | `scripts/evaluate.py` -> `reports/metrics.json`; "Results" and "Known limits" below (no scanned PDFs / OCR, images and voice are synthetic (SVG drawings, generated WAV) and only produce evidence (D23), synthetic data only, citation support checked on a sample). |
+
 ## Evaluation protocol (dev cases vs hidden test split)
+
+- Dev set: the 4 cases of `data/synthetic-dataset/` (labels visible, rules may be tuned on them).
+- Held-out set: `data/eval/`, written alone by the team member who does not write the consistency, fraud or arbiter rules, with no label review by the rules author; the rules author never opens it before the rules are final. Then frozen (`data/eval/FROZEN.sha256`, checked by `tests/test_eval_set.py`). Freeze commit: _to be filled_.
+- Metrics are reported separately for the two sets; only held-out numbers are presented as results.
 
 ## Results
 
 ## Known limits
+
+- CLM-SYN-004 shares its repair estimate with CLM-SYN-001; its fraud label (`low`) disagrees with the contradictions present in its files (see D10).
 
 ## Latency
 

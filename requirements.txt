@@ -1,2 +1,4 @@
 pydantic>=2,<3
 pytest>=8
+rank_bm25>=0.2,<0.3
+pypdf>=5,<7
