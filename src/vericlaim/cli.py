@@ -73,7 +73,9 @@ def format_result(result: PipelineResult) -> str:
     amount = f"{d.eligible_amount_eur:g} EUR" if d.eligible_amount_eur is not None else "-"
     signals = "; ".join(d.fraud_signals) or "none"
     errors = "; ".join(f"{e.state.value} ({e.step}: {e.detail})" for e in d.errors) or "none"
+    v2 = rag.get("v2", {})
     agrees = {True: "yes", False: "no", None: "n/a"}[rag.get("agrees")]
+    agrees_v2 = {True: "yes", False: "no", None: "n/a"}[v2.get("agrees")]
     timings = " | ".join(f"{k} {v:.1f}" for k, v in result.timings_ms.items())
     return "\n".join([
         f"=== {result.claim_id} ===",
@@ -83,8 +85,9 @@ def format_result(result: PipelineResult) -> str:
         f"Citations: {', '.join(d.citations) or 'none'}",
         f"Explanation: {d.explanation}",
         f"Errors: {errors}",
-        f"Clause retrieval (BM25 top 3): {', '.join(rag.get('bm25_top3', [])) or '-'}"
+        f"Clause retrieval v1 (BM25 top 3): {', '.join(rag.get('bm25_top3', [])) or '-'}"
         f"   rules cited: {', '.join(rag.get('rule_clauses', [])) or '-'}   agree: {agrees}",
+        f"Clause retrieval v2 (BM25 top 3): {', '.join(v2.get('bm25_top3', [])) or '-'}   agree: {agrees_v2}",
         f"Timings (ms): {timings}",
     ])
 

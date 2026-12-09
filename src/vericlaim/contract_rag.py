@@ -11,7 +11,8 @@ from typing import NamedTuple
 
 from rank_bm25 import BM25Okapi
 
-from vericlaim.models import Evidence
+from vericlaim.consistency import evidence_ids_in
+from vericlaim.models import Evidence, EvidenceStore
 
 DEFAULT_CONTRACT = (
     Path(__file__).resolve().parents[2] / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
@@ -54,6 +55,28 @@ def clause_evidence(clause: Clause, selected_by: str, confidence: float = 1.0,
         confidence=confidence,
         attributes={"clause_id": clause.clause_id, "selected_by": selected_by},
     )
+
+
+def build_query_v2(store: EvidenceStore) -> str:
+    """Retrieval query v2 (D38), built from facts in the EvidenceStore only: never from the decision.
+
+    Parts, in this order: the declared incident type (underscores become spaces), the consistency issue
+    sentences (evidence ids removed), and for every `ev-validation-*` evidence its state and detail.
+    The free-text description and the other evidences are not used. v1 stays `type + description`.
+    """
+    parts: list[str] = []
+    for ev in store.evidences:
+        if ev.evidence_id == "ev-form-incident-type" and ev.attributes.get("incident_type"):
+            parts.append(str(ev.attributes["incident_type"]).replace("_", " "))
+    for issue in store.consistency.issues:
+        for evidence_id in evidence_ids_in(issue):
+            issue = issue.replace(evidence_id, "")
+        parts.append(issue)
+    for ev in store.evidences:
+        if ev.evidence_id.startswith("ev-validation-"):
+            parts.append(str(ev.attributes.get("state", "")).replace("_", " "))
+            parts.append(str(ev.attributes.get("detail", "")))
+    return " ".join(" ".join(p.split()) for p in parts if p.strip())
 
 
 def _tokenize(text: str) -> list[str]:

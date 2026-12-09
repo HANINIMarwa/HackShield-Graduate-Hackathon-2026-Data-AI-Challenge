@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from vericlaim.contract_rag import ClauseRetriever, load_clauses
+from vericlaim.contract_rag import ClauseRetriever, build_query_v2, load_clauses
 from vericlaim.evidence_store import invalid_citations, validate_schema
 from vericlaim.models import Policy
 from vericlaim.pipeline import DISCLAIMER, process_claim
@@ -126,3 +126,24 @@ def test_pipeline_never_raises_on_garbage(raw):
     r = process_claim(raw, POLICIES, SYNTHETIC)
     assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
     assert r.decision.citations and invalid_citations(r.store, r.decision.citations) == []
+
+
+def test_rag_v2_block_is_recorded_next_to_v1_and_built_from_the_store(results):
+    retriever = ClauseRetriever(load_clauses())
+    for claim_id, r in results.items():
+        v2 = r.rag["v2"]
+        assert v2["query"] == build_query_v2(r.store)
+        expected_top = [e.attributes["clause_id"] for e in retriever.retrieve(v2["query"], k=3)]
+        assert v2["bm25_top3"] == expected_top and v2["rule_clauses"] == r.rag["rule_clauses"]
+        assert v2["agrees"] == all(c in expected_top for c in v2["rule_clauses"])
+        assert r.to_json_dict()["rag_v2_agrees_with_rules"] == v2["agrees"]
+        assert r.rag["query"] != v2["query"]  # v1 (type + description) is kept for comparison
+
+
+def test_rag_recall_v1_vs_v2_on_the_dev_cases(results, capsys):
+    """Records the before/after numbers of D38 (the dev cases are the design set, so they are optimistic)."""
+    v1 = [r.rag["recall"] for r in results.values()]
+    v2 = [r.rag["v2"]["recall"] for r in results.values()]
+    with capsys.disabled():
+        print(f"\nclause retrieval recall on dev: v1={v1} mean={sum(v1) / 4:.3f}  v2={v2} mean={sum(v2) / 4:.3f}")
+    assert all(0.0 <= x <= 1.0 for x in v1 + v2)

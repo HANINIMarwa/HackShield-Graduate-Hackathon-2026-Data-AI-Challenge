@@ -33,7 +33,7 @@ def test_output_lists_decision_citations_fraud_and_timings(capsys, tmp_path):
     assert main(["--claim", "CLM-SYN-003", "--out", str(tmp_path)]) == 0
     out = capsys.readouterr().out
     for needle in ("=== CLM-SYN-003 ===", "fraud_review", "Fraud score: 0.80", "Citations:", "C-04", "Timings (ms):",
-                   "Clause retrieval"):
+                   "Clause retrieval v1", "Clause retrieval v2"):
         assert needle in out
     assert not (tmp_path / "example-decision.json").exists()  # only CLM-SYN-001 writes it
 

@@ -1,5 +1,6 @@
 """Tests for the contract RAG: clause parsing, BM25 retrieval and clause evidences."""
-from vericlaim.contract_rag import ClauseRetriever, clause_evidence, load_clauses
+from vericlaim.contract_rag import ClauseRetriever, build_query_v2, clause_evidence, load_clauses
+from vericlaim.models import Consistency, Evidence, EvidenceStore
 
 
 def test_parses_five_clauses():
@@ -38,3 +39,47 @@ def test_bm25_confidence_is_normalised_to_0_1():
 
 def test_query_without_known_words_returns_nothing():
     assert ClauseRetriever(load_clauses()).retrieve("zzzz qqqq", k=2) == []
+
+
+# ---------------------------------------------------------------- query v2 (D38): built from store facts only
+
+
+def _ev(evidence_id, source_type="form", **attributes):
+    return Evidence(evidence_id=evidence_id, source_type=source_type, claim="some text", confidence=1.0,
+                    attributes=attributes)
+
+
+def _store(evidences=(), issues=()):
+    return EvidenceStore(claim_id="CLM-X", evidences=list(evidences),
+                         consistency=Consistency(status="inconsistent" if issues else "consistent", issues=list(issues)))
+
+
+def test_query_v2_uses_incident_type_with_spaces():
+    store = _store([_ev("ev-form-incident-type", incident_type="mechanical_failure")])
+    assert build_query_v2(store) == "mechanical failure"
+
+
+def test_query_v2_adds_consistency_issues_without_evidence_ids():
+    issue = "Estimate dated 2026-11-18 (ev-pdf-estimate-date) is before the incident date 2026-11-25 (ev-form-incident-date)."
+    query = build_query_v2(_store([_ev("ev-form-incident-type", incident_type="collision")], [issue]))
+    assert query.startswith("collision ") and "before the incident date" in query
+    assert "ev-" not in query and "ev-pdf-estimate-date" not in query
+
+
+def test_query_v2_adds_validation_states_and_details():
+    validation = _ev("ev-validation-missing-estimate", state="needs_human_review", detail="repair estimate missing")
+    query = build_query_v2(_store([validation]))
+    assert "needs human review" in query and "repair estimate missing" in query
+
+
+def test_query_v2_ignores_the_free_text_description_and_other_evidences():
+    base = [_ev("ev-form-incident-type", incident_type="collision")]
+    noisy = base + [_ev("ev-form-description", description="deductible theft glass fraud"),
+                    _ev("ev-form-amount", amount_eur=9800)]
+    assert build_query_v2(_store(noisy)) == build_query_v2(_store(base)) == "collision"
+
+
+def test_query_v2_is_empty_without_facts_and_deterministic():
+    assert build_query_v2(_store()) == ""
+    store = _store([_ev("ev-form-incident-type", incident_type="collision")], ["a b c"])
+    assert build_query_v2(store) == build_query_v2(store)

@@ -15,7 +15,7 @@ from typing import Any, Callable, Optional, TypeVar
 
 from vericlaim.arbiter import decide
 from vericlaim.consistency import audit
-from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, clause_evidence, load_clauses
+from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, build_query_v2, clause_evidence, load_clauses
 from vericlaim.evidence_store import build_store, check_decision
 from vericlaim.extractors.estimate import extract_estimate
 from vericlaim.extractors.form import extract_form
@@ -50,6 +50,7 @@ class PipelineResult:
             "timings_ms": self.timings_ms,
             "rag": self.rag,
             "rag_agrees_with_rules": self.rag.get("agrees"),
+            "rag_v2_agrees_with_rules": self.rag.get("v2", {}).get("agrees"),
         }
 
 
@@ -78,7 +79,7 @@ def _fallback_decision(claim_id: str) -> Decision:
                     explanation="The pipeline could not produce a decision; a human must review the claim.")
 
 
-def _rag_check(retriever: ClauseRetriever, claim_text: str, decision: Decision) -> dict[str, Any]:
+def _rag_block(retriever: ClauseRetriever, claim_text: str, decision: Decision) -> dict[str, Any]:
     """Measure BM25 against the rules (D37): are the clauses the rules cited in BM25's top 3?"""
     rule_clauses = [c for c in decision.citations if c.startswith("C-")]
     top = [e.attributes["clause_id"] for e in retriever.retrieve(claim_text, k=RAG_TOP_K)] if claim_text else []
@@ -91,6 +92,13 @@ def _rag_check(retriever: ClauseRetriever, claim_text: str, decision: Decision) 
         "recall": round(len(found) / len(rule_clauses), 3) if measurable else None,
         "agrees": len(found) == len(rule_clauses) if measurable else None,
     }
+
+
+def _rag_check(retriever: ClauseRetriever, claim_text: str, store: EvidenceStore, decision: Decision) -> dict[str, Any]:
+    """v1 block (query = type + description) with the v2 block (query built from the store, D38) under `v2`."""
+    block = _rag_block(retriever, claim_text, decision)
+    block["v2"] = _rag_block(retriever, build_query_v2(store), decision)
+    return block
 
 
 def process_claim(raw: Any, policies: list[Policy], base_dir: Path,
@@ -130,6 +138,6 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path,
     decision = _run("citation_check", lambda: check_decision(store, decision), decision, errors, timings)
 
     claim_text = f"{claim.incident.type or ''} {claim.incident.description}".strip() if claim else ""
-    rag = _run("rag_check", lambda: _rag_check(ClauseRetriever(clauses), claim_text, decision), {}, errors, timings)
+    rag = _run("rag_check", lambda: _rag_check(ClauseRetriever(clauses), claim_text, store, decision), {}, errors, timings)
     timings["total"] = round((time.perf_counter() - started) * 1000, 3)
     return PipelineResult(claim_id=validation.claim_id, store=store, decision=decision, timings_ms=timings, rag=rag)
