@@ -1,0 +1,143 @@
+"""Counterfactual explanation (D18): the smallest change of the evidences that would change the decision.
+
+Reads the EvidenceStore and the Decision only (same blindness rule as the arbiter). It tries the natural
+fixes of a contradiction on a copy of the store, recomputes consistency and fraud, runs the arbiter again and
+keeps the smallest set of fixes that changes the decision or the route.
+
+Candidate fixes (they resolve a contradiction between the form and the estimate, nothing else):
+- the estimate is dated on the incident date (when it is dated before it or too long after it);
+- the declared amount equals the estimate amount (when they differ by more than the tolerance).
+Missing documents, unreadable files and excluded incident types cannot be fixed this way: the sentence says so.
+This text is for the human reviewer; it is not advice for a claimant.
+"""
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass, field
+from typing import Any, Optional
+
+from vericlaim.arbiter import decide
+from vericlaim.consistency import AMOUNT_TOLERANCE, LATE_ESTIMATE_DAYS, attribute, audit, parse_date
+from vericlaim.formatting import format_amount
+from vericlaim.fraud import score_fraud
+from vericlaim.models import Decision, EvidenceStore
+
+
+@dataclass(frozen=True)
+class Edit:
+    """One change of one evidence attribute."""
+
+    evidence_id: str
+    attribute: str
+    old: Any
+    new: Any
+
+    def to_json_dict(self) -> dict[str, Any]:
+        return {"evidence_id": self.evidence_id, "attribute": self.attribute, "old": self.old, "new": self.new}
+
+    def phrase(self) -> str:
+        """The edit as a conditional clause, naming the evidence."""
+        if self.evidence_id == "ev-pdf-estimate-date":
+            return f"the estimate were dated {self.new} instead of {self.old} ({self.evidence_id})"
+        return (f"the declared amount were {format_amount(self.new)} EUR instead of "
+                f"{format_amount(self.old)} EUR ({self.evidence_id})")
+
+
+@dataclass
+class Counterfactual:
+    """The answer to "what would change this decision?"."""
+
+    changed: bool
+    sentence: str
+    edits: list[Edit] = field(default_factory=list)
+    new_decision: Optional[Decision] = None
+    single_edit_effects: list[dict[str, Any]] = field(default_factory=list)
+
+    def to_json_dict(self) -> dict[str, Any]:
+        return {
+            "changed": self.changed,
+            "edits": [e.to_json_dict() for e in self.edits],
+            "new_decision": self.new_decision.model_dump(mode="json") if self.new_decision else None,
+            "single_edit_effects": self.single_edit_effects,
+            "sentence": self.sentence,
+        }
+
+
+def _candidates(store: EvidenceStore) -> list[Edit]:
+    """The natural fixes that apply to this store, in a fixed order."""
+    evs = store.evidences
+    edits: list[Edit] = []
+    incident = parse_date(attribute(evs, "ev-form-incident-date", "incident_date"))
+    estimate_day = parse_date(attribute(evs, "ev-pdf-estimate-date", "estimate_date"))
+    if incident and estimate_day and not 0 <= (estimate_day - incident).days <= LATE_ESTIMATE_DAYS:
+        edits.append(Edit("ev-pdf-estimate-date", "estimate_date", estimate_day.isoformat(), incident.isoformat()))
+    declared = attribute(evs, "ev-form-amount", "amount_eur")
+    estimated = attribute(evs, "ev-pdf-estimate-amount", "amount_eur")
+    if declared is not None and estimated and abs(declared - estimated) / estimated > AMOUNT_TOLERANCE:
+        edits.append(Edit("ev-form-amount", "amount_eur", declared, estimated))
+    return edits
+
+
+def _apply(store: EvidenceStore, edits: tuple[Edit, ...]) -> EvidenceStore:
+    """A copy of the store with the edits applied and consistency and fraud recomputed."""
+    wanted = {e.evidence_id: e for e in edits}
+    evidences = [
+        ev.model_copy(update={"attributes": {**ev.attributes, wanted[ev.evidence_id].attribute: wanted[ev.evidence_id].new}})
+        if ev.evidence_id in wanted else ev
+        for ev in store.evidences
+    ]
+    return store.model_copy(update={"evidences": evidences, "consistency": audit(evidences),
+                                    "fraud": score_fraud(evidences)})
+
+
+def _outcome(decision: Decision) -> tuple[str, str]:
+    return decision.decision, decision.route
+
+
+def _no_change_sentence(decision: Decision, store: EvidenceStore) -> str:
+    """Why no small change of the evidences would change this decision."""
+    base = f"No small change of the evidences would change the decision ({decision.decision}, {decision.route})."
+    validation = [e for e in store.evidences if e.evidence_id.startswith("ev-validation-")]
+    if validation:
+        details = "; ".join(f"{e.attributes.get('detail', e.claim)} ({e.evidence_id})" for e in validation)
+        return f"{base} Fix the file first: {details}."
+    if decision.decision == "not_covered":
+        return f"{base} The refusal rests on the contract (cited: {', '.join(decision.citations)}), not on a contradiction."
+    if decision.decision == "covered":
+        return f"{base} There is no contradiction to resolve between the form and the estimate."
+    return f"{base} The remaining doubt is not a form-versus-estimate contradiction."
+
+
+def explain(store: EvidenceStore, decision: Decision) -> Counterfactual:
+    """Find the smallest set of fixes (1, then 2, ...) that changes the decision or the route."""
+    candidates = _candidates(store)
+    errors = decision.errors
+    effects = []
+    for edit in candidates:
+        after = decide(_apply(store, (edit,)), errors)
+        effects.append({
+            "edit": edit.to_json_dict(),
+            "fraud_score_before": decision.fraud_score, "fraud_score_after": after.fraud_score,
+            "route_after": after.route, "changes_route": _outcome(after) != _outcome(decision),
+        })
+    for size in range(1, len(candidates) + 1):
+        for subset in itertools.combinations(candidates, size):
+            new_decision = decide(_apply(store, subset), errors)
+            if _outcome(new_decision) != _outcome(decision):
+                return Counterfactual(True, _flip_sentence(decision, subset, new_decision, effects, size),
+                                      list(subset), new_decision, effects)
+    return Counterfactual(False, _no_change_sentence(decision, store), [], None, effects)
+
+
+def _flip_sentence(decision: Decision, edits: tuple[Edit, ...], new: Decision, effects: list[dict[str, Any]],
+                   size: int) -> str:
+    """One sentence for the reviewer: what would change, to what, and what a single fix does alone."""
+    sentence = (f"The decision would change from {decision.decision}/{decision.route} to "
+                f"{new.decision}/{new.route} if " + " and ".join(e.phrase() for e in edits) + ".")
+    if size > 1:
+        drops = [f"{e['fraud_score_before']:.2f} -> {e['fraud_score_after']:.2f}" for e in effects
+                 if e["fraud_score_after"] < e["fraud_score_before"]]
+        if drops:
+            sentence += (f" Each change alone only lowers the fraud score ({'; '.join(sorted(set(drops)))}) "
+                         f"and the route stays {decision.route}.")
+    return sentence

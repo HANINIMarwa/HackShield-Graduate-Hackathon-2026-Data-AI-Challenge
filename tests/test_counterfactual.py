@@ -1,0 +1,96 @@
+"""Tests for the counterfactual explanation (src/vericlaim/counterfactual.py, D18)."""
+import ast
+import json
+from pathlib import Path
+
+import pytest
+
+from vericlaim.counterfactual import explain
+from vericlaim.models import Policy
+from vericlaim.pipeline import process_claim
+
+ROOT = Path(__file__).resolve().parents[1]
+SYNTHETIC = ROOT / "data" / "synthetic-dataset"
+RAW = json.loads((SYNTHETIC / "claims.json").read_text(encoding="utf-8"))
+POLICIES = [Policy.model_validate(p) for p in json.loads((SYNTHETIC / "policies.json").read_text(encoding="utf-8"))]
+MODULE = ROOT / "src" / "vericlaim" / "counterfactual.py"
+
+
+@pytest.fixture(scope="module")
+def results():
+    return {c["claim_id"]: process_claim(c, POLICIES, SYNTHETIC) for c in RAW}
+
+
+def _explain(results, claim_id):
+    r = results[claim_id]
+    return explain(r.store, r.decision)
+
+
+def test_syn_003_two_edits_change_route(results):
+    cf = _explain(results, "CLM-SYN-003")
+    assert cf.changed
+    assert {e.evidence_id for e in cf.edits} == {"ev-form-amount", "ev-pdf-estimate-date"}
+    assert (cf.new_decision.decision, cf.new_decision.route) == ("covered", "automatic")
+    assert cf.new_decision.eligible_amount_eur == 1100  # estimate 1850 - deductible 750
+    assert cf.new_decision.fraud_score == 0.0
+
+
+def test_syn_003_a_single_edit_lowers_the_score_but_keeps_the_route(results):
+    cf = _explain(results, "CLM-SYN-003")
+    assert len(cf.single_edit_effects) == 2
+    for effect in cf.single_edit_effects:
+        assert (effect["fraud_score_before"], effect["fraud_score_after"]) == (0.8, 0.4)
+        assert effect["route_after"] == "fraud_review" and effect["changes_route"] is False
+
+
+def test_sentence_names_the_evidences_and_values(results):
+    sentence = _explain(results, "CLM-SYN-003").sentence
+    for needle in ("ev-form-amount", "9800", "1850", "ev-pdf-estimate-date", "2026-11-18", "2026-11-25",
+                   "fraud_review", "covered"):
+        assert needle in sentence
+    assert "0.80 -> 0.40" in sentence  # the single-edit effect of D18
+
+
+def test_syn_001_has_nothing_to_change(results):
+    cf = _explain(results, "CLM-SYN-001")
+    assert not cf.changed and cf.edits == [] and cf.new_decision is None
+    assert "no" in cf.sentence.lower() and "covered" in cf.sentence
+
+
+def test_syn_004_exclusion_cannot_be_flipped_by_fixing_the_estimate(results):
+    cf = _explain(results, "CLM-SYN-004")
+    assert not cf.changed and "not_covered" in cf.sentence
+
+
+def test_syn_002_missing_estimate_asks_for_the_document(results):
+    cf = _explain(results, "CLM-SYN-002")
+    assert not cf.changed
+    assert "repair estimate missing" in cf.sentence and "ev-validation-missing-estimate" in cf.sentence
+
+
+def test_original_store_and_decision_are_not_modified(results):
+    r = results["CLM-SYN-003"]
+    before_store, before_decision = r.store.model_dump(), r.decision.model_dump()
+    explain(r.store, r.decision)
+    assert r.store.model_dump() == before_store and r.decision.model_dump() == before_decision
+
+
+def test_json_dict_is_serialisable_and_complete(results):
+    out = _explain(results, "CLM-SYN-003").to_json_dict()
+    json.dumps(out)
+    assert {"changed", "edits", "new_decision", "single_edit_effects", "sentence"} <= set(out)
+    assert out["edits"][0] == {"evidence_id": out["edits"][0]["evidence_id"], "attribute": out["edits"][0]["attribute"],
+                               "old": out["edits"][0]["old"], "new": out["edits"][0]["new"]}
+
+
+def test_counterfactual_reads_the_store_only():
+    """Same blindness rule as the arbiter: no extractor import, no file access."""
+    tree = ast.parse(MODULE.read_text(encoding="utf-8"))
+    forbidden = ("vericlaim.extractors", "pathlib", "os", "io", "shutil", "glob")
+    for node in ast.walk(tree):
+        names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+            [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+        for name in names:
+            assert not any(name == f or name.startswith(f + ".") for f in forbidden), name
+    calls = [n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert "open" not in calls

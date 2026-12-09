@@ -66,3 +66,17 @@ def test_broken_claim_file_is_a_clean_error(capsys, tmp_path):
 def test_result_file_name_cannot_escape_the_output_folder():
     assert safe_name("../../etc/passwd") == "_.._etc_passwd"
     assert "/" not in safe_name("a/b\\c") and "\\" not in safe_name("a/b\\c") and safe_name("..") == "UNKNOWN"
+
+
+def test_explain_prints_and_saves_the_counterfactual(capsys, tmp_path):
+    assert main(["--claim", "CLM-SYN-003", "--explain", "--out", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "What would change it:" in out and "ev-form-amount" in out
+    saved = json.loads((tmp_path / "CLM-SYN-003.json").read_text(encoding="utf-8"))
+    assert saved["counterfactual"]["changed"] is True and saved["counterfactual"]["new_decision"]["decision"] == "covered"
+
+
+def test_without_explain_there_is_no_counterfactual(capsys, tmp_path):
+    assert main(["--claim", "CLM-SYN-003", "--out", str(tmp_path)]) == 0
+    assert "What would change it" not in capsys.readouterr().out
+    assert "counterfactual" not in json.loads((tmp_path / "CLM-SYN-003.json").read_text(encoding="utf-8"))

@@ -39,10 +39,11 @@ class PipelineResult:
     decision: Decision
     timings_ms: dict[str, float] = field(default_factory=dict)
     rag: dict[str, Any] = field(default_factory=dict)
+    counterfactual: Optional[dict[str, Any]] = None  # filled by the CLI with --explain (D18)
 
     def to_json_dict(self) -> dict[str, Any]:
         """JSON-ready result: decision, EvidenceStore, timings and the clause-retrieval check (D37)."""
-        return {
+        out = {
             "claim_id": self.claim_id,
             "disclaimer": DISCLAIMER,
             "decision": self.decision.model_dump(mode="json"),
@@ -52,6 +53,9 @@ class PipelineResult:
             "rag_agrees_with_rules": self.rag.get("agrees"),
             "rag_v2_agrees_with_rules": self.rag.get("v2", {}).get("agrees"),
         }
+        if self.counterfactual is not None:
+            out["counterfactual"] = self.counterfactual
+        return out
 
 
 @functools.lru_cache(maxsize=4)

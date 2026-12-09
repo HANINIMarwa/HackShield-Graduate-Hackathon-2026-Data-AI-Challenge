@@ -3,6 +3,7 @@
     python -m vericlaim.cli --all                  # the 4 synthetic claims
     python -m vericlaim.cli --claim CLM-SYN-003    # one claim of the dataset
     python -m vericlaim.cli --file claim.json      # one claim file (policies from the dataset)
+    python -m vericlaim.cli --all --explain        # also say what would change each decision
 
 Results are written to `results/<claim_id>.json`; CLM-SYN-001 also writes `results/example-decision.json`.
 """
@@ -15,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from vericlaim.counterfactual import explain
 from vericlaim.models import Policy
 from vericlaim.pipeline import DISCLAIMER, PipelineResult, process_claim
 
@@ -89,7 +91,7 @@ def format_result(result: PipelineResult) -> str:
         f"   rules cited: {', '.join(rag.get('rule_clauses', [])) or '-'}   agree: {agrees}",
         f"Clause retrieval v2 (BM25 top 3): {', '.join(v2.get('bm25_top3', [])) or '-'}   agree: {agrees_v2}",
         f"Timings (ms): {timings}",
-    ])
+    ] + ([f"What would change it: {result.counterfactual['sentence']}"] if result.counterfactual else []))
 
 
 def _select(claims: list, args: argparse.Namespace, policies_dir: Path) -> tuple[list, Path]:
@@ -115,6 +117,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     what.add_argument("--claim", action="append", metavar="ID", help="run this claim id (repeatable)")
     what.add_argument("--file", metavar="PATH", help="run one claim JSON file")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="dataset folder (claims.json, policies.json)")
+    parser.add_argument("--explain", action="store_true",
+                        help="add the counterfactual: what would change the decision (D18)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for the result files")
     args = parser.parse_args(argv)
 
@@ -128,6 +132,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"[{DISCLAIMER}]\n")
     for raw in selected:
         result = process_claim(raw, policies, base_dir)
+        if args.explain:
+            counterfactual = explain(result.store, result.decision)
+            result.counterfactual = counterfactual.to_json_dict()
         print(format_result(result))
         for path in write_results(result, args.out):
             print(f"Written: {path}")
