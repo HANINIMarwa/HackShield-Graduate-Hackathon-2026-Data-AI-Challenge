@@ -101,3 +101,10 @@ def test_review_status_shows_in_the_queue_after_a_review(db):
     assert latest_review(db, "CLM-SYN-002").action == "approve"
     queue = AppTest.from_file(HOME, default_timeout=30).run().dataframe[0].value
     assert dict(zip(queue["claim"], queue["review"]))["CLM-SYN-002"].startswith("approve")
+
+
+def test_claim_page_shows_the_trace_of_every_step(db):
+    at = _claim_page("CLM-SYN-003", db)
+    traces = [d.value for d in at.dataframe if "duration_ms" in d.value.columns]
+    assert len(traces) == 1
+    assert list(traces[0]["step"])[:3] == ["validation", "form", "estimate"] and set(traces[0]["status"]) == {"ok"}

@@ -2,10 +2,18 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from vericlaim.cli import main, safe_name
 from vericlaim.pipeline import DISCLAIMER
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _run_in_a_temporary_folder(tmp_path_factory, monkeypatch):
+    """The CLI writes `traces/` relative to the current folder: keep it out of the repository."""
+    monkeypatch.chdir(tmp_path_factory.mktemp("cwd"))
 DECISION_FIELDS = {"claim_id", "decision", "route", "fraud_score", "fraud_signals", "eligible_amount_eur",
                    "citations", "confidence", "needs_human_review", "explanation"}
 

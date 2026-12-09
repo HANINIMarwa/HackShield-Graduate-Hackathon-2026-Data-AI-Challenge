@@ -1,13 +1,15 @@
 """Deterministic orchestrator: runs validation -> extractors -> EvidenceStore -> RAG,
 consistency, fraud -> blind arbiter, and handles error states and routing.
 
-The control flow is plain code; no LLM decides which steps run. Steps run one after the other (G1).
+The control flow is plain code; no LLM decides which steps run. Steps run one after the other, except the
+two independent extractors (form, estimate) which run in parallel.
 A step that fails is recorded as an error state and the claim still ends with a valid Decision.
 Each step is timed (milliseconds) so latency can be reported per step.
 """
 from __future__ import annotations
 
 import functools
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,6 +26,7 @@ from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, Evi
 from vericlaim.validation import ValidationResult, validate_claim
 
 DISCLAIMER = "Prototype, not a real insurance decision."
+DEFAULT_STEP_TIMEOUT_S = 30.0  # per step; a slower step becomes an `agent_timeout` error (D24)
 RAG_TOP_K = 3
 CLAUSE_SELECTION = "rule:contract_load"  # all clauses are loaded; the arbiter's rules choose which to cite (D37)
 
@@ -41,6 +44,7 @@ class PipelineResult:
     rag: dict[str, Any] = field(default_factory=dict)
     counterfactual: Optional[dict[str, Any]] = None  # filled by the CLI with --explain (D18)
     rule: int = 0  # the arbiter rule that fired (a key of arbiter.RULES), used by the evidence graph (D19)
+    trace: list[dict[str, Any]] = field(default_factory=list)  # one entry per step (D30)
 
     def to_json_dict(self) -> dict[str, Any]:
         """JSON-ready result: decision, EvidenceStore, timings and the clause-retrieval check (D37)."""
@@ -51,6 +55,7 @@ class PipelineResult:
             "rule": {"id": self.rule, "name": RULES[self.rule]},
             "evidence_store": self.store.to_json_dict(),
             "timings_ms": self.timings_ms,
+            "trace": self.trace,
             "rag": self.rag,
             "rag_agrees_with_rules": self.rag.get("agrees"),
             "rag_v2_agrees_with_rules": self.rag.get("v2", {}).get("agrees"),
@@ -65,17 +70,82 @@ def _clauses(contract_path: Path) -> tuple[Clause, ...]:
     return tuple(load_clauses(contract_path))
 
 
-def _run(name: str, fn: Callable[[], T], default: T, errors: list[ErrorRecord], timings: dict[str, float],
-         state: ErrorState = ErrorState.NEEDS_HUMAN_REVIEW) -> T:
-    """Run one step: time it, and turn a crash into an error state plus a safe default."""
-    start = time.perf_counter()
-    try:
-        return fn()
-    except Exception as exc:  # a failing step must never stop the claim
-        errors.append(ErrorRecord(state=state, step=name, detail=f"{type(exc).__name__}: {exc}"))
-        return default
-    finally:
-        timings[name] = round((time.perf_counter() - start) * 1000, 3)
+class _Job:
+    """One step running in a daemon thread, so a hung step can be abandoned without blocking the process."""
+
+    def __init__(self, fn: Callable[[], Any]):
+        self.value: Any = None
+        self.error: Optional[Exception] = None
+        self.started = time.perf_counter()
+        self.ended: Optional[float] = None
+        self.thread = threading.Thread(target=self._target, args=(fn,), daemon=True)
+        self.thread.start()
+
+    def _target(self, fn: Callable[[], Any]) -> None:
+        try:
+            self.value = fn()
+        except Exception as exc:  # reported by the pipeline, never raised in the thread
+            self.error = exc
+        finally:
+            self.ended = time.perf_counter()
+
+    def wait(self, timeout: float) -> bool:
+        """Wait until `timeout` seconds after the start; True when the step has finished."""
+        self.thread.join(max(0.0, timeout - (time.perf_counter() - self.started)))
+        return not self.thread.is_alive()
+
+
+@dataclass
+class _Pending:
+    name: str
+    job: _Job
+    default: Any
+    state: ErrorState
+
+
+class _Run:
+    """Error list, timings and trace of one claim, plus the step runner (timeout, crash guard, timing)."""
+
+    def __init__(self, step_timeout_s: float):
+        self.timeout = step_timeout_s
+        self.errors: list[ErrorRecord] = []
+        self.timings: dict[str, float] = {}
+        self.trace: list[dict[str, Any]] = []
+
+    def start(self, name: str, fn: Callable[[], T], default: T,
+              state: ErrorState = ErrorState.NEEDS_HUMAN_REVIEW) -> _Pending:
+        """Start a step now (several steps can be started before any is collected)."""
+        return _Pending(name, _Job(fn), default, state)
+
+    def collect(self, pending: _Pending) -> Any:
+        """Wait for a started step: its value, or the default after a crash or a timeout (recorded as an error)."""
+        name, job = pending.name, pending.job
+        status, error = "ok", None
+        if not job.wait(self.timeout):
+            status, error = "timeout", f"step '{name}' timed out after {self.timeout:g} s"
+            self.errors.append(ErrorRecord(state=ErrorState.AGENT_TIMEOUT, step=name, detail=error))
+            duration, value = self.timeout * 1000, pending.default
+        else:
+            duration = (job.ended - job.started) * 1000
+            if job.error is not None:  # a failing step must never stop the claim
+                status, error = "error", f"{type(job.error).__name__}: {job.error}"
+                self.errors.append(ErrorRecord(state=pending.state, step=name, detail=error))
+                value = pending.default
+            else:
+                value = job.value
+        self.timings[name] = round(duration, 3)
+        self.trace.append({"step": name, "status": status, "duration_ms": round(duration, 3), "output_ids": [],
+                           "summary": "", "error": error})
+        return value
+
+    def run(self, name: str, fn: Callable[[], T], default: T, state: ErrorState = ErrorState.NEEDS_HUMAN_REVIEW) -> T:
+        """Run one step to completion."""
+        return self.collect(self.start(name, fn, default, state))
+
+    def note(self, name: str, output_ids: Optional[list[str]] = None, summary: str = "") -> None:
+        """Describe what a finished step produced (evidence ids and a one-line summary) in its trace entry."""
+        entry = next(t for t in reversed(self.trace) if t["step"] == name)
+        entry["output_ids"], entry["summary"] = output_ids or [], summary
 
 
 def _fallback_decision(claim_id: str) -> Decision:
@@ -107,44 +177,59 @@ def _rag_check(retriever: ClauseRetriever, claim_text: str, store: EvidenceStore
     return block
 
 
-def process_claim(raw: Any, policies: list[Policy], base_dir: Path,
-                  contract_path: Path = DEFAULT_CONTRACT) -> PipelineResult:
-    """Run one raw claim through the whole pipeline and return its Decision, EvidenceStore and timings."""
-    errors: list[ErrorRecord] = []
-    timings: dict[str, float] = {}
+def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_path: Path = DEFAULT_CONTRACT,
+                  step_timeout_s: float = DEFAULT_STEP_TIMEOUT_S) -> PipelineResult:
+    """Run one raw claim through the whole pipeline and return its Decision, EvidenceStore, timings and trace.
+
+    The form and estimate extractors are independent and run in parallel; every step has a timeout
+    (`agent_timeout` error state, D24) and a crash guard, so the claim always ends with a valid Decision.
+    """
+    run = _Run(step_timeout_s)
     started = time.perf_counter()
 
-    validation = _run("validation", lambda: validate_claim(raw, policies, base_dir),
-                      ValidationResult(claim_id="UNKNOWN"), errors, timings)
-    errors.extend(validation.errors)
+    validation = run.run("validation", lambda: validate_claim(raw, policies, base_dir),
+                         ValidationResult(claim_id="UNKNOWN"))
+    run.note("validation", [e.evidence_id for e in validation.evidences], f"{len(validation.errors)} problem(s)")
+    run.errors.extend(validation.errors)
     claim, evidences = validation.claim, list(validation.evidences)
 
+    form_job = est_job = None
     if claim is not None:
-        form_ev, form_err = _run("form", lambda: extract_form(claim, validation.policy), ([], []), errors, timings,
-                                 ErrorState.EXTRACTION_FAILED)
-        evidences += form_ev
-        errors += form_err
+        form_job = run.start("form", lambda: extract_form(claim, validation.policy), ([], []),
+                             ErrorState.EXTRACTION_FAILED)
     if validation.estimate_path is not None:
-        est_ev, est_err = _run("estimate", lambda: extract_estimate(validation.estimate_path), ([], []), errors,
-                               timings, ErrorState.EXTRACTION_FAILED)
-        evidences += est_ev
-        errors += est_err
+        est_job = run.start("estimate", lambda: extract_estimate(validation.estimate_path), ([], []),
+                            ErrorState.EXTRACTION_FAILED)
+    for name, job in (("form", form_job), ("estimate", est_job)):
+        if job is not None:
+            found, found_errors = run.collect(job)
+            evidences += found
+            run.errors += found_errors
+            run.note(name, [e.evidence_id for e in found], f"{len(found_errors)} error(s)")
 
-    clauses = _run("rag", lambda: list(_clauses(Path(contract_path))), [], errors, timings)
+    clauses = run.run("rag", lambda: list(_clauses(Path(contract_path))), [])
     evidences += [clause_evidence(c, CLAUSE_SELECTION) for c in clauses]
+    run.note("rag", [], f"{len(clauses)} clauses loaded")
 
-    consistency = _run("consistency", lambda: audit(evidences),
-                       Consistency(status="ambiguous", issues=["consistency check failed"]), errors, timings)
-    fraud = _run("fraud", lambda: score_fraud(evidences), Fraud(score=0.0), errors, timings)
-    store = _run("store", lambda: build_store(validation.claim_id, evidences, fraud, consistency),
-                 EvidenceStore(claim_id=validation.claim_id), errors, timings)
+    consistency = run.run("consistency", lambda: audit(evidences),
+                          Consistency(status="ambiguous", issues=["consistency check failed"]))
+    run.note("consistency", [], f"{consistency.status}, {len(consistency.issues)} issue(s)")
+    fraud = run.run("fraud", lambda: score_fraud(evidences), Fraud(score=0.0))
+    run.note("fraud", [], f"score {fraud.score:g}, {len(fraud.signals)} indicator(s)")
+    store = run.run("store", lambda: build_store(validation.claim_id, evidences, fraud, consistency),
+                    EvidenceStore(claim_id=validation.claim_id))
+    run.note("store", [], f"{len(store.evidences)} evidences")
 
-    decision, rule = _run("arbiter", lambda: decide_with_rule(store, errors),
-                          (_fallback_decision(validation.claim_id), 0), errors, timings)
-    decision = _run("citation_check", lambda: check_decision(store, decision), decision, errors, timings)
+    decision, rule = run.run("arbiter", lambda: decide_with_rule(store, run.errors),
+                             (_fallback_decision(validation.claim_id), 0))
+    run.note("arbiter", decision.citations, f"{decision.decision}/{decision.route} by rule {rule}")
+    checked = run.run("citation_check", lambda: check_decision(store, decision), decision)
+    run.note("citation_check", [], "ok" if checked is decision else "decision rejected: invalid citation")
+    decision = checked
 
     claim_text = f"{claim.incident.type or ''} {claim.incident.description}".strip() if claim else ""
-    rag = _run("rag_check", lambda: _rag_check(ClauseRetriever(clauses), claim_text, store, decision), {}, errors, timings)
-    timings["total"] = round((time.perf_counter() - started) * 1000, 3)
-    return PipelineResult(claim_id=validation.claim_id, store=store, decision=decision, timings_ms=timings, rag=rag,
-                          rule=rule)
+    rag = run.run("rag_check", lambda: _rag_check(ClauseRetriever(clauses), claim_text, store, decision), {})
+    run.note("rag_check", [], f"v1 agrees: {rag.get('agrees')}; v2 agrees: {rag.get('v2', {}).get('agrees')}")
+    run.timings["total"] = round((time.perf_counter() - started) * 1000, 3)
+    return PipelineResult(claim_id=validation.claim_id, store=store, decision=decision, timings_ms=run.timings, rag=rag,
+                          rule=rule, trace=run.trace)

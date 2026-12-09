@@ -22,6 +22,7 @@ from vericlaim.pipeline import DISCLAIMER, PipelineResult, process_claim
 
 DEFAULT_DATA = Path(__file__).resolve().parents[2] / "data" / "synthetic-dataset"
 DEFAULT_OUT = Path("results")
+DEFAULT_TRACES = Path("traces")
 EXAMPLE_CLAIM_ID = "CLM-SYN-001"
 
 
@@ -67,6 +68,16 @@ def write_results(result: PipelineResult, out_dir: Path) -> list[Path]:
                            encoding="utf-8")
         written.append(example)
     return written
+
+
+def write_trace(result: PipelineResult, traces_dir: Path) -> Path:
+    """Write `traces/<claim_id>.jsonl`: one JSON line per pipeline step (D30)."""
+    traces_dir = Path(traces_dir)
+    traces_dir.mkdir(parents=True, exist_ok=True)
+    path = traces_dir / f"{safe_name(result.claim_id)}.jsonl"
+    lines = [json.dumps({"claim_id": result.claim_id, **entry}, ensure_ascii=False) for entry in result.trace]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
 
 
 def format_result(result: PipelineResult) -> str:
@@ -120,6 +131,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--explain", action="store_true",
                         help="add the counterfactual: what would change the decision (D18)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for the result files")
+    parser.add_argument("--traces", type=Path, default=DEFAULT_TRACES, help="folder for the per-step trace files")
     args = parser.parse_args(argv)
 
     try:
@@ -136,7 +148,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             counterfactual = explain(result.store, result.decision)
             result.counterfactual = counterfactual.to_json_dict()
         print(format_result(result))
-        for path in write_results(result, args.out):
+        for path in write_results(result, args.out) + [write_trace(result, args.traces)]:
             print(f"Written: {path}")
         print()
     print(f"[{DISCLAIMER}]")

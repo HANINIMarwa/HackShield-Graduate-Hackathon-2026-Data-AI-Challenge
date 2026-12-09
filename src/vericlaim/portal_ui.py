@@ -179,8 +179,9 @@ def render_claim_file() -> None:
 
     with st.expander("All evidences of the EvidenceStore"):
         st.dataframe(_evidence_table(case), hide_index=True, width="stretch")
-    with st.expander("Time per step (ms)"):
-        st.json(case["timings_ms"])
+    with st.expander("Trace: what each step did and how long it took"):
+        st.dataframe(pd.DataFrame(case["trace"]).assign(output_ids=lambda t: t["output_ids"].map(", ".join)),
+                     hide_index=True, width="stretch")
 
     _review_panel(case)
     show_disclaimer()
