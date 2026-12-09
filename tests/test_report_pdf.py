@@ -62,10 +62,13 @@ def test_every_mermaid_block_of_the_report_parses():
                 assert len(flow.labels) >= 5 and flow.edges, path.name
 
 
-def test_the_report_has_the_13_sections_in_order_and_marks_missing_ones_as_todo():
+def test_the_report_has_the_13_sections_in_order_and_marks_missing_ones_as_todo(tmp_path):
     sections, todos = assemble(ROOT / "docs" / "report", ROOT / "reports")
     assert [s[0] for s in sections] == list(range(1, 14)) == [s[0] for s in SECTIONS]
-    assert "4 Datasets and sources" in todos and "1 Team" not in todos and "13 Challenges and future improvements" not in todos
+    assert todos == []  # every section has its markdown file
+    (tmp_path / "01-team.md").write_text("# 1. Team\n\nUs.\n", encoding="utf-8")
+    _, todos = assemble(tmp_path, tmp_path)  # a missing file becomes a TODO placeholder
+    assert "4 Datasets and sources" in todos and "1 Team" not in todos
 
 
 def test_build_pdf_writes_a_readable_pdf_without_mermaid_source(tmp_path):
@@ -73,9 +76,10 @@ def test_build_pdf_writes_a_readable_pdf_without_mermaid_source(tmp_path):
     todos = build_pdf(ROOT / "docs" / "report", ROOT / "reports", out)
     reader = PdfReader(str(out))
     text = "\n".join(page.extract_text() for page in reader.pages)
-    assert len(reader.pages) >= 8 and todos
+    assert len(reader.pages) >= 8 and todos == []
     assert "Copy Paste FC" in text and "Prototype, not a real insurance decision" in text
-    assert "flowchart" not in text and "```" not in text and "TODO" in text
+    assert "flowchart" not in text and "```" not in text and "this section is not written yet" not in text
+    assert "TO FILL after the 02:30 held-out run" in text  # held-out numbers are marked, never invented
     assert [f"{n}." for n in (1, 13)] and "13. Challenges and future improvements" in text
     assert any(page.images for page in reader.pages)  # the diagrams are images
 
@@ -88,3 +92,12 @@ def test_measured_tables_come_from_the_report_files(tmp_path):
     table = measured_tables(tmp_path)[8][-1]
     assert table.rows[1] == ["C1", "0.100", "ok", "wrong", "ok", "ok"]
     assert measured_tables(tmp_path / "none") == {}
+
+
+def test_metrics_json_is_never_dumped_as_held_out(tmp_path):
+    """Section 8 carries its numbers in the markdown; a raw metrics.json (dev only) must not appear as held-out."""
+    from vericlaim.report_pdf import measured_tables
+    (tmp_path / "metrics.json").write_text(json.dumps({"groups_run": ["dev"], "groups": {"dev": {"n": 4}}}),
+                                           encoding="utf-8")
+    blocks = measured_tables(tmp_path).get(8, [])
+    assert not any(b.kind == "heading" and "Held-out" in b.text for b in blocks)

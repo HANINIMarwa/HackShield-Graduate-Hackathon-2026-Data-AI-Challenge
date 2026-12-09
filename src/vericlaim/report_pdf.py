@@ -239,15 +239,15 @@ SECTIONS = [  # (number, title, markdown file or None)
     (1, "Team", "01-team.md"),
     (2, "Project description", "02-project-description.md"),
     (3, "Architecture and workflow", "03-architecture-and-workflow.md"),
-    (4, "Datasets and sources", None),
+    (4, "Datasets and sources", "04-datasets-and-sources.md"),
     (5, "Models, algorithms and technologies", "05-models-algorithms-technologies.md"),
     (6, "Modifications to the starter project", "06-modifications-to-the-starter-project.md"),
-    (7, "Test cases and protocol", None),
-    (8, "Results and metrics", None),
+    (7, "Test cases and protocol", "07-test-cases-and-protocol.md"),
+    (8, "Results and metrics", "08-results-and-metrics.md"),
     (9, "Examples: correct, errors, false positives", "09-examples.md"),
-    (10, "Fraud-detection performance", None),
-    (11, "Decision accuracy and human-review rate", None),
-    (12, "Processing time, cost and limitations", None),
+    (10, "Fraud-detection performance", "10-fraud-detection-performance.md"),
+    (11, "Decision accuracy and human-review rate", "11-decision-accuracy-and-human-review-rate.md"),
+    (12, "Processing time, cost and limitations", "12-processing-time-cost-and-limitations.md"),
     (13, "Challenges and future improvements", "13-challenges-and-future-improvements.md"),
 ]
 PLACEHOLDER = "TODO: this section is not written yet. {hint}"
@@ -268,7 +268,7 @@ def _first_heading_stripped(blocks: list[Block]) -> list[Block]:
 
 
 def measured_tables(reports_dir: Path) -> dict[int, list[Block]]:
-    """Blocks built from measured report files (only what exists): audio WER in section 8, metrics.json if present."""
+    """Blocks built from measured report files (only what exists): the audio WER table in section 8."""
     out: dict[int, list[Block]] = {}
     wer = reports_dir / "audio_wer.json"
     if wer.is_file():
@@ -282,12 +282,7 @@ def measured_tables(reports_dir: Path) -> dict[int, list[Block]]:
             Block("para", f"Engine {data['engine']}; {data['set']}; mean word error rate {data['mean_wer']}. "
                           "Development numbers, not a held-out result (source: `reports/audio_wer.json`)."),
             Block("table", rows=rows)])
-    metrics = reports_dir / "metrics.json"
-    if metrics.is_file():
-        data = json.loads(metrics.read_text(encoding="utf-8"))
-        rows = [["Metric", "Value"]] + [[str(k), json.dumps(v) if not isinstance(v, (int, float, str)) else str(v)]
-                                         for k, v in data.items()]
-        out.setdefault(8, []).extend([Block("heading", "Held-out metrics", 2), Block("table", rows=rows)])
+    # metrics.json is not dumped here: sections 8, 10, 11 and 12 quote its numbers per group (dev vs held-out).
     return out
 
 

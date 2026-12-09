@@ -8,10 +8,14 @@ Rule: every number comes from `results/`, `docs/decisions.md` or the test suite;
 | 1 Team table | [01-team.md](01-team.md) | drafted (emails are TODO placeholders) |
 | 2 Project description | [02-project-description.md](02-project-description.md) | drafted |
 | 3 Architecture and workflow | [03-architecture-and-workflow.md](03-architecture-and-workflow.md) | drafted |
-| 4 Datasets and sources | - | to write |
+| 4 Datasets and sources | [04-datasets-and-sources.md](04-datasets-and-sources.md) | drafted |
 | 5 Models, algorithms, technologies | [05-models-algorithms-technologies.md](05-models-algorithms-technologies.md) | drafted |
 | 6 Modifications to the starter project | [06-modifications-to-the-starter-project.md](06-modifications-to-the-starter-project.md) | drafted |
-| 7, 8, 10 to 12 Tests, results, fraud, accuracy, limits | - | to write after the held-out evaluation |
+| 7 Test cases and protocol | [07-test-cases-and-protocol.md](07-test-cases-and-protocol.md) | drafted |
+| 8 Results and metrics | [08-results-and-metrics.md](08-results-and-metrics.md) | dev + attack numbers; held-out TO FILL after the held-out run |
+| 10 Fraud-detection performance | [10-fraud-detection-performance.md](10-fraud-detection-performance.md) | dev numbers; held-out TO FILL |
+| 11 Decision accuracy and human-review rate | [11-decision-accuracy-and-human-review-rate.md](11-decision-accuracy-and-human-review-rate.md) | dev numbers; held-out TO FILL |
+| 12 Processing time, cost and limitations | [12-processing-time-cost-and-limitations.md](12-processing-time-cost-and-limitations.md) | dev numbers; held-out TO FILL |
 | 9 Examples: correct, errors, false positives | [09-examples.md](09-examples.md) | drafted from dev + attack benchmark; held-out examples TO FILL after the held-out run |
 | 13 Challenges and future improvements | [13-challenges-and-future-improvements.md](13-challenges-and-future-improvements.md) | drafted |
 | Demo script (not a report section) | [demo-script.md](demo-script.md) | drafted |
