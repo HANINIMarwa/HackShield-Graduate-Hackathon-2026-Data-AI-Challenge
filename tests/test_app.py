@@ -129,3 +129,13 @@ def test_claim_page_shows_the_letter_draft(db):
     at = _claim_page("CLM-SYN-001", db)
     assert not at.exception
     assert "Contract clauses applied:" in _texts(at) and "1550 EUR" in _texts(at)
+
+
+def test_known_limits_are_shown_on_both_pages(db):
+    from vericlaim.cases import known_limits
+    limits = known_limits()
+    assert len(limits) >= 5 and any("CLM-SYN-004" in item for item in limits)
+    for at in (_claim_page("CLM-SYN-001", db), AppTest.from_file(HOME, default_timeout=30).run()):
+        assert not at.exception
+        assert any(e.label == "Known limits of this prototype" for e in at.expander)
+        assert "CLM-SYN-004" in _texts(at)

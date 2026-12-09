@@ -13,7 +13,7 @@ from typing import Any, get_args
 import pandas as pd
 import streamlit as st
 
-from vericlaim.cases import load_cases, needs_review, source_roots
+from vericlaim.cases import known_limits, load_cases, needs_review, source_roots
 from vericlaim.evidence_graph import build_graph, to_dot
 from vericlaim.letter import draft_letter
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
@@ -38,6 +38,16 @@ def get_cases() -> dict[str, dict[str, Any]]:
 def show_disclaimer() -> None:
     """The D21 disclaimer, shown on every screen."""
     st.warning(f"{DISCLAIMER} All data is synthetic; a decision here is never final until a human reviews it.")
+
+
+def show_known_limits() -> None:
+    """What the prototype does not do or gets wrong, read from docs/decisions.md (the demo must show it)."""
+    with st.expander("Known limits of this prototype"):
+        limits = known_limits()
+        if not limits:
+            st.caption("The list of limits is in docs/decisions.md.")
+        for item in limits:
+            st.markdown(f"- {item}")
 
 
 def _remember_selection() -> None:
@@ -78,6 +88,7 @@ def render_queue() -> None:
         auto = {cid: c for cid, c in cases.items() if not needs_review(c)}
         st.dataframe(pd.DataFrame([row(c, v) for c, v in auto.items()]), hide_index=True, width="stretch")
 
+    show_known_limits()
     st.subheader("Open a claim file")
     _claim_picker(cases, "Claim to open")
     try:
@@ -189,4 +200,5 @@ def render_claim_file() -> None:
                 language=None)
 
     _review_panel(case)
+    show_known_limits()
     show_disclaimer()

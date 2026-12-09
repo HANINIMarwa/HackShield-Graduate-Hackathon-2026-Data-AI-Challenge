@@ -49,3 +49,5 @@ local/
 # Copy Paste FC - agent skill links created by Streamlit inside the venv
 .agents/
 .claude/skills/
+VeriClaim_task_order.md
+VeriClaim_task_order.pdf

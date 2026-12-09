@@ -39,3 +39,26 @@ def load_cases(data_dir: Path = DEFAULT_DATA, sample_dir: Path = SAMPLE_DIR) -> 
 def needs_review(case: dict[str, Any]) -> bool:
     """True when the system sent the claim to a human (human_review or fraud_review)."""
     return case["decision"]["route"] != "automatic"
+
+
+DECISIONS_MD = Path(__file__).resolve().parents[2] / "docs" / "decisions.md"
+
+
+def known_limits(decisions_md: Path = DECISIONS_MD) -> list[str]:
+    """The bullets of the "Known limits" section of docs/decisions.md (empty list if the file is not there)."""
+    try:
+        lines = Path(decisions_md).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    start = next((i for i, line in enumerate(lines) if line.strip() == "## Known limits"), None)
+    if start is None:
+        return []
+    items: list[str] = []
+    for line in lines[start + 1:]:
+        if line.startswith("## "):
+            break
+        if line.startswith("- "):
+            items.append(line[2:].strip())
+        elif line.strip() and items:  # continuation of the previous bullet
+            items[-1] += " " + line.strip()
+    return items
