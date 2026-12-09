@@ -10,3 +10,5 @@ faster-whisper==1.2.1
 av==16.1.0
 pyttsx3==2.99
 numpy>=2
+# report PDF (scripts/build_report.py)
+reportlab>=4,<6

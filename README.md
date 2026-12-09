@@ -87,6 +87,12 @@ faster-whisper (the model is downloaded once, then it runs offline on the CPU). 
 the word error rate: `python scripts/generate_statements.py` then `python scripts/audio_wer.py`
 (needs the OS speech voice: `espeak-ng` on Linux, built in on Windows).
 
+### Report PDF (draft)
+
+`python scripts/build_report.py` assembles `docs/report/*.md` in section order into `reports/VeriClaim_report.pdf`
+(mermaid diagrams are drawn as images; sections not written yet are highlighted TODO placeholders; measured tables are
+read from `reports/`). The PDF is git-ignored until the organizers say how to submit it.
+
 ## Architecture
 
 The pipeline is a fixed graph written in plain Python; no language model decides which step runs. Specialist steps
