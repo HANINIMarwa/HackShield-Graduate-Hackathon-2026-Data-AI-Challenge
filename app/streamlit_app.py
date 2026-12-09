@@ -14,4 +14,5 @@ from vericlaim.portal_ui import render_queue
 
 st.set_page_config(page_title="VeriClaim", layout="wide")
 st.navigation([st.Page(render_queue, title="Review portal", url_path="portal", default=True),
-               st.Page("pages/claim_file.py", title="Claim file", url_path="claim-file")]).run()
+               st.Page("pages/claim_file.py", title="Claim file", url_path="claim-file"),
+               st.Page("pages/dashboard.py", title="Dashboard", url_path="dashboard")]).run()

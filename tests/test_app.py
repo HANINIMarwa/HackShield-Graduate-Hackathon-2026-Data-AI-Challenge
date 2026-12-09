@@ -193,3 +193,49 @@ def test_the_portal_can_show_the_audio_dev_set_through_an_environment_variable(m
     voice = voice_statement(cases_["CLM-AUD-006"], source_roots())
     assert voice["engine"] == "transcript" and voice["path"].name == "statement.wav"
     assert cases_["CLM-AUD-006"]["decision"]["route"] == "human_review"  # day 19 vs 17
+
+
+DASHBOARD = str(ROOT / "app" / "pages" / "dashboard.py")
+
+
+def _dashboard(monkeypatch, reports: Path) -> AppTest:
+    monkeypatch.setenv("VERICLAIM_REPORTS", str(reports))
+    return AppTest.from_file(DASHBOARD, default_timeout=30).run()
+
+
+def _frames(at: AppTest) -> str:
+    return "\n".join(df.value.to_string() for df in at.dataframe)
+
+
+def test_dashboard_reads_metrics(monkeypatch):
+    reports = ROOT / "reports"
+    metrics = json.loads((reports / "metrics.json").read_text(encoding="utf-8"))
+    robustness = json.loads((reports / "robustness.json").read_text(encoding="utf-8"))
+    at = _dashboard(monkeypatch, reports)
+    assert not at.exception
+    assert any(DISCLAIMER.rstrip(".") in w.value for w in at.warning)
+    frames = _frames(at)
+    dev = metrics["groups"]["dev"]
+    assert f"{dev['decision_accuracy'] * 100:.1f} %" in frames  # dev column of the comparison table
+    assert all(kind in frames for kind in robustness["by_type"])  # one row per attack type
+    assert f"{robustness['robustness'] * 100:.1f} %" in _texts(at) + frames
+    labels = [m.label for m in at.metric]
+    assert any("p95" in l for l in labels) and any("cost" in l.lower() for l in labels)
+
+
+def test_dashboard_says_when_held_out_was_not_run(monkeypatch, tmp_path):
+    metrics = json.loads((ROOT / "reports" / "metrics.json").read_text(encoding="utf-8"))
+    metrics["groups_run"] = ["dev"]
+    metrics["groups"] = {"dev": metrics["groups"]["dev"]}
+    (tmp_path / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+    at = _dashboard(monkeypatch, tmp_path)  # no robustness.json either
+    assert not at.exception
+    text = _texts(at)
+    assert "held-out" in text.lower() and "not run yet" in text.lower()
+    assert "robustness.json" in text
+
+
+def test_dashboard_without_reports_does_not_crash(monkeypatch, tmp_path):
+    at = _dashboard(monkeypatch, tmp_path)
+    assert not at.exception
+    assert "scripts/evaluate.py" in _texts(at)
