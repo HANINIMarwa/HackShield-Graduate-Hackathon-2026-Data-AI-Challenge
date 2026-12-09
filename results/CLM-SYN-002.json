@@ -180,16 +180,16 @@
     }
   },
   "timings_ms": {
-    "validation": 0.056,
+    "validation": 0.052,
     "form": 0.033,
-    "rag": 0.027,
+    "rag": 0.021,
     "consistency": 0.007,
-    "fraud": 0.006,
+    "fraud": 0.007,
     "store": 0.007,
-    "arbiter": 0.037,
-    "citation_check": 0.005,
-    "rag_check": 0.228,
-    "total": 0.462
+    "arbiter": 0.036,
+    "citation_check": 0.004,
+    "rag_check": 0.456,
+    "total": 0.679
   },
   "rag": {
     "query": "collision Front impact at low speed.",
@@ -201,7 +201,21 @@
       "C-03"
     ],
     "recall": 0.0,
-    "agrees": false
+    "agrees": false,
+    "v2": {
+      "query": "collision needs human review repair estimate missing (no .txt or .pdf attachment)",
+      "bm25_top3": [
+        "C-03",
+        "C-04",
+        "C-02"
+      ],
+      "rule_clauses": [
+        "C-03"
+      ],
+      "recall": 1.0,
+      "agrees": true
+    }
   },
-  "rag_agrees_with_rules": false
+  "rag_agrees_with_rules": false,
+  "rag_v2_agrees_with_rules": true
 }

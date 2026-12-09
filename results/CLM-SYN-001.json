@@ -196,17 +196,17 @@
     }
   },
   "timings_ms": {
-    "validation": 0.071,
-    "form": 0.079,
-    "estimate": 0.519,
-    "rag": 0.083,
-    "consistency": 0.019,
-    "fraud": 0.008,
-    "store": 0.012,
-    "arbiter": 0.054,
+    "validation": 0.057,
+    "form": 0.073,
+    "estimate": 0.491,
+    "rag": 0.08,
+    "consistency": 0.018,
+    "fraud": 0.007,
+    "store": 0.01,
+    "arbiter": 0.05,
     "citation_check": 0.007,
-    "rag_check": 0.335,
-    "total": 1.281
+    "rag_check": 0.359,
+    "total": 1.236
   },
   "rag": {
     "query": "collision Lateral impact while parking.",
@@ -219,7 +219,21 @@
       "C-05"
     ],
     "recall": 0.5,
-    "agrees": false
+    "agrees": false,
+    "v2": {
+      "query": "collision",
+      "bm25_top3": [
+        "C-02",
+        "C-01"
+      ],
+      "rule_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "recall": 0.5,
+      "agrees": false
+    }
   },
-  "rag_agrees_with_rules": false
+  "rag_agrees_with_rules": false,
+  "rag_v2_agrees_with_rules": false
 }

@@ -201,17 +201,17 @@
     }
   },
   "timings_ms": {
-    "validation": 0.029,
-    "form": 0.025,
-    "estimate": 0.078,
-    "rag": 0.014,
+    "validation": 0.032,
+    "form": 0.027,
+    "estimate": 0.082,
+    "rag": 0.015,
     "consistency": 0.012,
-    "fraud": 0.008,
+    "fraud": 0.009,
     "store": 0.006,
     "arbiter": 0.027,
-    "citation_check": 0.004,
-    "rag_check": 0.222,
-    "total": 0.468
+    "citation_check": 0.005,
+    "rag_check": 0.572,
+    "total": 0.831
   },
   "rag": {
     "query": "mechanical_failure Engine failure without a collision.",
@@ -224,7 +224,21 @@
       "C-02"
     ],
     "recall": 1.0,
-    "agrees": true
+    "agrees": true,
+    "v2": {
+      "query": "mechanical failure Declared amount 3100 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-28 ().",
+      "bm25_top3": [
+        "C-04",
+        "C-02",
+        "C-05"
+      ],
+      "rule_clauses": [
+        "C-02"
+      ],
+      "recall": 1.0,
+      "agrees": true
+    }
   },
-  "rag_agrees_with_rules": true
+  "rag_agrees_with_rules": true,
+  "rag_v2_agrees_with_rules": true
 }
