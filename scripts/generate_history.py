@@ -7,10 +7,10 @@ Writes, with seed 42:
 - `data/demo-ring/`: the demo claim CLM-DEMO-RING (the pitch story) as a one-claim dataset.
 
 Planted: 3 rings (RING-A 3 claims sharing a phone and a bank account; RING-B 4 claims sharing a plate and a
-witness; RING-C 3 claims whose pairs share 2 types out of 3) and innocent decoys: two couples sharing an address
-and a phone (pairs, not rings), a busy garage used by 15 honest clients, 8 pairs sharing exactly one identifier,
-3 claims sharing one witness, and one household of 3 sharing an address and a phone (a hard decoy the rule flags
-by design: documented in the Known limits). All values are invented; the data is synthetic.
+witness; RING-C 3 claims sharing a phone, each pair also sharing a different strong identifier) and innocent decoys:
+two couples sharing an address and a phone (pairs, not rings), a busy garage used by 15 honest clients, 8 pairs
+sharing exactly one identifier, 3 claims sharing one witness, and one household of 3 sharing an address and a phone
+(no strong identifier, so context only: this decoy was a false positive before the household refinement of D44). All values are invented; the data is synthetic.
 These files are dev data written by the rules author: they are not an independent test set.
 
 Usage (from the repository root):  python scripts/generate_history.py
@@ -92,17 +92,17 @@ def build_history(seed: int = SEED) -> tuple[list[dict[str, Any]], dict[str, Any
     ring_b = {"plate": values.new("plate"), "witness": values.new("witness")}
     for _ in range(4):
         add("RING-B", **ring_b)
-    phone_c, bank_c, address_c, plate_c = (values.new(k) for k in ("phone", "bank_account", "address", "plate"))
-    add("RING-C", phone=phone_c, bank_account=bank_c, address=address_c)
-    add("RING-C", phone=phone_c, bank_account=bank_c, plate=plate_c)
-    add("RING-C", phone=phone_c, address=address_c, plate=plate_c)
+    phone_c, bank_c, plate_c, witness_c = (values.new(k) for k in ("phone", "bank_account", "plate", "witness"))
+    add("RING-C", phone=phone_c, bank_account=bank_c, plate=plate_c)  # pairs: phone + bank, phone + plate, phone + witness
+    add("RING-C", phone=phone_c, bank_account=bank_c, witness=witness_c)
+    add("RING-C", phone=phone_c, plate=plate_c, witness=witness_c)
     # --- decoys
     for n in range(2):  # couples: two claims, one address and one phone
         home, phone = values.new("address"), values.new("phone")
         add("couple", address=home, phone=phone)
         add("couple", address=home, phone=phone)
     home, phone = values.new("address"), values.new("phone")
-    for _ in range(3):  # household of three: the rule flags it by design (hard decoy)
+    for _ in range(3):  # household of three: address and phone only, no strong identifier
         add("household", address=home, phone=phone)
     for _ in range(15):  # busy garage, otherwise unrelated clients
         add("busy_garage", garage=BUSY_GARAGE)
@@ -143,8 +143,8 @@ def build_history(seed: int = SEED) -> tuple[list[dict[str, Any]], dict[str, Any
             "busy_garage": mapped("busy_garage"),
             "single_pairs": [sorted(ids[k] for k in groups["single_pairs"][i:i + 2]) for i in range(0, 16, 2)],
             "single_trio": mapped("single_trio"),
+            "household": mapped("household"),
         },
-        "hard_decoys": {"household": mapped("household")},
         "demo_claim": {"claim_id": DEMO_ID, "ring": "RING-A"},
     }
     return claims, labels, {"phone": _pseudo("phone", ring_a["phone"]), "bank_account": _pseudo("bank_account", ring_a["bank_account"])}

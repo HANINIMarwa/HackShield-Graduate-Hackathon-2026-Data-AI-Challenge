@@ -62,6 +62,12 @@ def test_ring_evidence_adds_one_indicator_worded_as_indicator_not_proof():
     assert "fraud" not in signal.lower().replace("fraud indicator", "")
 
 
+def test_household_evidence_adds_no_score():
+    household = Evidence(evidence_id="ev-network-household", source_type="form", claim="Context only", confidence=1.0,
+                         attributes={"modality": "network", "claim_ids": ["A", "B"], "types": ["address", "phone"]})
+    assert score_fraud([household]).score == 0.0
+
+
 def test_context_evidence_adds_no_score():
     context = Evidence(evidence_id="ev-network-context", source_type="form", claim="Context only", confidence=1.0,
                        attributes={"modality": "network", "links": {"garage": 12}})
@@ -198,3 +204,16 @@ def test_explanation_does_not_repeat_indicators_already_stated_as_issues():
     claims, policies = load_dataset(SYNTHETIC)
     d = process_claim(next(c for c in claims if c["claim_id"] == "CLM-SYN-003"), policies, SYNTHETIC).decision
     assert "Indicator:" not in d.explanation
+
+
+def test_a_household_claim_is_decided_normally_and_shown_as_household(tmp_path):
+    """Address + phone of the household decoy of the dev history: context only, the claim stays automatic."""
+    labels = json.loads((ROOT / "data" / "history" / "ring_labels.json").read_text(encoding="utf-8"))
+    history = {c["claim_id"]: c for c in json.loads((ROOT / "data" / "history" / "claims.json").read_text(encoding="utf-8"))}
+    member = history[labels["decoys"]["household"][0]]["identifiers"]
+    raw = base_claim(identifiers={"address": member["address"], "phone": member["phone"]})
+    result = process_claim(raw, POLICIES, SYNTHETIC)
+    assert (result.decision.decision, result.decision.route, result.decision.fraud_score) == ("covered", "automatic", 0.0)
+    household = next(e for e in result.store.evidences if e.evidence_id == "ev-network-household")
+    assert len(household.attributes["claim_ids"]) == 3
+    assert not any(e.evidence_id == "ev-network-ring" for e in result.store.evidences)

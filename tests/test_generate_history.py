@@ -62,7 +62,8 @@ def test_labels_are_in_a_separate_file_and_name_existing_claims(built):
     assert 2 <= len(labels["rings"]) <= 3
     members = [i for ring in labels["rings"].values() for i in ring]
     assert members and set(members) <= ids and len(members) == len(set(members))
-    assert {"couple", "busy_garage", "single_pairs", "single_trio"} <= set(labels["decoys"])
+    assert {"couple", "busy_garage", "single_pairs", "single_trio", "household"} <= set(labels["decoys"])
+    assert len(labels["decoys"]["household"]) == 3 and "hard_decoys" not in labels
     assert "ring" not in (out / "history" / "claims.json").read_text(encoding="utf-8").lower()
 
 
@@ -76,7 +77,7 @@ def test_every_planted_ring_member_is_found(built):
 def test_decoys_are_not_flagged(built):
     out, _ = built
     history, decoys = load_history(out / "history"), _labels(out)["decoys"]
-    for name in ("couple", "busy_garage", "single_pairs", "single_trio"):
+    for name in ("couple", "busy_garage", "single_pairs", "single_trio", "household"):
         ids = [i for group in decoys[name] for i in (group if isinstance(group, list) else [group])]
         assert ids and not any(_flagged(history, i) for i in ids), name
 

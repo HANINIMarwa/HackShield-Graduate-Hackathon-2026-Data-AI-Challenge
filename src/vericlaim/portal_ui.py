@@ -185,6 +185,10 @@ def render_claim_file() -> None:
                    "Identifiers are pseudonymised: only their types are shown. The claim being decided is in red.")
         st.graphviz_chart(ring_dot(ring["attributes"]), width="stretch")
 
+    household = next((e for e in case["evidence_store"]["evidences"] if e["evidence_id"] == "ev-network-household"), None)
+    if household:
+        st.info(f"Household context, no fraud score. {household['claim']}")
+
     photos = photo_files(case, source_roots())
     if photos:
         st.subheader("Photos (what the vision step measured)")

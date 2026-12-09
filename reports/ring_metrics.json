@@ -3,19 +3,24 @@
  "rule": {
   "min_claims": 3,
   "min_shared_types": 2,
+  "strong_types": [
+   "bank_account",
+   "plate",
+   "witness"
+  ],
   "weight": 0.5
  },
  "history_claims": 200,
  "claim_level": {
   "positives": 10,
-  "flagged": 13,
+  "flagged": 10,
   "tp": 10,
-  "fp": 3,
+  "fp": 0,
   "fn": 0,
-  "tn": 187,
-  "precision": 0.7692,
+  "tn": 190,
+  "precision": 1.0,
   "recall": 1.0,
-  "f1": 0.8695
+  "f1": 1.0
  },
  "ring_level": {
   "rings": 3,
@@ -45,15 +50,11 @@
   },
   "household": {
    "n": 3,
-   "flagged": 3,
-   "hard": true
+   "flagged": 0,
+   "hard": false
   }
  },
- "false_positive_claims": [
-  "CLM-HIS-0052",
-  "CLM-HIS-0089",
-  "CLM-HIS-0101"
- ],
+ "false_positive_claims": [],
  "protocol": "leave one out: each past claim is checked against all the other past claims",
- "generated_at": "2026-12-09T23:09:15"
+ "generated_at": "2026-12-09T23:16:36"
 }

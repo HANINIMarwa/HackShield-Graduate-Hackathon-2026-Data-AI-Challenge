@@ -1,7 +1,9 @@
 """Fraud-ring check (D44): link a new claim to the insurer's past claims through shared identifiers.
 
 A ring is a cluster of at least 3 claims (the new one included) in which EVERY pair shares at least 2 identifier
-types (phone, plate, witness, bank account, address). It is an indicator, never proof. A shared garage, or a
+types (phone, plate, witness, bank account, address), at least one of them a STRONG identifier (bank account,
+witness or plate). Two claims that share only an address and a phone look like one household or a shared line: that
+is shown as context (`ev-network-household`), never scored. It is an indicator, never proof. A shared garage, or a
 single shared identifier, is context only and adds nothing to the fraud score.
 
 The past claims are `data/history/claims.json`: only pseudonyms (see `pseudonym.py`), no raw value. The evidences
@@ -31,9 +33,11 @@ STEP = "network"
 DEFAULT_HISTORY = Path(__file__).resolve().parents[2] / "data" / "history"
 RING_MIN_CLAIMS = 3  # claims in a ring, the new one included
 RING_MIN_SHARED_TYPES = 2  # identifier types shared by every pair of the ring
+STRONG_TYPES = ("bank_account", "witness", "plate")  # a ring edge needs at least one of these (household refinement, D44)
 GARAGE_CONTEXT_MIN = 5  # past claims at the same garage from which we call it a busy garage
 RING_ID = "ev-network-ring"
 CONTEXT_ID = "ev-network-context"
+HOUSEHOLD_ID = "ev-network-household"
 SOURCE = "history-db"
 
 
@@ -84,7 +88,7 @@ def _own_identifiers(claim: Claim) -> dict[str, str]:
 
 def link_graph(claim: Claim, history: list[HistoryClaim]) -> nx.Graph:
     """Graph of claims (the new one and the past ones); an edge joins two claims that share at least 2 identifier
-    types, and carries those types in `types`. The garage never counts."""
+    types, one of them strong, and carries those types in `types`. The garage never counts."""
     mine = {k: v for k, v in _own_identifiers(claim).items() if k in IDENTIFIER_TYPES}
     people = {claim.claim_id: mine}
     people.update({h.claim_id: {k: v for k, v in h.identifiers.items() if k in IDENTIFIER_TYPES}
@@ -100,7 +104,7 @@ def link_graph(claim: Claim, history: list[HistoryClaim]) -> nx.Graph:
     graph = nx.Graph()
     graph.add_nodes_from(people)
     for (a, b), kinds in shared.items():
-        if len(kinds) >= RING_MIN_SHARED_TYPES:
+        if len(kinds) >= RING_MIN_SHARED_TYPES and kinds & set(STRONG_TYPES):
             graph.add_edge(a, b, types=sorted(kinds))
     return graph
 
@@ -158,6 +162,28 @@ def _ring_evidence(claim: Claim, graph: nx.Graph, members: list[str]) -> Evidenc
                                 "shared_types": types, "min_shared_types": RING_MIN_SHARED_TYPES})
 
 
+def _household_evidence(claim: Claim, history: list[HistoryClaim]) -> Optional[Evidence]:
+    """Past claims that share 2 or more identifier types with this claim but no strong one (only an address and a
+    phone): one household or a shared line, shown as context and never scored."""
+    mine = {k: v for k, v in _own_identifiers(claim).items() if k in IDENTIFIER_TYPES}
+    members, types = [], set()
+    for past in history:
+        if past.claim_id == claim.claim_id:
+            continue
+        shared = {k for k, v in mine.items() if past.identifiers.get(k) == v}
+        if len(shared) >= RING_MIN_SHARED_TYPES and not shared & set(STRONG_TYPES):
+            members.append(past.claim_id)
+            types |= shared
+    if not members:
+        return None
+    members, types = sorted(members), sorted(types)
+    text = (f"Context only, no fraud score: {len(members)} past claim(s) ({', '.join(members)}) share "
+            f"{' and '.join(k.replace('_', ' ') for k in types)} with this claim and no strong identifier "
+            "(bank account, witness, plate): it looks like one household or a shared line.")
+    return Evidence(evidence_id=HOUSEHOLD_ID, source_type="form", source_ref=f"{SOURCE}#household", claim=text,
+                    confidence=1.0, attributes={"modality": "network", "claim_ids": members, "types": types})
+
+
 def _context_evidence(claim: Claim, history: list[HistoryClaim]) -> Optional[Evidence]:
     """Weak links (one shared identifier, a garage): counted per type, never scored."""
     mine = _own_identifiers(claim)
@@ -189,5 +215,5 @@ def extract_network(claim: Claim, history_dir: Path = DEFAULT_HISTORY) -> tuple[
     except HistoryError as exc:
         return [], [ErrorRecord(state=ErrorState.NEEDS_HUMAN_REVIEW, step=STEP, detail=f"past-claims database unusable: {exc}")]
     evidences = [_ring_evidence(claim, graph, members)] if members else []
-    context = _context_evidence(claim, history)
-    return evidences + ([context] if context else []), []
+    evidences += [e for e in (_household_evidence(claim, history), _context_evidence(claim, history)) if e is not None]
+    return evidences, []

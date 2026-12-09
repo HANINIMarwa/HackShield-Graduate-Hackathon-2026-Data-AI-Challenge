@@ -113,9 +113,9 @@ read from `reports/`). The PDF is git-ignored until the organizers say how to su
 
 A claim can carry optional identifiers (`phone`, `plate`, `witness`, `bank_account`, `address`, `garage`; see D44). They are
 hashed as soon as the claim is read, then compared with the insurer's 200 synthetic past claims in `data/history/`
-(pseudonyms only). A **ring** is a cluster of at least 3 claims, every pair sharing at least 2 identifier types: it adds
+(pseudonyms only). A **ring** is a cluster of at least 3 claims, every pair sharing at least 2 identifier types including a strong one (bank account, witness or plate): it adds
 a fraud *indicator* of 0.5 (`ev-network-ring`, "indicator, not proof") and the claim goes to `fraud_review`. A shared
-garage or a single shared identifier is context only. The pitch claim `CLM-DEMO-RING` (declared right side, photo
+garage, a single shared identifier, or an address and a phone alone (a household) is context only. The pitch claim `CLM-DEMO-RING` (declared right side, photo
 left, voice with another day, same phone and bank account as 3 past claims):
 
 ```bash
@@ -127,7 +127,7 @@ python scripts/generate_history.py                     # rebuild data/history an
 
 The portal shows the demo claim with `VERICLAIM_DATA=data/demo-ring streamlit run app/streamlit_app.py` (Windows
 PowerShell: `$env:VERICLAIM_DATA="data/demo-ring"` first); the claim page draws the ring. The history numbers are dev
-numbers written by the rules author (`reports/ring_metrics.json`: precision 76.9 %, recall 100 %, 3 false positives
+numbers written by the rules author (`reports/ring_metrics.json`: precision 100 %, recall 100 %; before the household refinement it was 76.9 % / 100 % with 3 false positives
 from one household decoy), not an independent result. Limits: `docs/decisions.md`, "Known limits".
 
 ## Architecture

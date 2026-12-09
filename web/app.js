@@ -174,6 +174,10 @@ function ringGraph(net) {
   }
   return svg;
 }
+function householdNote(h) {
+  if (!h) return null; /* shown as context: no fraud score */
+  return el("p", { class: "household copy canary" }, el("strong", { text: "Household context, no fraud score. " }), h.text);
+}
 function ringSection(net) {
   if (!net) return null;
   return el("div", { class: "ring" },
@@ -220,6 +224,7 @@ function renderClaim(id) {
         d.errors && d.errors.length ? el("ul", { class: "signals" }, d.errors.map((e) => el("li", { text: `${e.step}: ${e.state}${e.detail ? `, ${e.detail}` : ""}` }))) : null),
       counterfactual(c.counterfactual)),
     ringSection(c.network),
+    householdNote(c.household),
     el("h2", { text: "Letter draft" }),
     el("p", { class: "muted small", text: "Drafted from the decision and its citations. A person checks and sends it." }),
     el("pre", { class: "letter", text: c.letter }),

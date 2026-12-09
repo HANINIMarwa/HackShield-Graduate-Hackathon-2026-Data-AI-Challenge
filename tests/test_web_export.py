@@ -107,3 +107,14 @@ def test_demo_ring_claim_is_exported_with_its_ring_and_no_identifier(exported):
 def test_page_draws_the_ring_from_the_exported_network_only():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "function ringGraph" in js and "c.network" in js and "not proof" in js
+
+
+def test_household_note_is_exported_only_when_the_claim_has_one():
+    module = _export_module()
+    note = {"evidence_id": "ev-network-household", "claim": "Context only, no fraud score: 3 past claims share an address and a phone.",
+            "attributes": {"claim_ids": ["A", "B", "C"], "types": ["address", "phone"]}}
+    assert module.household_entry({"evidence_store": {"evidences": [note]}}) == {
+        "claim_ids": ["A", "B", "C"], "types": ["address", "phone"], "text": note["claim"]}
+    assert module.household_entry({"evidence_store": {"evidences": []}}) is None
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "c.household" in js and "no fraud score" in js

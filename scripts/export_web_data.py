@@ -50,6 +50,14 @@ def network_entry(entry: dict[str, Any]) -> Optional[dict[str, Any]]:
             "edges": [{"a": a, "b": b, "types": d["types"]} for a, b, d in graph.edges(data=True)]}
 
 
+def household_entry(entry: dict[str, Any]) -> Optional[dict[str, Any]]:
+    """The household note of a claim (past claims sharing only an address and a phone): context, never scored."""
+    note = next((e for e in entry["evidence_store"]["evidences"] if e["evidence_id"] == "ev-network-household"), None)
+    if note is None:
+        return None
+    return {"claim_ids": note["attributes"]["claim_ids"], "types": note["attributes"]["types"], "text": note["claim"]}
+
+
 def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None) -> dict[str, Any]:
     """One claim for the page: the saved result (or the fresh one) plus graph, counterfactual and letter."""
     saved = RESULTS / f"{case['claim_id']}.json"
@@ -62,6 +70,7 @@ def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None) -> dic
     entry["counterfactual"] = case["counterfactual"]
     entry["graph"] = build_graph(entry, roots or source_roots())
     entry["network"] = network_entry(entry)
+    entry["household"] = household_entry(entry)
     entry["letter"] = draft_letter(Decision.model_validate(entry["decision"]),
                                    EvidenceStore.model_validate(entry["evidence_store"]))
     return entry

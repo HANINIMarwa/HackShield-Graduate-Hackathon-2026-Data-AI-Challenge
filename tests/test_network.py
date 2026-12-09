@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from vericlaim.models import Claim, ErrorState
-from vericlaim.network import (GARAGE_CONTEXT_MIN, HistoryClaim, extract_network, find_ring, link_graph, load_history,
+from vericlaim.network import (GARAGE_CONTEXT_MIN, STRONG_TYPES, HistoryClaim, extract_network, find_ring, link_graph, load_history,
                                ring_graph)
 from vericlaim.pseudonym import pseudonymize
 
@@ -60,9 +60,31 @@ def test_pairs_must_all_be_linked_to_each_other():
 
 
 def test_mixed_identifiers_ring():
-    """Every pair shares two types, but not the same two: NEW-H1 phone+address, NEW-H2 phone+plate, H1-H2 phone+bank."""
-    history = [past("H1", phone="1", bank_account="B", address="A"), past("H2", phone="1", bank_account="B", plate="L")]
-    assert find_ring(link_graph(new_claim(phone="1", address="A", plate="L"), history), "NEW") == ["NEW", "H1", "H2"]
+    """Every pair shares two types, not the same two, and each pair has a strong one: NEW-H1 phone+plate,
+    NEW-H2 phone+witness, H1-H2 phone+bank."""
+    history = [past("H1", phone="1", bank_account="B", plate="L"), past("H2", phone="1", bank_account="B", witness="W")]
+    assert find_ring(link_graph(new_claim(phone="1", plate="L", witness="W"), history), "NEW") == ["NEW", "H1", "H2"]
+
+
+def test_pairs_sharing_only_address_and_phone_are_a_household_not_a_ring_edge():
+    history = [past(f"H{i}", address="12 Rue A", phone="0611", plate=f"P{i}") for i in (1, 2, 3)]
+    graph = link_graph(new_claim(address="12 Rue A", phone="0611"), history)
+    assert graph.number_of_edges() == 0 and find_ring(graph, "NEW") is None
+
+
+def test_one_strong_identifier_is_enough_to_make_the_edge_with_a_weak_one():
+    for strong in ("bank_account", "witness", "plate"):
+        history = [past(f"H{i}", phone="0611", **{strong: "X"}) for i in (1, 2)]
+        assert find_ring(link_graph(new_claim(phone="0611", **{strong: "X"}), history), "NEW") == ["NEW", "H1", "H2"], strong
+
+
+def test_address_and_phone_plus_a_strong_one_is_a_ring():
+    history = [past(f"H{i}", address="12 Rue A", phone="0611", plate="P") for i in (1, 2)]
+    assert find_ring(link_graph(new_claim(address="12 Rue A", phone="0611", plate="P"), history), "NEW") == ["NEW", "H1", "H2"]
+
+
+def test_strong_types_are_bank_account_witness_and_plate():
+    assert set(STRONG_TYPES) == {"bank_account", "witness", "plate"}
 
 
 def test_garage_alone_is_context_never_a_link():
@@ -155,3 +177,25 @@ def test_ring_dot_draws_claims_and_identifier_types_only():
     assert dot.startswith("graph {") and '"NEW" -- "H1" [label="bank account, phone"]' in dot
     assert dot.count(" -- ") == 6 and '"NEW" [fillcolor="#fecaca"]' in dot
     assert "0611" not in dot and "MA-1" not in dot and "pid:" not in dot
+
+
+def test_household_is_context_only_and_names_the_shared_types():
+    history = [past(f"H{i}", address="12 Rue A", phone="0611", plate=f"P{i}") for i in (1, 2, 3)]
+    evidences, errors = extract_network_from(history, new_claim(address="12 Rue A", phone="0611"))
+    assert errors == [] and "ev-network-ring" not in [e.evidence_id for e in evidences]
+    household = next(e for e in evidences if e.evidence_id == "ev-network-household")
+    assert household.attributes["claim_ids"] == ["H1", "H2", "H3"] and household.attributes["types"] == ["address", "phone"]
+    assert "Context only" in household.claim and "household" in household.claim and "no fraud score" in household.claim
+    text = json.dumps(household.model_dump(mode="json"))
+    assert "Rue A" not in text and "0611" not in text and "pid:" not in text
+
+
+def test_no_household_evidence_when_a_strong_identifier_is_shared_too():
+    history = [past("H1", address="12 Rue A", phone="0611", plate="P")]
+    evidences, _ = extract_network_from(history, new_claim(address="12 Rue A", phone="0611", plate="P"))
+    assert "ev-network-household" not in [e.evidence_id for e in evidences]
+
+
+def test_a_single_weak_identifier_is_not_a_household():
+    evidences, _ = extract_network_from([past("H1", phone="0611")], new_claim(phone="0611", address="12 Rue A"))
+    assert [e.evidence_id for e in evidences] == ["ev-network-context"]

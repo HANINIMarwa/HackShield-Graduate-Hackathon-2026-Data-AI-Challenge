@@ -662,6 +662,7 @@
     ]
    },
    "network": null,
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-policy-deductible: Policy POL-SYN-AUTO-001 has a deductible of 300 EUR.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -1141,6 +1142,7 @@
     ]
    },
    "network": null,
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-missing-estimate: Validation problem (needs_human_review): repair estimate missing (no .txt or .pdf attachment)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -1923,6 +1925,7 @@
     ]
    },
    "network": null,
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-form-amount: The declared estimated amount is 9800 EUR.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-pdf-estimate-date: The repair estimate is dated 2026-11-18.\n- ev-form-incident-date: The declared incident date is 2026-11-25.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -2485,6 +2488,7 @@
     ]
    },
    "network": null,
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-type: The declared incident type is 'mechanical_failure'.\n- ev-policy-coverage: Policy POL-SYN-AUTO-004 covers: third_party_liability.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -2710,24 +2714,24 @@
     }
    },
    "timings_ms": {
-    "validation": 0.584,
-    "form": 0.092,
-    "estimate": 0.5,
-    "vision": 1.141,
-    "rag": 0.1,
-    "consistency": 0.119,
-    "fraud": 0.095,
-    "store": 0.062,
-    "arbiter": 0.101,
-    "citation_check": 0.05,
-    "rag_check": 0.507,
-    "total": 3.824
+    "validation": 0.622,
+    "form": 0.08,
+    "estimate": 1.312,
+    "vision": 0.945,
+    "rag": 0.083,
+    "consistency": 0.128,
+    "fraud": 0.075,
+    "store": 0.053,
+    "arbiter": 0.067,
+    "citation_check": 0.068,
+    "rag_check": 0.327,
+    "total": 3.607
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.584,
+     "duration_ms": 0.622,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -2737,7 +2741,7 @@
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.092,
+     "duration_ms": 0.08,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -2749,7 +2753,7 @@
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 0.5,
+     "duration_ms": 1.312,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -2761,7 +2765,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.325,
+     "duration_ms": 0.762,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -2771,7 +2775,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.892,
+     "duration_ms": 1.532,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -2781,7 +2785,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.141,
+     "duration_ms": 0.945,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -2791,7 +2795,7 @@
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.1,
+     "duration_ms": 0.083,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -2799,7 +2803,7 @@
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.119,
+     "duration_ms": 0.128,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -2807,7 +2811,7 @@
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.095,
+     "duration_ms": 0.075,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -2815,7 +2819,7 @@
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 0.062,
+     "duration_ms": 0.053,
      "output_ids": [],
      "summary": "15 evidences",
      "error": null
@@ -2823,7 +2827,7 @@
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.101,
+     "duration_ms": 0.067,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -2834,7 +2838,7 @@
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.05,
+     "duration_ms": 0.068,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -2842,7 +2846,7 @@
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 0.507,
+     "duration_ms": 0.327,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -3009,6 +3013,7 @@
     ]
    },
    "network": null,
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-unknown-policy: Validation problem (invalid_input): policy 'POL-SYN-001' not found\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -4184,6 +4189,7 @@
      }
     ]
    },
+   "household": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-photo-left-side: The photo damage-left-side.svg shows moderate damage (front/left/side).\n- ev-form-description: The claimant describes the incident as: \"Impact on the right side while parking.\"\n- ev-audio-side: The voice statement names the side: left, side.\n- ev-audio-date: The voice statement gives the date 2026-11-19.\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-network-ring: This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   }
  ],
@@ -11135,6 +11141,7 @@
   "figures/fig_held_out_hand_labelled_latency.png"
  ],
  "known_limits": [
+  "Fraud ring (D44): the history is synthetic and written by the rules author, so the ring numbers (`reports/ring_metrics.json`) are dev numbers, not independent results (an independent set is written separately). The match is exact after normalisation (case, spaces, dashes in phones, plates and accounts): a typo or another spelling of an address is not matched. The rule needs every pair of the cluster to share 2 identifier types, so a chain of claims or a ring whose pairs share only one type is missed. A household of three claims sharing an address and a phone is flagged by design (3 false positives in the dev history); a family or a shared car can look like a ring, which is why the indicator goes to a human and is never a finding. The 4 dev and 56 held-out claims carry no identifiers, so the ring check was not measured on them. Pseudonyms (salted SHA-256) keep raw values off screens, logs and files, but a guessable value such as a phone number could be brute-forced by someone holding the salt: this is not anonymisation against a stolen database. A real deployment would need a legal basis for comparing identifiers across claims.",
   "CLM-SYN-004 shares its repair estimate with CLM-SYN-001; its fraud label (`low`) disagrees with the contradictions present in its files (see D10).",
   "A UTF-16 `.txt` estimate (Notepad \"Unicode\") is read as garbage and reported as `extraction_failed` (\"amount not found\") instead of `low_quality`. UTF-8 (with or without BOM) and latin-1 are supported.",
   "In the sample-claim format (`data/sample-claim/claim.json`), the inline `policy.coverage` and `policy.deductible_eur` are ignored: the policy always comes from `policies.json`.",

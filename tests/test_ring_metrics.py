@@ -28,17 +28,19 @@ def test_every_planted_ring_claim_is_found(metrics):
     assert metrics["ring_level"] == {"rings": 3, "fully_found": 3, "recall": 1.0}
 
 
-def test_only_the_hard_decoy_household_is_flagged(metrics):
+def test_no_decoy_is_flagged_not_even_the_household(metrics):
     claim = metrics["claim_level"]
-    assert claim["fp"] == 3 and claim["precision"] == round(10 / 13, 4)
+    assert claim["fp"] == 0 and claim["precision"] == 1.0 and claim["f1"] == 1.0
     flagged = {name: d["flagged"] for name, d in metrics["decoys"].items()}
-    assert flagged == {"couple": 0, "busy_garage": 0, "single_pairs": 0, "single_trio": 0, "household": 3}
-    assert metrics["decoys"]["household"]["hard"] is True and metrics["decoys"]["busy_garage"]["n"] == 15
+    assert flagged == {"couple": 0, "busy_garage": 0, "single_pairs": 0, "single_trio": 0, "household": 0}
+    assert metrics["decoys"]["household"]["n"] == 3 and metrics["decoys"]["busy_garage"]["n"] == 15
+    assert metrics["false_positive_claims"] == []
 
 
 def test_the_numbers_are_labelled_as_dev_and_not_independent(metrics):
     assert "dev" in metrics["set"] and "not independent" in metrics["set"]
     assert metrics["rule"]["min_claims"] == 3 and metrics["rule"]["min_shared_types"] == 2
+    assert metrics["rule"]["strong_types"] == ["bank_account", "plate", "witness"]
     assert metrics["history_claims"] == 200
 
 
