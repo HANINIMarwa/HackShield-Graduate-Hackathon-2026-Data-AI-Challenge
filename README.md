@@ -79,6 +79,35 @@ pytest -q
 The tests run the real extractors, the arbiter and the CLI on the 4 synthetic claims, plus perturbations
 (removed estimate, changed date, unreadable PDF, invented citation).
 
+## Architecture
+
+The pipeline is a fixed graph written in plain Python; no language model decides which step runs. Specialist steps
+write structured **evidences** into an **EvidenceStore**, and a **blind arbiter** (five deterministic rules) decides
+from the store alone. Every citation is checked against the store, and doubt goes to a human.
+
+```mermaid
+flowchart TD
+    A["Claim file<br/>claim JSON + attachments"] --> V["1 validation"]
+    V --> F["2a form and policy extractor"]
+    V --> E["2b repair estimate extractor<br/>.txt or text PDF"]
+    K["2c contract clauses<br/>(BM25)"]
+    F --> EV["Evidences"]
+    E --> EV
+    K --> EV
+    V --> EV
+    EV --> S[("EvidenceStore<br/>+ consistency + fraud indicators")]
+    subgraph BLIND["Blind zone: only the EvidenceStore is visible"]
+        S --> AR["3 arbiter: 5 rules"]
+        AR --> CC["4 citation check"]
+    end
+    CC --> D["Decision + citations + confidence"]
+    D --> P["Review portal: approve or override"]
+```
+
+Details, the arbiter rules and the error states are in
+[docs/report/03-architecture-and-workflow.md](docs/report/03-architecture-and-workflow.md); the choices behind them
+are in [docs/decisions.md](docs/decisions.md).
+
 ## Where things are
 
 | Path | Content |

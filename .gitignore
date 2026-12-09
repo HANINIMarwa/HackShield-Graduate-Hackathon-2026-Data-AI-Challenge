@@ -45,3 +45,7 @@ build/
 local/
 *.sqlite
 *.sqlite3
+
+# Copy Paste FC - agent skill links created by Streamlit inside the venv
+.agents/
+.claude/skills/
