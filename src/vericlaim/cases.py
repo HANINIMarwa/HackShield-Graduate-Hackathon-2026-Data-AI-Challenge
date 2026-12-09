@@ -1,0 +1,41 @@
+"""Cases shown by the portal: the dataset claims and the organizers' sample claim, run through the pipeline.
+
+Each case is a JSON-ready dict: the pipeline result (`PipelineResult.to_json_dict`) plus its counterfactual
+(D18). Everything is computed locally in a few milliseconds per claim.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from vericlaim.cli import DEFAULT_DATA, load_dataset
+from vericlaim.counterfactual import explain
+from vericlaim.pipeline import process_claim
+
+SAMPLE_DIR = DEFAULT_DATA.parent / "sample-claim"
+
+
+def source_roots(data_dir: Path = DEFAULT_DATA, sample_dir: Path = SAMPLE_DIR) -> list[Path]:
+    """Folders where the portal looks for the raw lines behind an evidence (display only)."""
+    return [Path(data_dir), Path(sample_dir)]
+
+
+def load_cases(data_dir: Path = DEFAULT_DATA, sample_dir: Path = SAMPLE_DIR) -> dict[str, dict[str, Any]]:
+    """Run every dataset claim, then the sample claim if it exists; return `claim_id -> case`."""
+    claims, policies = load_dataset(data_dir)
+    jobs = [(raw, Path(data_dir)) for raw in claims]
+    sample = Path(sample_dir) / "claim.json"
+    if sample.is_file():
+        jobs.append((json.loads(sample.read_text(encoding="utf-8")), Path(sample_dir)))
+    cases: dict[str, dict[str, Any]] = {}
+    for raw, base_dir in jobs:
+        result = process_claim(raw, policies, base_dir)
+        result.counterfactual = explain(result.store, result.decision).to_json_dict()
+        cases[result.claim_id] = result.to_json_dict()
+    return cases
+
+
+def needs_review(case: dict[str, Any]) -> bool:
+    """True when the system sent the claim to a human (human_review or fraud_review)."""
+    return case["decision"]["route"] != "automatic"

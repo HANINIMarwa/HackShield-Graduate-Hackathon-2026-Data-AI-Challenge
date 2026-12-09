@@ -147,3 +147,9 @@ def test_rag_recall_v1_vs_v2_on_the_dev_cases(results, capsys):
     with capsys.disabled():
         print(f"\nclause retrieval recall on dev: v1={v1} mean={sum(v1) / 4:.3f}  v2={v2} mean={sum(v2) / 4:.3f}")
     assert all(0.0 <= x <= 1.0 for x in v1 + v2)
+
+
+def test_result_json_names_the_rule_that_fired(results):
+    fired = {claim_id: r.to_json_dict()["rule"]["id"] for claim_id, r in results.items()}
+    assert fired == {"CLM-SYN-001": 5, "CLM-SYN-002": 1, "CLM-SYN-003": 4, "CLM-SYN-004": 2}
+    assert "clause C-04" in results["CLM-SYN-003"].to_json_dict()["rule"]["name"]

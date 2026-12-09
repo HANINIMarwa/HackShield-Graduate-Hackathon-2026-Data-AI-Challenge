@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional, TypeVar
 
-from vericlaim.arbiter import decide
+from vericlaim.arbiter import RULES, decide_with_rule
 from vericlaim.consistency import audit
 from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, build_query_v2, clause_evidence, load_clauses
 from vericlaim.evidence_store import build_store, check_decision
@@ -40,6 +40,7 @@ class PipelineResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     rag: dict[str, Any] = field(default_factory=dict)
     counterfactual: Optional[dict[str, Any]] = None  # filled by the CLI with --explain (D18)
+    rule: int = 0  # the arbiter rule that fired (a key of arbiter.RULES), used by the evidence graph (D19)
 
     def to_json_dict(self) -> dict[str, Any]:
         """JSON-ready result: decision, EvidenceStore, timings and the clause-retrieval check (D37)."""
@@ -47,6 +48,7 @@ class PipelineResult:
             "claim_id": self.claim_id,
             "disclaimer": DISCLAIMER,
             "decision": self.decision.model_dump(mode="json"),
+            "rule": {"id": self.rule, "name": RULES[self.rule]},
             "evidence_store": self.store.to_json_dict(),
             "timings_ms": self.timings_ms,
             "rag": self.rag,
@@ -137,11 +139,12 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path,
     store = _run("store", lambda: build_store(validation.claim_id, evidences, fraud, consistency),
                  EvidenceStore(claim_id=validation.claim_id), errors, timings)
 
-    decision = _run("arbiter", lambda: decide(store, errors), _fallback_decision(validation.claim_id), errors,
-                    timings)
+    decision, rule = _run("arbiter", lambda: decide_with_rule(store, errors),
+                          (_fallback_decision(validation.claim_id), 0), errors, timings)
     decision = _run("citation_check", lambda: check_decision(store, decision), decision, errors, timings)
 
     claim_text = f"{claim.incident.type or ''} {claim.incident.description}".strip() if claim else ""
     rag = _run("rag_check", lambda: _rag_check(ClauseRetriever(clauses), claim_text, store, decision), {}, errors, timings)
     timings["total"] = round((time.perf_counter() - started) * 1000, 3)
-    return PipelineResult(claim_id=validation.claim_id, store=store, decision=decision, timings_ms=timings, rag=rag)
+    return PipelineResult(claim_id=validation.claim_id, store=store, decision=decision, timings_ms=timings, rag=rag,
+                          rule=rule)

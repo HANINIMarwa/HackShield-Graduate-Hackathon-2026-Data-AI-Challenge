@@ -88,12 +88,13 @@ def test_missing_estimate_file_on_disk_goes_to_human_review(tmp_path):
 
 
 def test_invented_citation_is_rejected(monkeypatch):
-    real_decide = pipeline.decide
+    real_decide = pipeline.decide_with_rule
 
     def lying_arbiter(store, errors=()):
-        return real_decide(store, errors).model_copy(update={"citations": ["C-01", "ev-invented-by-the-model"]})
+        decision, rule = real_decide(store, errors)
+        return decision.model_copy(update={"citations": ["C-01", "ev-invented-by-the-model"]}), rule
 
-    monkeypatch.setattr(pipeline, "decide", lying_arbiter)
+    monkeypatch.setattr(pipeline, "decide_with_rule", lying_arbiter)
     r = process_claim(RAW[0], POLICIES, SYNTHETIC)
     assert (r.decision.decision, r.decision.route, r.decision.needs_human_review) == ("undetermined", "human_review", True)
     assert r.decision.citations == ["C-01"] and r.decision.confidence == 0.0

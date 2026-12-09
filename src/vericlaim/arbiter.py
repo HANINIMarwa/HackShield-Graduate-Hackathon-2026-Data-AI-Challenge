@@ -157,19 +157,29 @@ def _rule_5_covered(store: EvidenceStore, errors: list[ErrorRecord]) -> Decision
                    explanation, errors, amount=eligible)
 
 
-def decide(store: EvidenceStore, errors: Iterable[ErrorRecord] = ()) -> Decision:
-    """Decide a claim from its EvidenceStore (and the error states raised by earlier steps).
+RULES = {
+    0: "safety net: the arbiter could not process the claim",
+    1: "required evidence is missing or unusable (clause C-03)",
+    2: "incident type not covered by the policy (clause C-02)",
+    3: "incident date outside the policy period (clause C-01)",
+    4: "contradictions or fraud indicators need a human (clause C-04)",
+    5: "covered, deductible subtracted (clauses C-01 and C-05)",
+}
 
-    Never raises: an unexpected failure becomes `undetermined` + `human_review`.
+
+def decide_with_rule(store: EvidenceStore, errors: Iterable[ErrorRecord] = ()) -> tuple[Decision, int]:
+    """Decide a claim and also say which rule fired (a key of RULES; 0 is the safety net).
+
+    Never raises: an unexpected failure becomes `undetermined` + `human_review` with rule 0.
     """
     errors = list(errors)
     try:
-        for rule in (_rule_1_missing_evidence, _rule_2_not_covered_type,
-                     _rule_3_outside_period, _rule_4_fraud_review):
+        rules = (_rule_1_missing_evidence, _rule_2_not_covered_type, _rule_3_outside_period, _rule_4_fraud_review)
+        for number, rule in enumerate(rules, start=1):
             decision = rule(store, errors)
             if decision is not None:
-                return decision
-        return _rule_5_covered(store, errors)
+                return decision, number
+        return _rule_5_covered(store, errors), 5
     except Exception as exc:  # safety net: a claim must always end with a valid decision
         errors.append(ErrorRecord(state=ErrorState.NEEDS_HUMAN_REVIEW, step=STEP, detail=repr(exc)))
         return Decision(
@@ -177,4 +187,9 @@ def decide(store: EvidenceStore, errors: Iterable[ErrorRecord] = ()) -> Decision
             fraud_score=store.fraud.score, fraud_signals=list(store.fraud.signals), citations=[],
             confidence=0.0, needs_human_review=True,
             explanation="The arbiter could not process this claim; a human must review it.", errors=errors,
-        )
+        ), 0
+
+
+def decide(store: EvidenceStore, errors: Iterable[ErrorRecord] = ()) -> Decision:
+    """Decide a claim from its EvidenceStore (and the error states raised by earlier steps)."""
+    return decide_with_rule(store, errors)[0]

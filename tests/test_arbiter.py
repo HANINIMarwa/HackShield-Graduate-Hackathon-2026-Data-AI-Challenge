@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from vericlaim.arbiter import decide
+from vericlaim.arbiter import RULES, decide, decide_with_rule
 from vericlaim.consistency import audit
 from vericlaim.evidence_store import check_decision
 from vericlaim.contract_rag import clause_evidence, load_clauses
@@ -168,3 +168,19 @@ def test_every_decision_passes_the_citation_validator_and_cites_clauses_as_c_ids
         d = decide(build_store(index))
         assert check_decision(build_store(index), d) is d  # nothing for the validator to reject
         assert not any(c.startswith("ev-clause-") for c in d.citations)  # D11: clauses only as C-0X
+
+
+def test_decide_with_rule_says_which_rule_fired():
+    cases = {0: 5, 1: 1, 2: 4, 3: 2}  # SYN-001 covered, SYN-002 missing estimate, SYN-003 fraud, SYN-004 type excluded
+    for index, rule in cases.items():
+        store = build_store(index, with_estimate=index != 1, validation=[missing_estimate_validation()] if index == 1 else [])
+        decision, fired = decide_with_rule(store)
+        assert fired == rule and fired in RULES
+        assert decision == decide(store)
+
+
+def test_rule_3_and_the_safety_net_have_their_numbers():
+    outside = replace(build_store(0), "ev-form-incident-date", incident_date="2027-02-01")
+    assert decide_with_rule(outside)[1] == 3
+    broken = replace(build_store(0), "ev-policy-coverage", coverage=None)
+    assert decide_with_rule(broken)[1] == 0

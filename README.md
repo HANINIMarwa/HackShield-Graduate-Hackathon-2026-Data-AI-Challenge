@@ -57,6 +57,19 @@ elsewhere and `--data DIR` to use another dataset folder (`claims.json` + `polic
 `data/sample-claim/claim.json` (the organizers' demo claim) has no incident type and uses a policy that is not
 in `policies.json`, so it is sent to `human_review`: it is our degraded case (see `docs/decisions.md`, "Known limits").
 
+## Demo (Streamlit)
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Open the address printed in the terminal (usually http://localhost:8501). The **Review portal** page lists the claims
+the system sent to a human (`human_review`, `fraud_review`). The **claim file** page (sidebar) shows, for one claim:
+the decision, the fraud indicators, what would change the decision (counterfactual), the **evidence graph**
+(decision, rule, evidence, source line; click a citation to follow it back to the raw line) and a reviewer panel:
+approve, or override with a mandatory reason. Reviews are saved in `local/reviews.sqlite` (git-ignored; set
+`VERICLAIM_REVIEW_DB` to use another file). The disclaimer is shown on every page.
+
 ## Test
 
 ```bash
@@ -70,13 +83,14 @@ The tests run the real extractors, the arbiter and the CLI on the 4 synthetic cl
 
 | Path | Content |
 | --- | --- |
-| `src/vericlaim/` | the pipeline: `validation`, `extractors/` (form, estimate), `contract_rag`, `consistency`, `fraud`, `evidence_store`, `arbiter`, `pipeline`, `cli` |
+| `src/vericlaim/` | the pipeline: `validation`, `extractors/` (form, estimate), `contract_rag`, `consistency`, `fraud`, `evidence_store`, `arbiter`, `counterfactual`, `pipeline`, `cli`; the portal: `portal_ui`, `evidence_graph`, `review_store`, `cases` |
+| `app/` | the Streamlit pages (`streamlit_app.py`, `pages/claim_file.py`) |
 | `tests/` | pytest tests, including end-to-end tests |
 | `results/` | decisions written by the CLI |
 | `docs/PIPELINE.md` | approach and architecture |
 | `docs/decisions.md` | technical choices (D1...), specification, known limits |
 
-Metrics on a held-out set and the Streamlit demo are added in the next gates (see `docs/decisions.md`).
+Metrics on a held-out set are added in the next gate (see `docs/decisions.md`).
 
 ---
 

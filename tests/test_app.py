@@ -1,0 +1,103 @@
+"""Tests for the Streamlit screens (app/ and src/vericlaim/portal_ui.py), run headless with AppTest."""
+import importlib
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from vericlaim.cases import load_cases, needs_review
+from vericlaim.pipeline import DISCLAIMER
+from vericlaim.portal_ui import DB_ENV, SELECTED
+from vericlaim.review_store import latest_review
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME, CLAIM_PAGE = str(ROOT / "app" / "streamlit_app.py"), str(ROOT / "app" / "pages" / "claim_file.py")
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    path = tmp_path / "reviews.sqlite"
+    monkeypatch.setenv(DB_ENV, str(path))
+    return path
+
+
+def _claim_page(claim_id: str, db) -> AppTest:
+    at = AppTest.from_file(CLAIM_PAGE, default_timeout=30)
+    at.session_state[SELECTED] = claim_id
+    return at.run()
+
+
+def _texts(at: AppTest) -> str:
+    parts = [e.value for e in at.markdown] + [e.value for e in at.info] + [e.value for e in at.warning]
+    parts += [e.value for e in at.get("text")] + [e.value for e in at.code] + [e.value for e in at.error]
+    return "\n".join(str(p) for p in parts)
+
+
+def test_app_imports():
+    for module in ("vericlaim.portal_ui", "vericlaim.cases", "vericlaim.evidence_graph", "vericlaim.review_store"):
+        importlib.import_module(module)
+
+
+def test_cases_cover_the_dataset_and_the_sample_claim():
+    cases = load_cases()
+    assert list(cases) == ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004", "CLM-DEMO-001"]
+    assert [cid for cid, c in cases.items() if needs_review(c)] == ["CLM-SYN-002", "CLM-SYN-003", "CLM-DEMO-001"]
+    assert all(c["counterfactual"]["sentence"] and c["rule"]["id"] in range(6) for c in cases.values())
+
+
+def test_review_queue_lists_claims_for_humans_and_shows_the_disclaimer(db):
+    at = AppTest.from_file(HOME, default_timeout=30).run()
+    assert not at.exception
+    assert any(DISCLAIMER.rstrip(".") in w.value for w in at.warning)
+    queue = at.dataframe[0].value
+    assert list(queue["claim"]) == ["CLM-SYN-002", "CLM-SYN-003", "CLM-DEMO-001"]
+    assert set(queue["review"]) == {"waiting"}
+
+
+def test_claim_page_shows_graph_counterfactual_and_disclaimer(db):
+    at = _claim_page("CLM-SYN-003", db)
+    assert not at.exception
+    assert sum(DISCLAIMER.rstrip(".") in w.value for w in at.warning) == 2  # top and bottom
+    assert "ev-form-amount" in at.info[0].value and "covered/automatic" in at.info[0].value  # D18 sentence
+    assert at.get("graphviz_chart")  # the evidence graph is drawn
+    assert [m.value for m in at.metric][:2] == ["undetermined", "fraud_review"]
+
+
+def test_clicking_a_citation_follows_it_back_to_the_raw_line(db):
+    at = _claim_page("CLM-SYN-003", db)
+    radio = at.radio(key="trace-CLM-SYN-003")
+    assert "ev-form-amount" in radio.options
+    at = radio.set_value("ev-form-amount").run()
+    texts = _texts(at)
+    assert "claims.json, line" in texts and '"estimated_amount_eur": 9800' in texts and "Rule 4" in texts
+    at = at.radio(key="trace-CLM-SYN-003").set_value("ev-pdf-estimate-amount").run()
+    assert "repair-estimate.txt, line 5" in _texts(at) and "Montant total TTC: 1850 EUR" in _texts(at)
+
+
+def test_degraded_sample_claim_page_still_renders(db):
+    at = _claim_page("CLM-DEMO-001", db)
+    assert not at.exception and [m.value for m in at.metric][:2] == ["undetermined", "human_review"]
+    assert any("invalid_input" in w.value for w in at.warning)
+
+
+def test_reviewer_override_needs_a_reason_and_is_saved_when_given(db):
+    at = _claim_page("CLM-SYN-003", db)
+    next(r for r in at.radio if r.label == "Action").set_value("override")
+    form_selects = [s for s in at.selectbox if s.label.startswith("Final")]
+    form_selects[0].set_value("covered")
+    form_selects[1].set_value("automatic")
+    at = at.button[0].click().run()
+    assert any("needs a reason" in e.value for e in at.error) and latest_review(db, "CLM-SYN-003") is None
+    at.text_area[0].set_value("Estimate re-issued with the right date and amount.")
+    at = at.button[0].click().run()
+    assert any("Review saved" in s.value for s in at.success)
+    saved = latest_review(db, "CLM-SYN-003")
+    assert (saved.final_decision, saved.final_route) == ("covered", "automatic") and "re-issued" in saved.reason
+
+
+def test_review_status_shows_in_the_queue_after_a_review(db):
+    at = _claim_page("CLM-SYN-002", db)
+    at = at.button[0].click().run()  # default action is approve
+    assert latest_review(db, "CLM-SYN-002").action == "approve"
+    queue = AppTest.from_file(HOME, default_timeout=30).run().dataframe[0].value
+    assert dict(zip(queue["claim"], queue["review"]))["CLM-SYN-002"].startswith("approve")

@@ -40,3 +40,8 @@ CLAUDE.md
 # Copy Paste FC - build artefacts of "pip install -e ."
 *.egg-info/
 build/
+
+# Copy Paste FC - local review database of the portal
+local/
+*.sqlite
+*.sqlite3

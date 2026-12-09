@@ -1,0 +1,136 @@
+"""Evidence graph (D19): decision -> rule -> evidence -> source line, for the claim page of the portal.
+
+`build_graph` works from the result JSON only (decision, rule, EvidenceStore), so the graph is complete even
+without any raw file. `source_line` then looks up the exact line of the raw file an evidence came from; this is
+display only: the arbiter never calls it and never reads raw files. Lookups never raise and never leave the
+given root folders.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any, Optional, Sequence
+
+NOT_FOUND = {"found": False, "file": None, "line_no": None, "text": None}
+_KIND_COLOURS = {"form": "#dbeafe", "pdf": "#fef3c7", "contract": "#dcfce7", "image": "#fae8ff", "audio": "#ffe4e6"}
+
+
+def _not_found(ref: Optional[str]) -> dict[str, Any]:
+    return {**NOT_FOUND, "ref": ref}
+
+
+def _locate(name: str, roots: Sequence[Path]) -> Optional[Path]:
+    """The file `name` inside one of the roots (also in a `contracts/` subfolder); never outside them."""
+    for root in roots:
+        base = Path(root).resolve()
+        for candidate in (base / name, base / "contracts" / name):
+            try:
+                resolved = candidate.resolve()
+            except (OSError, ValueError):
+                continue
+            if resolved.is_file() and resolved.is_relative_to(base):
+                return resolved
+    return None
+
+
+def _lines(path: Path) -> list[str]:
+    return path.read_text(encoding="utf-8", errors="replace").splitlines()
+
+
+def _found(path: Path, index: int, lines: list[str], ref: str) -> dict[str, Any]:
+    return {"found": True, "ref": ref, "file": path.name, "line_no": index + 1, "text": lines[index].strip()}
+
+
+def _json_key_line(lines: list[str], owner_key: str, owner_id: str, key: str) -> Optional[int]:
+    """Index of the line holding `key` inside the JSON object whose `owner_key` is `owner_id`."""
+    owner = re.compile(rf'"{re.escape(owner_key)}"\s*:\s*"{re.escape(owner_id)}"')
+    start = next((i for i, line in enumerate(lines) if owner.search(line)), None)
+    if start is None:
+        return None
+    wanted = re.compile(rf'"{re.escape(key)}"\s*:')
+    return next((i for i in range(start, len(lines)) if wanted.search(lines[i])), None)
+
+
+def source_line(ref: Optional[str], roots: Sequence[Path]) -> dict[str, Any]:
+    """Find the raw line an evidence `source_ref` points to: `{found, ref, file, line_no, text}`."""
+    try:
+        if not ref or "#" not in ref:
+            return _not_found(ref)
+        name, anchor = ref.split("#", 1)
+        if not name or not anchor:
+            return _not_found(ref)
+        if "/" not in name and "\\" not in name and Path(name).suffix == "":
+            name, anchor = "claims.json", f"/{name}{anchor}"  # validation refs: "<claim_id>#/attachments"
+        path = _locate(name, roots)
+        if path is None:
+            return _not_found(ref)
+        lines = _lines(path)
+        if path.suffix == ".json":
+            owner_id, *keys = [p for p in anchor.split("/") if p]
+            if not keys:
+                return _not_found(ref)
+            owner_key = "policy_id" if owner_id.startswith("POL") else "claim_id"
+            index = _json_key_line(lines, owner_key, owner_id, keys[-1].split("..")[0])
+        elif path.suffix == ".md":
+            index = next((i for i, line in enumerate(lines) if line.startswith("#") and anchor in line), None)
+        elif path.suffix == ".txt":
+            label = re.compile(rf"^\s*{re.escape(anchor)}\s*:", re.IGNORECASE)
+            index = next((i for i, line in enumerate(lines) if label.match(line)), None)
+        else:  # e.g. a PDF: the file is known, the line is not
+            index = None
+        return _found(path, index, lines, ref) if index is not None else _not_found(ref)
+    except (OSError, ValueError):
+        return _not_found(ref)
+
+
+def _evidence_for(store: dict[str, Any], citation: str) -> Optional[dict[str, Any]]:
+    """The evidence a citation points to (a `C-0X` id is resolved through its clause evidence, D11)."""
+    for ev in store.get("evidences", []):
+        if ev["evidence_id"] == citation:
+            return ev
+        if citation.startswith("C-") and ev.get("attributes", {}).get("clause_id") == citation \
+                and ev["source_type"] == "contract":
+            return ev
+    return None
+
+
+def build_graph(result: dict[str, Any], roots: Sequence[Path]) -> dict[str, Any]:
+    """Nodes, edges and one `chain` per citation for a result JSON (see PipelineResult.to_json_dict)."""
+    decision, rule = result["decision"], result["rule"]
+    decision_label = f"{decision['decision']} / {decision['route']}"
+    rule_label = f"Rule {rule['id']}: {rule['name']}"
+    nodes = [{"id": "decision", "kind": "decision", "label": decision_label, "detail": decision["explanation"]},
+             {"id": "rule", "kind": "rule", "label": rule_label, "detail": rule["name"]}]
+    edges = [{"from": "decision", "to": "rule"}]
+    chains = []
+    for citation in decision["citations"]:
+        ev = _evidence_for(result["evidence_store"], citation) or {
+            "evidence_id": citation, "source_type": "form", "claim": "(not in the store)", "confidence": 0.0,
+            "source_ref": None, "attributes": {}}
+        source = source_line(ev.get("source_ref"), roots)
+        kind = "clause" if citation.startswith("C-") else "evidence"
+        nodes.append({"id": citation, "kind": kind, "label": citation, "detail": ev["claim"],
+                      "source_type": ev["source_type"], "confidence": ev["confidence"]})
+        nodes.append({"id": f"src:{citation}", "kind": "source", "source": source,
+                      "label": f"{source['file']} line {source['line_no']}" if source["found"]
+                      else (ev.get("source_ref") or "no source"), "detail": source["text"] or ""})
+        edges += [{"from": "rule", "to": citation}, {"from": citation, "to": f"src:{citation}"}]
+        chains.append({"citation": citation, "decision": decision_label, "rule": rule_label, "evidence": ev,
+                       "source": source})
+    return {"nodes": nodes, "edges": edges, "chains": chains}
+
+
+def _esc(text: Any) -> str:
+    return str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def to_dot(graph: dict[str, Any]) -> str:
+    """Graphviz DOT text of the graph (rendered by `st.graphviz_chart`)."""
+    shapes = {"decision": "box", "rule": "diamond", "evidence": "ellipse", "clause": "ellipse", "source": "note"}
+    lines = ["digraph G {", "  rankdir=LR;", '  node [fontname="Helvetica", fontsize=10, style=filled];']
+    for node in graph["nodes"]:
+        colour = {"decision": "#bfdbfe", "rule": "#e9d5ff", "source": "#f3f4f6", "clause": _KIND_COLOURS["contract"]}.get(
+            node["kind"], _KIND_COLOURS.get(node.get("source_type", ""), "#ffffff"))
+        lines.append(f'  "{_esc(node["id"])}" [label="{_esc(node["label"])}", shape={shapes[node["kind"]]}, fillcolor="{colour}"];')
+    lines += [f'  "{_esc(e["from"])}" -> "{_esc(e["to"])}";' for e in graph["edges"]]
+    return "\n".join(lines + ["}"]) + "\n"
