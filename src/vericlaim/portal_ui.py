@@ -13,7 +13,7 @@ from typing import Any, get_args
 import pandas as pd
 import streamlit as st
 
-from vericlaim.cases import known_limits, load_cases, needs_review, photo_files, source_roots
+from vericlaim.cases import known_limits, load_cases, needs_review, photo_files, source_roots, voice_statement
 from vericlaim.evidence_graph import build_graph, to_dot
 from vericlaim.letter import draft_letter
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
@@ -183,6 +183,14 @@ def render_claim_file() -> None:
         for column, (evidence_id, path, caption) in zip(st.columns(len(photos)), photos):
             with column:
                 st.image(path.read_text(encoding="utf-8", errors="replace"), caption=caption)
+
+    voice = voice_statement(case, source_roots())
+    if voice:
+        st.subheader("Voice statement")
+        st.caption(f"Transcript by engine '{voice['engine']}' (the transcript is evidence, never a decision)")
+        st.text(voice["transcript"])
+        if voice["path"] is not None and voice["path"].suffix.lower() == ".wav":
+            st.audio(voice["path"].read_bytes(), format="audio/wav")
 
     st.subheader("What would change this decision")
     st.info(case["counterfactual"]["sentence"])

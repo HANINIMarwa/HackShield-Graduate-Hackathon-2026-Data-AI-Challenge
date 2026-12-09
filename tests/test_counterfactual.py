@@ -113,3 +113,39 @@ def test_photo_side_conflict_has_a_fix_and_the_sentence_says_so():
     assert (cf.new_decision.decision, cf.new_decision.route) == ("covered", "automatic")
     assert "declared side matched the photo (front, left) (ev-form-description)" in cf.sentence
     assert cf.single_edit_effects[0]["fraud_score_after"] == 0.0
+
+
+def _audio_claim(text, tmp_path):
+    import json
+    import shutil
+    import wave
+    from pathlib import Path
+    from vericlaim.models import Policy
+    from vericlaim.pipeline import process_claim
+    root = Path(__file__).resolve().parents[1] / "data" / "synthetic-dataset"
+    (tmp_path / "ds").mkdir()
+    folder = tmp_path / "ds" / "c1"
+    folder.mkdir()
+    for name in ("damage-left-side.svg", "repair-estimate.txt"):
+        shutil.copy(root.parent / "sample-claim" / name, folder / name)
+    with wave.open(str(folder / "statement.wav"), "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(16000)
+        f.writeframes(b"\x00\x00" * 100)
+    (folder / "statement.txt").write_text(text, encoding="utf-8")
+    raw = json.loads((root / "claims.json").read_text(encoding="utf-8"))[0]
+    raw["attachments"] = ["damage-left-side.svg", "repair-estimate.txt", "statement.wav"]
+    policies = [Policy.model_validate(p) for p in json.loads((root / "policies.json").read_text(encoding="utf-8"))]
+    return process_claim(raw, policies, folder)
+
+
+@pytest.mark.parametrize("text, fragment", [
+    ("It happened on 18 November 2026 on the left side.", "the voice statement gave 2026-11-17 instead of 2026-11-18 (ev-audio-date)"),
+    ("The impact was on the left side and the repair costs 3000 euros.",
+     "the voice statement gave 1850 EUR instead of 3000 EUR (ev-audio-amount)"),
+    ("The impact was on the right side.", "the voice statement named the side the other evidences show (front, left) (ev-audio-side)"),
+])
+def test_audio_conflicts_have_a_fix(text, fragment, tmp_path):
+    result = _audio_claim(text, tmp_path)
+    assert result.decision.route == "fraud_review" and result.decision.fraud_score == 0.4
+    cf = explain(result.store, result.decision)
+    assert cf.changed and fragment in cf.sentence and cf.new_decision.route == "automatic"

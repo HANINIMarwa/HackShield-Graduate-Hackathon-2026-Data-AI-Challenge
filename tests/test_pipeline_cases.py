@@ -199,3 +199,56 @@ def test_unreadable_photo_goes_to_a_human_and_is_traced(tmp_path):
     assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
     assert any(e.state.value == "low_quality" and e.step == "vision" for e in r.decision.errors)
     assert next(t for t in r.trace if t["step"] == "vision")["status"] == "ok"
+
+
+# ---- voice statement (D42, stage A: transcript engine)
+
+def _claim_with_statement(tmp_path, text):
+    import shutil
+    import wave
+    folder = tmp_path / "data" / "c1"
+    folder.mkdir(parents=True)
+    for name in ("damage-left-side.svg", "repair-estimate.txt"):
+        shutil.copy(SYNTHETIC.parent / "sample-claim" / name, folder / name)
+    with wave.open(str(folder / "statement.wav"), "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(16000)
+        f.writeframes(b"\x00\x00" * 100)
+    if text is not None:
+        (folder / "statement.txt").write_text(text, encoding="utf-8")
+    raw = dict(RAW[0], attachments=["damage-left-side.svg", "repair-estimate.txt", "statement.wav"])
+    return raw, folder
+
+
+def test_matching_statement_keeps_the_covered_decision_and_is_traced(tmp_path):
+    raw, folder = _claim_with_statement(tmp_path, "On 17 November 2026 the impact was on the left side. It costs 1850 euros.")
+    r = process_claim(raw, POLICIES, folder)
+    assert (r.decision.decision, r.decision.route) == ("covered", "automatic")
+    assert {"ev-audio-transcript", "ev-audio-date", "ev-audio-amount", "ev-audio-side"} <= {e.evidence_id for e in r.store.evidences}
+    entry = next(t for t in r.trace if t["step"] == "audio")
+    assert entry["status"] == "ok" and "ev-audio-date" in entry["output_ids"]
+
+
+def test_contradicting_statement_goes_to_fraud_review_citing_the_audio_evidence(tmp_path):
+    raw, folder = _claim_with_statement(tmp_path, "It happened on 18 November 2026 on the left side.")
+    r = process_claim(raw, POLICIES, folder)
+    d = r.decision
+    assert (d.route, d.fraud_label, d.fraud_score) == ("fraud_review", "high", 0.4)
+    assert "ev-audio-date" in d.citations and invalid_citations(r.store, d.citations) == []
+    assert all("fraud" not in s.lower().replace("indicator", "") for s in d.fraud_signals)
+
+
+def test_missing_transcript_goes_to_a_human(tmp_path):
+    raw, folder = _claim_with_statement(tmp_path, None)
+    r = process_claim(raw, POLICIES, folder)
+    assert (r.decision.decision, r.decision.route) == ("undetermined", "human_review")
+    assert any(e.step == "audio" and e.state.value == "extraction_failed" for e in r.decision.errors)
+
+
+def test_the_portal_helper_finds_the_transcript_and_the_wav(tmp_path):
+    from vericlaim.cases import voice_statement
+    raw, folder = _claim_with_statement(tmp_path, "The impact was on the left side.")
+    case = process_claim(raw, POLICIES, folder).to_json_dict()
+    voice = voice_statement(case, [folder])
+    assert voice["transcript"] == "The impact was on the left side." and voice["engine"] == "transcript"
+    assert voice["path"] == (folder / "statement.wav").resolve()
+    assert voice_statement(case, [tmp_path / "elsewhere"])["path"] is None

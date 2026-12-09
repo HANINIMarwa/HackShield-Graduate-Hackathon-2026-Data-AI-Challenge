@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from vericlaim.cli import DEFAULT_DATA, load_dataset
 from vericlaim.counterfactual import explain
@@ -76,3 +76,24 @@ def photo_files(case: dict[str, Any], roots: list[Path]) -> list[tuple[str, Path
         if path is not None:
             found.append((ev["evidence_id"], path, f"{ev['evidence_id']}: {ev['claim']}"))
     return found
+
+
+def voice_statement(case: dict[str, Any], roots: list[Path]) -> Optional[dict[str, Any]]:
+    """The transcript of the voice statement of a case, the engine that produced it and the audio file if found."""
+    for ev in case["evidence_store"]["evidences"]:
+        if ev["evidence_id"] != "ev-audio-transcript":
+            continue
+        name = (ev.get("source_ref") or "").split("#", 1)[0]
+        path = None
+        for root in roots:
+            base = Path(root).resolve()
+            try:
+                candidate = (base / name).resolve()
+            except (OSError, ValueError):
+                continue
+            if candidate.is_file() and candidate.is_relative_to(base.parent):
+                path = candidate
+                break
+        return {"transcript": ev["attributes"].get("transcript", ""), "engine": ev["attributes"].get("engine", ""),
+                "path": path, "ref": name}
+    return None

@@ -7,7 +7,8 @@ keeps the smallest set of fixes that changes the decision or the route.
 Candidate fixes (they resolve a contradiction between the form and the estimate, nothing else):
 - the estimate is dated on the incident date (when it is dated before it or too long after it);
 - the declared amount equals the estimate amount (when they differ by more than the tolerance);
-- the declared side (or the estimate zone) names the side the photo shows (when they clearly conflict, D41).
+- the declared side (or the estimate zone) names the side the photo shows (when they clearly conflict, D41);
+- the voice statement gives the declared date, the estimate amount, or the side of the other evidences (D42).
 Missing documents, unreadable files and excluded incident types cannot be fixed this way: the sentence says so.
 This text is for the human reviewer; it is not advice for a claimant.
 """
@@ -44,6 +45,13 @@ class Edit:
         """The edit as a conditional clause, naming the evidence."""
         if self.evidence_id == "ev-pdf-estimate-date":
             return f"the estimate were dated {self.new} instead of {self.old} ({self.evidence_id})"
+        if self.evidence_id == "ev-audio-date":
+            return f"the voice statement gave {self.new} instead of {self.old} ({self.evidence_id})"
+        if self.evidence_id == "ev-audio-amount":
+            return (f"the voice statement gave {format_amount(self.new)} EUR instead of "
+                    f"{format_amount(self.old)} EUR ({self.evidence_id})")
+        if self.evidence_id == "ev-audio-side":
+            return f"the voice statement named the side the other evidences show ({', '.join(self.new)}) ({self.evidence_id})"
         if self.evidence_id in ("ev-form-description", "ev-pdf-estimate-zone"):
             what = "declared side" if self.evidence_id == "ev-form-description" else "estimate zone"
             return f"the {what} matched the photo ({', '.join(side for side in _ORDER if side in sides_in(self.new))}) ({self.evidence_id})"
@@ -91,6 +99,20 @@ def _candidates(store: EvidenceStore) -> list[Edit]:
             current = attribute(evs, evidence_id, key)
             if conflicts(photo_sides, sides_in(current)):
                 edits.append(Edit(evidence_id, key, current, wording))
+    said_day = parse_date(attribute(evs, "ev-audio-date", "statement_date"))
+    if said_day and incident and said_day != incident:
+        edits.append(Edit("ev-audio-date", "statement_date", said_day.isoformat(), incident.isoformat()))
+    said_amount = attribute(evs, "ev-audio-amount", "amount_eur")
+    reference = estimated or declared
+    if said_amount and reference and abs(said_amount - reference) / reference > AMOUNT_TOLERANCE:
+        edits.append(Edit("ev-audio-amount", "amount_eur", said_amount, reference))
+    said = frozenset(attribute(evs, "ev-audio-side", "sides") or [])
+    if said:
+        others = [sides_in(attribute(evs, "ev-pdf-estimate-zone", "zone")), sides_in(attribute(evs, "ev-form-description", "description")),
+                  photo_sides]
+        target = next((o for o in others if conflicts(said, o)), None)
+        if target is not None:
+            edits.append(Edit("ev-audio-side", "sides", sorted(said), [side for side in _ORDER if side in target]))
     return edits
 
 

@@ -134,3 +134,48 @@ def test_no_photo_or_silent_sources_add_nothing():
     silent = _with_description(_evidences(0), "Major damage after an alleged overnight incident.")
     assert audit(silent + _photo("damage-left-side.svg")).status == "consistent"  # no declared side to compare
     assert audit(silent + _photo("damage-rear-view.svg")).status == "consistent"  # no damage, nothing declared
+
+
+# ---- voice statement vs form / photo / estimate (D42)
+
+def _audio(text: str, tmp_path) -> list[Evidence]:
+    import wave
+    from vericlaim.extractors.audio import extract_audio
+    wav = tmp_path / "statement.wav"
+    with wave.open(str(wav), "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(16000)
+        f.writeframes(b"\x00\x00" * 100)
+
+    def transcribe(path):
+        return text
+    return extract_audio(wav, transcribe)[0]
+
+
+MATCHING = "On 17 November 2026 the impact was on the left side. The repair costs 1850 euros."
+
+
+def test_matching_statement_is_consistent(tmp_path):
+    result = audit(_evidences(0) + _photo("damage-left-side.svg") + _audio(MATCHING, tmp_path))
+    assert result.status == "consistent" and result.issues == []
+
+
+def test_statement_with_another_side_is_inconsistent(tmp_path):
+    result = audit(_evidences(0) + _photo("damage-left-side.svg") + _audio("The impact was on the right side.", tmp_path))
+    assert result.status == "inconsistent" and len(result.issues) == 2  # vs estimate zone and vs photo (SYN-001 declares a lateral impact, no left/right)
+    assert all("ev-audio-side" in evidence_ids_in(i) for i in result.issues)
+
+
+def test_statement_with_another_date_is_inconsistent(tmp_path):
+    result = audit(_evidences(0) + _audio("It happened on 18 November 2026.", tmp_path))
+    (issue,) = result.issues
+    assert result.status == "inconsistent" and set(evidence_ids_in(issue)) == {"ev-audio-date", "ev-form-incident-date"}
+
+
+def test_statement_with_another_amount_is_inconsistent_only_beyond_15_percent(tmp_path):
+    assert audit(_evidences(0) + _audio("It costs 2000 euros.", tmp_path)).status == "consistent"  # 8% away
+    result = audit(_evidences(0) + _audio("It costs 3000 euros.", tmp_path))
+    assert result.status == "inconsistent" and len(result.issues) == 2  # vs declared and vs estimate
+
+
+def test_statement_that_says_nothing_comparable_adds_nothing(tmp_path):
+    assert audit(_evidences(0) + _audio("I was parking when it happened.", tmp_path)).status == "consistent"

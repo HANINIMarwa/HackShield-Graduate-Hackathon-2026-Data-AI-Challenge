@@ -1,5 +1,6 @@
 """Tests for the Streamlit screens (app/ and src/vericlaim/portal_ui.py), run headless with AppTest."""
 import importlib
+import json
 import os
 import subprocess
 import sys
@@ -151,3 +152,34 @@ def test_claim_page_shows_the_photo_and_its_evidence(db):
     assert not at.exception
     assert len(at.get("image")) == 1
     assert len(_claim_page("CLM-SYN-004", db).get("image")) == 0  # no photo attached
+
+
+def test_claim_page_shows_the_voice_statement(db, tmp_path, monkeypatch):
+    import wave
+    from vericlaim.models import Policy
+    from vericlaim.pipeline import process_claim
+    syn = ROOT / "data" / "synthetic-dataset"
+    folder = tmp_path / "data" / "c1"
+    folder.mkdir(parents=True)
+    with wave.open(str(folder / "statement.wav"), "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(16000)
+        f.writeframes(b"\x00\x00" * 100)
+    (folder / "statement.txt").write_text("The impact was on the left side.", encoding="utf-8")
+    (folder / "repair-estimate.txt").write_text((ROOT / "data" / "sample-claim" / "repair-estimate.txt").read_text(encoding="utf-8"),
+                                                encoding="utf-8")
+    raw = json.loads((syn / "claims.json").read_text(encoding="utf-8"))[0]
+    raw["attachments"] = ["repair-estimate.txt", "statement.wav"]
+    policies = [Policy.model_validate(p) for p in json.loads((syn / "policies.json").read_text(encoding="utf-8"))]
+    result = process_claim(raw, policies, folder)
+    from vericlaim.counterfactual import explain
+    result.counterfactual = explain(result.store, result.decision).to_json_dict()
+    case = result.to_json_dict()
+    portal = importlib.import_module("vericlaim.portal_ui")
+    monkeypatch.setattr(portal, "get_cases", lambda: {case["claim_id"]: case})
+    monkeypatch.setattr(portal, "source_roots", lambda: [folder])
+    at = AppTest.from_file(CLAIM_PAGE, default_timeout=30)
+    at.session_state[SELECTED] = case["claim_id"]
+    at.run()
+    assert not at.exception
+    assert "The impact was on the left side." in _texts(at)
+    assert any(e.type == "subheader" and e.value == "Voice statement" for e in at.main)

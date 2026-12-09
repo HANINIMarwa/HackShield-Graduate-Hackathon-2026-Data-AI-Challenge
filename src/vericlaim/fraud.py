@@ -7,13 +7,14 @@ The decision threshold (0.5) is applied by the arbiter, not here.
 """
 from __future__ import annotations
 
-from vericlaim.consistency import AMOUNT_TOLERANCE, attribute, cross_modal, parse_date
+from vericlaim.consistency import AMOUNT_TOLERANCE, attribute, audio_conflicts, cross_modal, parse_date
 from vericlaim.formatting import format_amount
 from vericlaim.models import Evidence, Fraud
 
 AMOUNT_MISMATCH_WEIGHT = 0.4
 ESTIMATE_BEFORE_INCIDENT_WEIGHT = 0.4
 LATE_ESTIMATE_WEIGHT = 0.2
+AUDIO_CONFLICT_WEIGHT = 0.4  # D42: any clear conflict between the voice statement and the other evidences, counted once
 PHOTO_SIDE_CONFLICT_WEIGHT = 0.4  # D41: only a clear side conflict; "damage declared, none visible" adds nothing
 LATE_ESTIMATE_SIGNAL_DAYS = 30
 
@@ -54,5 +55,10 @@ def score_fraud(evidences: list[Evidence]) -> Fraud:
     if conflicts:
         score += PHOTO_SIDE_CONFLICT_WEIGHT
         signals += [f"Indicator: {text[0].lower()}{text[1:]}" for text in conflicts]
+
+    said = audio_conflicts(evidences)
+    if said:
+        score += AUDIO_CONFLICT_WEIGHT
+        signals += [f"Indicator: {text[0].lower()}{text[1:]}" for text in said]
 
     return Fraud(score=round(min(score, 1.0), 2), signals=signals)

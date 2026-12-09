@@ -33,6 +33,7 @@ class ValidationResult:
     policy: Optional[Policy] = None
     estimate_path: Optional[Path] = None
     photo_paths: list[Path] = field(default_factory=list)
+    audio: list[tuple[str, Path]] = field(default_factory=list)  # (attachment as written, file)
     evidences: list[Evidence] = field(default_factory=list)
     errors: list[ErrorRecord] = field(default_factory=list)
 
@@ -117,4 +118,5 @@ def validate_claim(raw: Any, policies: list[Policy], base_dir: Path) -> Validati
     else:
         result.estimate_path = Path(base_dir) / estimate
     result.photo_paths = [Path(base_dir) / a for a, suffix in suffixes.items() if suffix == ".svg"]
+    result.audio = [(a, Path(base_dir) / a) for a, suffix in suffixes.items() if suffix == ".wav"]
     return result

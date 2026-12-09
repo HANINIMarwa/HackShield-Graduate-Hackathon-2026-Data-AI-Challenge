@@ -12,6 +12,8 @@ Rules (thresholds shared with fraud.py and D13):
 - estimate dated more than 60 days after the incident          -> ambiguous
 - photo vs declared side vs estimate zone (D41): a clear left/right or front/rear conflict -> inconsistent;
   damage declared but no photo shows any (it may be another angle) -> ambiguous
+- voice statement vs form / photo / estimate (D42): another side, another date, or an amount more than 15% away
+  -> inconsistent. A fact the statement does not give is skipped.
 Checks whose evidences are missing are skipped (a missing document is validation's job).
 """
 from __future__ import annotations
@@ -84,6 +86,40 @@ def cross_modal(evidences: list[Evidence]) -> tuple[list[str], list[str]]:
     return hard, soft
 
 
+def audio_conflicts(evidences: list[Evidence]) -> list[str]:
+    """Voice statement versus the form, the photos and the estimate (D42): the hard issues, one sentence each."""
+    if not any(e.evidence_id.startswith("ev-audio-") for e in evidences):
+        return []
+    issues: list[str] = []
+    said = frozenset(attribute(evidences, "ev-audio-side", "sides") or [])
+    if said:
+        description = attribute(evidences, "ev-form-description", "description")
+        zone = attribute(evidences, "ev-pdf-estimate-zone", "zone")
+        damaged = [p for p in _photos(evidences) if p.attributes.get("damaged") is True]
+        sources = [("declared description", "ev-form-description", sides_in(description)),
+                   ("estimate zone", "ev-pdf-estimate-zone", sides_in(zone)),
+                   ("damaged photo", ", ".join(p.evidence_id for p in damaged),
+                    frozenset(s for p in damaged for s in p.attributes.get("sides", [])))]
+        for label, evidence_id, other in sources:
+            for axis in conflicts(said, other):
+                issues.append(f"The voice statement (ev-audio-side: {', '.join(sorted(said))}) names a different {axis} "
+                              f"side than the {label} ({evidence_id}: {', '.join(sorted(other))}).")
+    said_day = parse_date(attribute(evidences, "ev-audio-date", "statement_date"))
+    incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))
+    if said_day and incident and said_day != incident:
+        issues.append(f"The voice statement gives the date {said_day} (ev-audio-date), but the form declares the "
+                      f"incident on {incident} (ev-form-incident-date).")
+    said_amount = attribute(evidences, "ev-audio-amount", "amount_eur")
+    if said_amount:
+        for label, evidence_id, key in (("declared amount", "ev-form-amount", "amount_eur"),
+                                        ("estimate amount", "ev-pdf-estimate-amount", "amount_eur")):
+            other = attribute(evidences, evidence_id, key)
+            if other and abs(said_amount - other) / other > AMOUNT_TOLERANCE:
+                issues.append(f"The voice statement gives {format_amount(said_amount)} EUR (ev-audio-amount), more than "
+                              f"{AMOUNT_TOLERANCE:.0%} away from the {label} {format_amount(other)} EUR ({evidence_id}).")
+    return issues
+
+
 def audit(evidences: list[Evidence]) -> Consistency:
     """Cross-check the form against the repair estimate and return the consistency block."""
     hard: list[str] = []
@@ -114,7 +150,7 @@ def audit(evidences: list[Evidence]) -> Consistency:
             )
 
     cross_hard, cross_soft = cross_modal(evidences)
-    hard += cross_hard
+    hard += cross_hard + audio_conflicts(evidences)
     soft += cross_soft
     status = "inconsistent" if hard else "ambiguous" if soft else "consistent"
     return Consistency(status=status, issues=hard + soft)

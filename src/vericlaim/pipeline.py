@@ -19,6 +19,7 @@ from vericlaim.arbiter import RULES, decide_with_rule
 from vericlaim.consistency import audit
 from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, build_query_v2, clause_evidence, load_clauses
 from vericlaim.evidence_store import build_store, check_decision
+from vericlaim.extractors.audio import extract_audio
 from vericlaim.extractors.estimate import extract_estimate
 from vericlaim.extractors.form import extract_form
 from vericlaim.extractors.vision import extract_photo
@@ -203,7 +204,10 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_pat
                             ErrorState.EXTRACTION_FAILED)
     photo_jobs = [run.start("vision", lambda path=path: extract_photo(path), ([], []), ErrorState.EXTRACTION_FAILED)
                   for path in validation.photo_paths]
-    for name, job in (("form", form_job), ("estimate", est_job), *(("vision", j) for j in photo_jobs)):
+    audio_jobs = [run.start("audio", lambda ref=ref, path=path: extract_audio(path, ref=ref), ([], []),
+                            ErrorState.EXTRACTION_FAILED) for ref, path in validation.audio]
+    for name, job in (("form", form_job), ("estimate", est_job), *(("vision", j) for j in photo_jobs),
+                      *(("audio", j) for j in audio_jobs)):
         if job is not None:
             found, found_errors = run.collect(job)
             evidences += found
