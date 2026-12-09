@@ -43,10 +43,11 @@ Each decision cites the starter-project file it comes from.
 | D33 | Build order in 3 gates: G1 core (4 synthetic cases pass, Thu 08:00), G2 Advanced (feature freeze Thu 15:30), G3 extras. A late item is dropped, never allowed to break the branch | `BRIEF.md` (complete measured chain before coverage), `README.md` |
 | D34 | Ollama (local LLM) is used only in gate G3, to rewrite the settlement letter, with the template letter as fallback; it is never part of the core pipeline or of any decision | AXA email (no API key, local tools), `ARCHITECTURE.md` (coordinator is code) |
 | D35 | Reda's G2 items 1-3 (parallel orchestrator + traces, review portal + claim file, counterfactual) must be done at the Fri 00:00 checkpoint; otherwise items 4-5 (cross-modal consistency, hybrid RAG) are dropped to "future improvements" | `BRIEF.md` (complete measured chain before coverage), D33 |
+| D36 | Validation contract between `validation.py` and the blind arbiter: each problem found by validation is written as one evidence `ev-validation-<slug>` (e.g. `ev-validation-missing-estimate`), `source_type` `form`, confidence 1.0, `attributes.state` = an `ErrorState` value (`invalid_input`, `low_quality`, `extraction_failed` or `needs_human_review`) and `attributes.detail` = a short reason. Rule 1 of the arbiter fires on any such evidence, on an error state passed to `decide(store, errors)`, or on a missing `ev-pdf-estimate-amount` (defence in depth: a claim is never `covered` without an estimate). The arbiter reads these evidences, never the raw files | `ARCHITECTURE.md` (blind arbiter), clause C-03 (missing evidence requires human review) |
 
 ## Pipeline specification
 
-Technical reference for [PIPELINE.md](PIPELINE.md) (the master plan). Decisions D1-D35 above are the source of each rule.
+Technical reference for [PIPELINE.md](PIPELINE.md) (the master plan). Decisions D1-D36 above are the source of each rule.
 
 Level: full Advanced (`BRIEF.md`), built in 3 gates (D33): G1 core, G2 Advanced, G3 extras.
 
