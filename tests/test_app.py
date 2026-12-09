@@ -2,6 +2,7 @@
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -239,3 +240,22 @@ def test_dashboard_without_reports_does_not_crash(monkeypatch, tmp_path):
     at = _dashboard(monkeypatch, tmp_path)
     assert not at.exception
     assert "scripts/evaluate.py" in _texts(at)
+
+
+def test_claim_page_draws_the_ring_of_the_demo_claim(db, monkeypatch):
+    """The ring graph (D44) is shown for CLM-DEMO-RING and not for a claim without a ring."""
+    import streamlit as st
+    monkeypatch.setenv("VERICLAIM_DATA", str(ROOT / "data" / "demo-ring"))
+    st.cache_data.clear()
+    try:
+        at = _claim_page("CLM-DEMO-RING", db)
+        assert not at.exception
+        assert any(e.type == "subheader" and e.value.startswith("Linked past claims") for e in at.main)
+        assert len(at.get("graphviz_chart")) == 2  # the ring and the evidence graph
+        assert [m.value for m in at.metric][:2] == ["undetermined", "fraud_review"]
+        assert not re.search(r"pid:[0-9a-f]{16}", _texts(at))
+    finally:
+        st.cache_data.clear()
+    monkeypatch.delenv("VERICLAIM_DATA")
+    at = _claim_page("CLM-SYN-001", db)
+    assert not any(e.type == "subheader" and e.value.startswith("Linked past claims") for e in at.main)

@@ -149,6 +149,41 @@ function counterfactual(cf) {
   return el("div", { class: "copy canary" }, parts);
 }
 
+/* A ring of linked past claims: claims on a circle, the identifier TYPES they share on the lines. No value is drawn. */
+function ringGraph(net) {
+  const n = net.nodes.length, size = 360, cx = size / 2, cy = size / 2, r = 125;
+  const pos = new Map(net.nodes.map((node, i) => {
+    const a = (2 * Math.PI * i) / n - Math.PI / 2;
+    return [node.id, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }];
+  }));
+  const svg = svgEl("svg", { viewBox: `0 0 ${size} ${size}`, class: "ring-graph", role: "img", "aria-labelledby": "ring-title ring-desc" });
+  const title = svgEl("title", { id: "ring-title" }); title.textContent = "Linked past claims";
+  const desc = svgEl("desc", { id: "ring-desc" });
+  desc.textContent = `${n} claims linked pairwise by shared identifier types. Listed below the drawing.`;
+  svg.append(title, desc);
+  for (const e of net.edges) {
+    const a = pos.get(e.a), b = pos.get(e.b);
+    svg.append(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "ring-edge" }));
+  }
+  for (const node of net.nodes) {
+    const p = pos.get(node.id);
+    const dot = svgEl("circle", { cx: p.x, cy: p.y, r: 9, class: node.focus ? "ring-node focus" : "ring-node" });
+    const label = svgEl("text", { x: p.x, y: p.y + (p.y < cy ? -15 : 24), "text-anchor": "middle", class: "ring-label" });
+    label.textContent = node.id;
+    svg.append(dot, label);
+  }
+  return svg;
+}
+function ringSection(net) {
+  if (!net) return null;
+  return el("div", { class: "ring" },
+    el("h2", { text: "Linked past claims" }),
+    el("p", { class: "muted" }, "Past claims of the insurer linked to this one pairwise by at least two shared identifier types. ",
+      "An indicator, not proof. Identifiers are pseudonymised: only their types are shown. The claim being decided is in red."),
+    el("div", { class: "ring-box" }, ringGraph(net),
+      el("ul", { class: "ring-list" }, net.edges.map((e) => el("li", { text: `${e.a} and ${e.b}: ${e.types.map(human).join(", ")}` })))));
+}
+
 function knownLimits() {
   return el("details", { class: "copy pink" }, el("summary", { text: `Known limits of this prototype (${DATA.known_limits.length})` }),
     el("ul", {}, DATA.known_limits.map((t) => el("li", { text: t }))));
@@ -184,6 +219,7 @@ function renderClaim(id) {
         d.errors && d.errors.length ? el("h3", { style: "margin-top:1.25rem", text: "Error states" }) : null,
         d.errors && d.errors.length ? el("ul", { class: "signals" }, d.errors.map((e) => el("li", { text: `${e.step}: ${e.state}${e.detail ? `, ${e.detail}` : ""}` }))) : null),
       counterfactual(c.counterfactual)),
+    ringSection(c.network),
     el("h2", { text: "Letter draft" }),
     el("p", { class: "muted small", text: "Drafted from the decision and its citations. A person checks and sends it." }),
     el("pre", { class: "letter", text: c.letter }),

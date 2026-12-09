@@ -159,9 +159,11 @@ def _rule_4_fraud_review(store: EvidenceStore, errors: list[ErrorRecord]) -> Opt
             return _result(store, "undetermined", "human_review", ["C-03"] + behind, explanation, errors)
         return None
     behind = [i for text in store.consistency.issues + store.fraud.signals for i in evidence_ids_in(text)]
+    in_issues = {i for text in store.consistency.issues for i in evidence_ids_in(text)}
+    extra = [s for s in store.fraud.signals if not set(evidence_ids_in(s)) <= in_issues]  # an indicator no issue states
     explanation = (f"Fraud indicators need a human check (score {store.fraud.score:.2f}, consistency "
                    f"{store.consistency.status}). Indicators are not proof of fraud. "
-                   + " ".join(store.consistency.issues))
+                   + " ".join(store.consistency.issues + extra))
     return _result(store, "undetermined", "fraud_review", ["C-01", "C-04"] + behind,
                    explanation.strip(), errors)
 

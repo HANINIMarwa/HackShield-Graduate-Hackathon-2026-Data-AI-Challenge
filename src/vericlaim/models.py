@@ -11,7 +11,9 @@ import datetime as dt
 from enum import Enum
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
+
+from vericlaim.pseudonym import is_pseudonym, pseudonymize
 
 EVIDENCE_ID_PATTERN = r"^ev-[a-z0-9-]+$"
 CLAUSE_ID_PATTERN = r"^C-\d{2}$"
@@ -58,6 +60,29 @@ class Incident(BaseModel):
     location: Optional[str] = None
 
 
+class Identifiers(BaseModel):
+    """Identifiers of the claimant side used by the ring check (D44), kept only as pseudonyms.
+
+    A raw value is replaced by its pseudonym as soon as the claim is read, so the model never holds it.
+    """
+
+    phone: Optional[str] = None
+    plate: Optional[str] = None
+    witness: Optional[str] = None
+    bank_account: Optional[str] = None
+    address: Optional[str] = None
+    garage: Optional[str] = None  # context only, never links claims
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _pseudonymise(cls, value: Any, info: ValidationInfo) -> Optional[str]:
+        """Blank -> None; a pseudonym is kept; any other value is hashed."""
+        if value is None or not str(value).strip():
+            return None
+        text = str(value).strip()
+        return text if is_pseudonym(text) else pseudonymize(info.field_name, text)
+
+
 class Claim(BaseModel):
     """An incoming claim file.
 
@@ -73,6 +98,7 @@ class Claim(BaseModel):
     attachments: list[str] = Field(default_factory=list)
     reported_by: Optional[str] = None
     declared_at: Optional[str] = None
+    identifiers: Optional[Identifiers] = Field(default=None, exclude=True, repr=False)  # D44, never dumped
 
     @model_validator(mode="before")
     @classmethod

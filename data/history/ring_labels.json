@@ -1,0 +1,100 @@
+{
+ "note": "Ground truth of the synthetic history (dev data written by the rules author, not independent). The pipeline never reads this file.",
+ "rings": {
+  "RING-A": [
+   "CLM-HIS-0048",
+   "CLM-HIS-0049",
+   "CLM-HIS-0119"
+  ],
+  "RING-B": [
+   "CLM-HIS-0020",
+   "CLM-HIS-0044",
+   "CLM-HIS-0122",
+   "CLM-HIS-0169"
+  ],
+  "RING-C": [
+   "CLM-HIS-0107",
+   "CLM-HIS-0139",
+   "CLM-HIS-0195"
+  ]
+ },
+ "decoys": {
+  "couple": [
+   [
+    "CLM-HIS-0012",
+    "CLM-HIS-0188"
+   ],
+   [
+    "CLM-HIS-0030",
+    "CLM-HIS-0051"
+   ]
+  ],
+  "busy_garage": [
+   "CLM-HIS-0014",
+   "CLM-HIS-0017",
+   "CLM-HIS-0019",
+   "CLM-HIS-0037",
+   "CLM-HIS-0046",
+   "CLM-HIS-0066",
+   "CLM-HIS-0084",
+   "CLM-HIS-0110",
+   "CLM-HIS-0124",
+   "CLM-HIS-0138",
+   "CLM-HIS-0146",
+   "CLM-HIS-0162",
+   "CLM-HIS-0179",
+   "CLM-HIS-0199",
+   "CLM-HIS-0200"
+  ],
+  "single_pairs": [
+   [
+    "CLM-HIS-0013",
+    "CLM-HIS-0189"
+   ],
+   [
+    "CLM-HIS-0009",
+    "CLM-HIS-0027"
+   ],
+   [
+    "CLM-HIS-0076",
+    "CLM-HIS-0191"
+   ],
+   [
+    "CLM-HIS-0174",
+    "CLM-HIS-0197"
+   ],
+   [
+    "CLM-HIS-0163",
+    "CLM-HIS-0172"
+   ],
+   [
+    "CLM-HIS-0054",
+    "CLM-HIS-0105"
+   ],
+   [
+    "CLM-HIS-0010",
+    "CLM-HIS-0171"
+   ],
+   [
+    "CLM-HIS-0001",
+    "CLM-HIS-0109"
+   ]
+  ],
+  "single_trio": [
+   "CLM-HIS-0039",
+   "CLM-HIS-0085",
+   "CLM-HIS-0150"
+  ]
+ },
+ "hard_decoys": {
+  "household": [
+   "CLM-HIS-0052",
+   "CLM-HIS-0089",
+   "CLM-HIS-0101"
+  ]
+ },
+ "demo_claim": {
+  "claim_id": "CLM-DEMO-RING",
+  "ring": "RING-A"
+ }
+}

@@ -109,6 +109,27 @@ the word error rate: `python scripts/generate_statements.py` then `python script
 (mermaid diagrams are drawn as images; sections not written yet are highlighted TODO placeholders; measured tables are
 read from `reports/`). The PDF is git-ignored until the organizers say how to submit it.
 
+## Fraud-ring check
+
+A claim can carry optional identifiers (`phone`, `plate`, `witness`, `bank_account`, `address`, `garage`; see D44). They are
+hashed as soon as the claim is read, then compared with the insurer's 200 synthetic past claims in `data/history/`
+(pseudonyms only). A **ring** is a cluster of at least 3 claims, every pair sharing at least 2 identifier types: it adds
+a fraud *indicator* of 0.5 (`ev-network-ring`, "indicator, not proof") and the claim goes to `fraud_review`. A shared
+garage or a single shared identifier is context only. The pitch claim `CLM-DEMO-RING` (declared right side, photo
+left, voice with another day, same phone and bank account as 3 past claims):
+
+```bash
+python -m vericlaim.cli --data data/demo-ring --all --explain
+python scripts/evaluate_rings.py                       # dev ring precision and recall -> reports/ring_metrics.json
+python scripts/export_neo4j.py                         # optional Neo4j Browser view -> reports/fraud_ring.cypher
+python scripts/generate_history.py                     # rebuild data/history and data/demo-ring (seed 42)
+```
+
+The portal shows the demo claim with `VERICLAIM_DATA=data/demo-ring streamlit run app/streamlit_app.py` (Windows
+PowerShell: `$env:VERICLAIM_DATA="data/demo-ring"` first); the claim page draws the ring. The history numbers are dev
+numbers written by the rules author (`reports/ring_metrics.json`: precision 76.9 %, recall 100 %, 3 false positives
+from one household decoy), not an independent result. Limits: `docs/decisions.md`, "Known limits".
+
 ## Architecture
 
 The pipeline is a fixed graph written in plain Python; no language model decides which step runs. Specialist steps
@@ -142,7 +163,7 @@ are in [docs/decisions.md](docs/decisions.md).
 
 | Path | Content |
 | --- | --- |
-| `src/vericlaim/` | the pipeline: `validation`, `extractors/` (form, estimate), `contract_rag`, `consistency`, `fraud`, `evidence_store`, `arbiter`, `counterfactual`, `pipeline`, `cli`; the portal: `portal_ui`, `evidence_graph`, `review_store`, `cases` |
+| `src/vericlaim/` | the pipeline: `validation`, `extractors/` (form, estimate), `network` and `pseudonym` (fraud rings), `contract_rag`, `consistency`, `fraud`, `evidence_store`, `arbiter`, `counterfactual`, `pipeline`, `cli`; the portal: `portal_ui`, `evidence_graph`, `review_store`, `cases` |
 | `app/` | the Streamlit pages (`streamlit_app.py`, `pages/claim_file.py`) |
 | `tests/` | pytest tests, including end-to-end tests |
 | `results/` | decisions written by the CLI |

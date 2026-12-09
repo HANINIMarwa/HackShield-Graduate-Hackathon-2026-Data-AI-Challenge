@@ -91,3 +91,19 @@ def test_disclaimer_is_on_every_screen():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     assert "Prototype, not a real insurance decision" in html  # one band, outside the screens, always visible
     assert "innerHTML" not in js  # claim text is inserted as text, never as HTML
+
+
+def test_demo_ring_claim_is_exported_with_its_ring_and_no_identifier(exported):
+    _, data = exported
+    claim = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")
+    assert (claim["decision"]["decision"], claim["decision"]["route"]) == ("undetermined", "fraud_review")
+    net = claim["network"]
+    assert len(net["nodes"]) == 4 and len(net["edges"]) == 6 and [n["id"] for n in net["nodes"] if n["focus"]] == ["CLM-DEMO-RING"]
+    assert all(e["types"] == ["bank_account", "phone"] for e in net["edges"])
+    assert not re.search(r"pid:[0-9a-f]{16}", json.dumps(data))
+    assert all(c["network"] is None for c in data["claims"] if c["claim_id"].startswith("CLM-SYN-"))
+
+
+def test_page_draws_the_ring_from_the_exported_network_only():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "function ringGraph" in js and "c.network" in js and "not proof" in js

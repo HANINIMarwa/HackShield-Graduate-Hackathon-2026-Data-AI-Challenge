@@ -661,6 +661,7 @@ window.VERICLAIM_DATA = {
      }
     ]
    },
+   "network": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-policy-deductible: Policy POL-SYN-AUTO-001 has a deductible of 300 EUR.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -1139,6 +1140,7 @@ window.VERICLAIM_DATA = {
      }
     ]
    },
+   "network": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-missing-estimate: Validation problem (needs_human_review): repair estimate missing (no .txt or .pdf attachment)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -1920,6 +1922,7 @@ window.VERICLAIM_DATA = {
      }
     ]
    },
+   "network": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-form-amount: The declared estimated amount is 9800 EUR.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-pdf-estimate-date: The repair estimate is dated 2026-11-18.\n- ev-form-incident-date: The declared incident date is 2026-11-25.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -2481,6 +2484,7 @@ window.VERICLAIM_DATA = {
      }
     ]
    },
+   "network": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-type: The declared incident type is 'mechanical_failure'.\n- ev-policy-coverage: Policy POL-SYN-AUTO-004 covers: third_party_liability.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
@@ -2706,24 +2710,24 @@ window.VERICLAIM_DATA = {
     }
    },
    "timings_ms": {
-    "validation": 0.532,
-    "form": 0.087,
-    "estimate": 1.369,
-    "vision": 1.288,
-    "rag": 0.091,
-    "consistency": 0.112,
-    "fraud": 0.111,
+    "validation": 0.584,
+    "form": 0.092,
+    "estimate": 0.5,
+    "vision": 1.141,
+    "rag": 0.1,
+    "consistency": 0.119,
+    "fraud": 0.095,
     "store": 0.062,
-    "arbiter": 0.097,
-    "citation_check": 0.053,
+    "arbiter": 0.101,
+    "citation_check": 0.05,
     "rag_check": 0.507,
-    "total": 3.7
+    "total": 3.824
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.532,
+     "duration_ms": 0.584,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -2733,7 +2737,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.087,
+     "duration_ms": 0.092,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -2745,7 +2749,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 1.369,
+     "duration_ms": 0.5,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -2757,7 +2761,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.714,
+     "duration_ms": 1.325,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -2767,7 +2771,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.93,
+     "duration_ms": 0.892,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -2777,7 +2781,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.288,
+     "duration_ms": 1.141,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -2787,7 +2791,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.091,
+     "duration_ms": 0.1,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -2795,7 +2799,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.112,
+     "duration_ms": 0.119,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -2803,7 +2807,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.111,
+     "duration_ms": 0.095,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -2819,7 +2823,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.097,
+     "duration_ms": 0.101,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -2830,7 +2834,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.053,
+     "duration_ms": 0.05,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -3004,7 +3008,1183 @@ window.VERICLAIM_DATA = {
      }
     ]
    },
+   "network": null,
    "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-unknown-policy: Validation problem (invalid_input): policy 'POL-SYN-001' not found\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+  },
+  {
+   "claim_id": "CLM-DEMO-RING",
+   "disclaimer": "Prototype, not a real insurance decision.",
+   "decision": {
+    "claim_id": "CLM-DEMO-RING",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.9,
+    "fraud_label": "high",
+    "fraud_signals": [
+     "Indicator: damage seen in the photo (ev-photo-left-side: front, left, side) is on a different lateral side than the declared description (ev-form-description: right, side).",
+     "Indicator: this claim and 3 past claims are linked pairwise by at least 2 shared identifier types (bank_account, phone) (ev-network-ring). Indicator, not proof."
+    ],
+    "eligible_amount_eur": null,
+    "citations": [
+     "C-01",
+     "C-04",
+     "ev-photo-left-side",
+     "ev-form-description",
+     "ev-audio-side",
+     "ev-audio-date",
+     "ev-form-incident-date",
+     "ev-network-ring"
+    ],
+    "confidence": 0.8,
+    "needs_human_review": true,
+    "explanation": "Fraud indicators need a human check (score 0.90, consistency inconsistent). Indicators are not proof of fraud. Damage seen in the photo (ev-photo-left-side: front, left, side) is on a different lateral side than the declared description (ev-form-description: right, side). The voice statement (ev-audio-side: left, side) names a different lateral side than the declared description (ev-form-description: right, side). The voice statement gives the date 2026-11-19 (ev-audio-date), but the form declares the incident on 2026-11-17 (ev-form-incident-date). Indicator: this claim and 3 past claims are linked pairwise by at least 2 shared identifier types (bank_account, phone) (ev-network-ring). Indicator, not proof.",
+    "errors": []
+   },
+   "rule": {
+    "id": 4,
+    "name": "contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)"
+   },
+   "evidence_store": {
+    "claim_id": "CLM-DEMO-RING",
+    "domain": "auto",
+    "evidences": [
+     {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/CLM-DEMO-RING/incident/date",
+      "claim": "The declared incident date is 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_date": "2026-11-17"
+      }
+     },
+     {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/CLM-DEMO-RING/incident/type",
+      "claim": "The declared incident type is 'collision'.",
+      "confidence": 1.0,
+      "attributes": {
+       "incident_type": "collision"
+      }
+     },
+     {
+      "evidence_id": "ev-form-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/CLM-DEMO-RING/estimated_amount_eur",
+      "claim": "The declared estimated amount is 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "amount_eur": 1850.0
+      }
+     },
+     {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#/CLM-DEMO-RING/incident/description",
+      "claim": "The claimant describes the incident as: \"Impact on the right side while parking.\"",
+      "confidence": 1.0,
+      "attributes": {
+       "description": "Impact on the right side while parking."
+      }
+     },
+     {
+      "evidence_id": "ev-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/effective_from..effective_to",
+      "claim": "Policy POL-SYN-AUTO-001 is effective from 2026-01-01 to 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+       "policy_id": "POL-SYN-AUTO-001",
+       "effective_from": "2026-01-01",
+       "effective_to": "2026-12-31"
+      }
+     },
+     {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/coverage",
+      "claim": "Policy POL-SYN-AUTO-001 covers: collision_damage, theft, glass.",
+      "confidence": 1.0,
+      "attributes": {
+       "coverage": [
+        "collision_damage",
+        "theft",
+        "glass"
+       ]
+      }
+     },
+     {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#/POL-SYN-AUTO-001/deductible_eur",
+      "claim": "Policy POL-SYN-AUTO-001 has a deductible of 300 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+       "deductible_eur": 300.0
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "The repair estimate states a total amount of 1850 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+       "amount_eur": 1850
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "The repair estimate is dated 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+       "estimate_date": "2026-11-18"
+      }
+     },
+     {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "The repair estimate covers: aile avant gauche et portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+       "zone": "aile avant gauche et portiere avant gauche"
+      }
+     },
+     {
+      "evidence_id": "ev-network-ring",
+      "source_type": "form",
+      "source_ref": "history-db#ring",
+      "claim": "This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.",
+      "confidence": 1.0,
+      "attributes": {
+       "modality": "network",
+       "size": 4,
+       "claim_ids": [
+        "CLM-DEMO-RING",
+        "CLM-HIS-0048",
+        "CLM-HIS-0049",
+        "CLM-HIS-0119"
+       ],
+       "pairs": [
+        {
+         "a": "CLM-DEMO-RING",
+         "b": "CLM-HIS-0048",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        },
+        {
+         "a": "CLM-DEMO-RING",
+         "b": "CLM-HIS-0049",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        },
+        {
+         "a": "CLM-DEMO-RING",
+         "b": "CLM-HIS-0119",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        },
+        {
+         "a": "CLM-HIS-0048",
+         "b": "CLM-HIS-0049",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        },
+        {
+         "a": "CLM-HIS-0048",
+         "b": "CLM-HIS-0119",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        },
+        {
+         "a": "CLM-HIS-0049",
+         "b": "CLM-HIS-0119",
+         "types": [
+          "bank_account",
+          "phone"
+         ]
+        }
+       ],
+       "shared_types": [
+        "bank_account",
+        "phone"
+       ],
+       "min_shared_types": 2
+      }
+     },
+     {
+      "evidence_id": "ev-network-context",
+      "source_type": "form",
+      "source_ref": "history-db#context",
+      "claim": "Context only, no fraud score: phone shared with 3 past claim(s); bank account shared with 3 past claim(s).",
+      "confidence": 1.0,
+      "attributes": {
+       "modality": "network",
+       "links": {
+        "phone": 3,
+        "bank_account": 3
+       }
+      }
+     },
+     {
+      "evidence_id": "ev-photo-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#damage",
+      "claim": "The photo damage-left-side.svg shows moderate damage (front/left/side).",
+      "confidence": 0.9,
+      "attributes": {
+       "damaged": true,
+       "severity": "moderate",
+       "sides": [
+        "front",
+        "left",
+        "side"
+       ],
+       "damage_ratio": 0.07
+      }
+     },
+     {
+      "evidence_id": "ev-audio-transcript",
+      "source_type": "audio",
+      "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+      "claim": "The voice statement says: \"On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.\"",
+      "confidence": 0.8,
+      "attributes": {
+       "transcript": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+       "engine": "transcript"
+      }
+     },
+     {
+      "evidence_id": "ev-audio-date",
+      "source_type": "audio",
+      "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+      "claim": "The voice statement gives the date 2026-11-19.",
+      "confidence": 0.8,
+      "attributes": {
+       "statement_date": "2026-11-19",
+       "year_reliable": true
+      }
+     },
+     {
+      "evidence_id": "ev-audio-amount",
+      "source_type": "audio",
+      "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+      "claim": "The voice statement gives the amount 1850 EUR.",
+      "confidence": 0.8,
+      "attributes": {
+       "amount_eur": 1850
+      }
+     },
+     {
+      "evidence_id": "ev-audio-side",
+      "source_type": "audio",
+      "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+      "claim": "The voice statement names the side: left, side.",
+      "confidence": 0.8,
+      "attributes": {
+       "sides": [
+        "left",
+        "side"
+       ]
+      }
+     },
+     {
+      "evidence_id": "ev-clause-c-01",
+      "source_type": "contract",
+      "source_ref": "contracts/auto-policy-synthetic.md#C-01",
+      "claim": "Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-01",
+       "selected_by": "rule:contract_load"
+      }
+     },
+     {
+      "evidence_id": "ev-clause-c-02",
+      "source_type": "contract",
+      "source_ref": "contracts/auto-policy-synthetic.md#C-02",
+      "claim": "Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-02",
+       "selected_by": "rule:contract_load"
+      }
+     },
+     {
+      "evidence_id": "ev-clause-c-03",
+      "source_type": "contract",
+      "source_ref": "contracts/auto-policy-synthetic.md#C-03",
+      "claim": "Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-03",
+       "selected_by": "rule:contract_load"
+      }
+     },
+     {
+      "evidence_id": "ev-clause-c-04",
+      "source_type": "contract",
+      "source_ref": "contracts/auto-policy-synthetic.md#C-04",
+      "claim": "Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-04",
+       "selected_by": "rule:contract_load"
+      }
+     },
+     {
+      "evidence_id": "ev-clause-c-05",
+      "source_type": "contract",
+      "source_ref": "contracts/auto-policy-synthetic.md#C-05",
+      "claim": "Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+       "clause_id": "C-05",
+       "selected_by": "rule:contract_load"
+      }
+     }
+    ],
+    "fraud": {
+     "score": 0.9,
+     "signals": [
+      "Indicator: damage seen in the photo (ev-photo-left-side: front, left, side) is on a different lateral side than the declared description (ev-form-description: right, side).",
+      "Indicator: this claim and 3 past claims are linked pairwise by at least 2 shared identifier types (bank_account, phone) (ev-network-ring). Indicator, not proof."
+     ]
+    },
+    "consistency": {
+     "status": "inconsistent",
+     "issues": [
+      "Damage seen in the photo (ev-photo-left-side: front, left, side) is on a different lateral side than the declared description (ev-form-description: right, side).",
+      "The voice statement (ev-audio-side: left, side) names a different lateral side than the declared description (ev-form-description: right, side).",
+      "The voice statement gives the date 2026-11-19 (ev-audio-date), but the form declares the incident on 2026-11-17 (ev-form-incident-date)."
+     ]
+    }
+   },
+   "timings_ms": {
+    "validation": 0.5,
+    "form": 0.151,
+    "estimate": 0.419,
+    "network": 3.699,
+    "vision": 0.746,
+    "audio": 0.977,
+    "rag": 0.167,
+    "consistency": 0.158,
+    "fraud": 0.117,
+    "store": 0.086,
+    "arbiter": 0.168,
+    "citation_check": 0.057,
+    "rag_check": 1.099,
+    "total": 8.413
+   },
+   "trace": [
+    {
+     "step": "validation",
+     "status": "ok",
+     "duration_ms": 0.5,
+     "output_ids": [],
+     "summary": "0 problem(s)",
+     "error": null
+    },
+    {
+     "step": "form",
+     "status": "ok",
+     "duration_ms": 0.151,
+     "output_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-amount",
+      "ev-form-description",
+      "ev-policy-period",
+      "ev-policy-coverage",
+      "ev-policy-deductible"
+     ],
+     "summary": "0 error(s)",
+     "error": null
+    },
+    {
+     "step": "estimate",
+     "status": "ok",
+     "duration_ms": 0.419,
+     "output_ids": [
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date",
+      "ev-pdf-estimate-zone"
+     ],
+     "summary": "0 error(s)",
+     "error": null
+    },
+    {
+     "step": "network",
+     "status": "ok",
+     "duration_ms": 3.699,
+     "output_ids": [
+      "ev-network-ring",
+      "ev-network-context"
+     ],
+     "summary": "0 error(s)",
+     "error": null
+    },
+    {
+     "step": "vision",
+     "status": "ok",
+     "duration_ms": 0.746,
+     "output_ids": [
+      "ev-photo-left-side"
+     ],
+     "summary": "0 error(s)",
+     "error": null
+    },
+    {
+     "step": "audio",
+     "status": "ok",
+     "duration_ms": 0.977,
+     "output_ids": [
+      "ev-audio-transcript",
+      "ev-audio-date",
+      "ev-audio-amount",
+      "ev-audio-side"
+     ],
+     "summary": "0 error(s)",
+     "error": null
+    },
+    {
+     "step": "rag",
+     "status": "ok",
+     "duration_ms": 0.167,
+     "output_ids": [],
+     "summary": "5 clauses loaded",
+     "error": null
+    },
+    {
+     "step": "consistency",
+     "status": "ok",
+     "duration_ms": 0.158,
+     "output_ids": [],
+     "summary": "inconsistent, 3 issue(s)",
+     "error": null
+    },
+    {
+     "step": "fraud",
+     "status": "ok",
+     "duration_ms": 0.117,
+     "output_ids": [],
+     "summary": "score 0.9, 2 indicator(s)",
+     "error": null
+    },
+    {
+     "step": "store",
+     "status": "ok",
+     "duration_ms": 0.086,
+     "output_ids": [],
+     "summary": "22 evidences",
+     "error": null
+    },
+    {
+     "step": "arbiter",
+     "status": "ok",
+     "duration_ms": 0.168,
+     "output_ids": [
+      "C-01",
+      "C-04",
+      "ev-photo-left-side",
+      "ev-form-description",
+      "ev-audio-side",
+      "ev-audio-date",
+      "ev-form-incident-date",
+      "ev-network-ring"
+     ],
+     "summary": "undetermined/fraud_review by rule 4",
+     "error": null
+    },
+    {
+     "step": "citation_check",
+     "status": "ok",
+     "duration_ms": 0.057,
+     "output_ids": [],
+     "summary": "ok",
+     "error": null
+    },
+    {
+     "step": "rag_check",
+     "status": "ok",
+     "duration_ms": 1.099,
+     "output_ids": [],
+     "summary": "v1 agrees: False; v2 agrees: True",
+     "error": null
+    }
+   ],
+   "rag": {
+    "query": "collision Impact on the right side while parking.",
+    "bm25_top3": [
+     "C-01",
+     "C-02",
+     "C-05"
+    ],
+    "rule_clauses": [
+     "C-01",
+     "C-04"
+    ],
+    "recall": 0.5,
+    "agrees": false,
+    "v2": {
+     "query": "collision Damage seen in the photo (: front, left, side) is on a different lateral side than the declared description (: right, side). The voice statement (: left, side) names a different lateral side than the declared description (: right, side). The voice statement gives the date 2026-11-19 (), but the form declares the incident on 2026-11-17 ().",
+     "bm25_top3": [
+      "C-04",
+      "C-01",
+      "C-05"
+     ],
+     "rule_clauses": [
+      "C-01",
+      "C-04"
+     ],
+     "recall": 1.0,
+     "agrees": true
+    }
+   },
+   "rag_agrees_with_rules": false,
+   "rag_v2_agrees_with_rules": true,
+   "result_file": "results/CLM-DEMO-RING.json",
+   "counterfactual": {
+    "changed": false,
+    "edits": [],
+    "new_decision": null,
+    "single_edit_effects": [
+     {
+      "edit": {
+       "evidence_id": "ev-form-description",
+       "attribute": "description",
+       "old": "Impact on the right side while parking.",
+       "new": "Damage on the front left"
+      },
+      "fraud_score_before": 0.9,
+      "fraud_score_after": 0.5,
+      "route_after": "fraud_review",
+      "changes_route": false
+     },
+     {
+      "edit": {
+       "evidence_id": "ev-audio-date",
+       "attribute": "statement_date",
+       "old": "2026-11-19",
+       "new": "2026-11-17"
+      },
+      "fraud_score_before": 0.9,
+      "fraud_score_after": 0.9,
+      "route_after": "fraud_review",
+      "changes_route": false
+     },
+     {
+      "edit": {
+       "evidence_id": "ev-audio-side",
+       "attribute": "sides",
+       "old": [
+        "left",
+        "side"
+       ],
+       "new": [
+        "right"
+       ]
+      },
+      "fraud_score_before": 0.9,
+      "fraud_score_after": 0.9,
+      "route_after": "fraud_review",
+      "changes_route": false
+     }
+    ],
+    "sentence": "No small change of the evidences would change the decision (undetermined, fraud_review). The remaining doubt is not a form-versus-estimate contradiction."
+   },
+   "graph": {
+    "nodes": [
+     {
+      "id": "decision",
+      "kind": "decision",
+      "label": "undetermined / fraud_review",
+      "detail": "Fraud indicators need a human check (score 0.90, consistency inconsistent). Indicators are not proof of fraud. Damage seen in the photo (ev-photo-left-side: front, left, side) is on a different lateral side than the declared description (ev-form-description: right, side). The voice statement (ev-audio-side: left, side) names a different lateral side than the declared description (ev-form-description: right, side). The voice statement gives the date 2026-11-19 (ev-audio-date), but the form declares the incident on 2026-11-17 (ev-form-incident-date). Indicator: this claim and 3 past claims are linked pairwise by at least 2 shared identifier types (bank_account, phone) (ev-network-ring). Indicator, not proof."
+     },
+     {
+      "id": "rule",
+      "kind": "rule",
+      "label": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "detail": "contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)"
+     },
+     {
+      "id": "C-01",
+      "kind": "clause",
+      "label": "C-01",
+      "detail": "Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "source_type": "contract",
+      "confidence": 1.0
+     },
+     {
+      "id": "src:C-01",
+      "kind": "source",
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "contracts/auto-policy-synthetic.md#C-01"
+      },
+      "label": "contracts/auto-policy-synthetic.md#C-01",
+      "detail": ""
+     },
+     {
+      "id": "C-04",
+      "kind": "clause",
+      "label": "C-04",
+      "detail": "Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "source_type": "contract",
+      "confidence": 1.0
+     },
+     {
+      "id": "src:C-04",
+      "kind": "source",
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "contracts/auto-policy-synthetic.md#C-04"
+      },
+      "label": "contracts/auto-policy-synthetic.md#C-04",
+      "detail": ""
+     },
+     {
+      "id": "ev-photo-left-side",
+      "kind": "evidence",
+      "label": "ev-photo-left-side",
+      "detail": "The photo damage-left-side.svg shows moderate damage (front/left/side).",
+      "source_type": "image",
+      "confidence": 0.9
+     },
+     {
+      "id": "src:ev-photo-left-side",
+      "kind": "source",
+      "source": {
+       "found": true,
+       "ref": "damage-left-side.svg#damage",
+       "file": "damage-left-side.svg",
+       "line_no": 12,
+       "text": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
+      },
+      "label": "damage-left-side.svg line 12",
+      "detail": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
+     },
+     {
+      "id": "ev-form-description",
+      "kind": "evidence",
+      "label": "ev-form-description",
+      "detail": "The claimant describes the incident as: \"Impact on the right side while parking.\"",
+      "source_type": "form",
+      "confidence": 1.0
+     },
+     {
+      "id": "src:ev-form-description",
+      "kind": "source",
+      "source": {
+       "found": true,
+       "ref": "claims.json#/CLM-DEMO-RING/incident/description",
+       "file": "claims.json",
+       "line_no": 8,
+       "text": "\"description\": \"Impact on the right side while parking.\""
+      },
+      "label": "claims.json line 8",
+      "detail": "\"description\": \"Impact on the right side while parking.\""
+     },
+     {
+      "id": "ev-audio-side",
+      "kind": "evidence",
+      "label": "ev-audio-side",
+      "detail": "The voice statement names the side: left, side.",
+      "source_type": "audio",
+      "confidence": 0.8
+     },
+     {
+      "id": "src:ev-audio-side",
+      "kind": "source",
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+      },
+      "label": "CLM-DEMO-RING/statement.wav#transcript",
+      "detail": ""
+     },
+     {
+      "id": "ev-audio-date",
+      "kind": "evidence",
+      "label": "ev-audio-date",
+      "detail": "The voice statement gives the date 2026-11-19.",
+      "source_type": "audio",
+      "confidence": 0.8
+     },
+     {
+      "id": "src:ev-audio-date",
+      "kind": "source",
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+      },
+      "label": "CLM-DEMO-RING/statement.wav#transcript",
+      "detail": ""
+     },
+     {
+      "id": "ev-form-incident-date",
+      "kind": "evidence",
+      "label": "ev-form-incident-date",
+      "detail": "The declared incident date is 2026-11-17.",
+      "source_type": "form",
+      "confidence": 1.0
+     },
+     {
+      "id": "src:ev-form-incident-date",
+      "kind": "source",
+      "source": {
+       "found": true,
+       "ref": "claims.json#/CLM-DEMO-RING/incident/date",
+       "file": "claims.json",
+       "line_no": 6,
+       "text": "\"date\": \"2026-11-17\","
+      },
+      "label": "claims.json line 6",
+      "detail": "\"date\": \"2026-11-17\","
+     },
+     {
+      "id": "ev-network-ring",
+      "kind": "evidence",
+      "label": "ev-network-ring",
+      "detail": "This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.",
+      "source_type": "form",
+      "confidence": 1.0
+     },
+     {
+      "id": "src:ev-network-ring",
+      "kind": "source",
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "history-db#ring"
+      },
+      "label": "history-db#ring",
+      "detail": ""
+     }
+    ],
+    "edges": [
+     {
+      "from": "decision",
+      "to": "rule"
+     },
+     {
+      "from": "rule",
+      "to": "C-01"
+     },
+     {
+      "from": "C-01",
+      "to": "src:C-01"
+     },
+     {
+      "from": "rule",
+      "to": "C-04"
+     },
+     {
+      "from": "C-04",
+      "to": "src:C-04"
+     },
+     {
+      "from": "rule",
+      "to": "ev-photo-left-side"
+     },
+     {
+      "from": "ev-photo-left-side",
+      "to": "src:ev-photo-left-side"
+     },
+     {
+      "from": "rule",
+      "to": "ev-form-description"
+     },
+     {
+      "from": "ev-form-description",
+      "to": "src:ev-form-description"
+     },
+     {
+      "from": "rule",
+      "to": "ev-audio-side"
+     },
+     {
+      "from": "ev-audio-side",
+      "to": "src:ev-audio-side"
+     },
+     {
+      "from": "rule",
+      "to": "ev-audio-date"
+     },
+     {
+      "from": "ev-audio-date",
+      "to": "src:ev-audio-date"
+     },
+     {
+      "from": "rule",
+      "to": "ev-form-incident-date"
+     },
+     {
+      "from": "ev-form-incident-date",
+      "to": "src:ev-form-incident-date"
+     },
+     {
+      "from": "rule",
+      "to": "ev-network-ring"
+     },
+     {
+      "from": "ev-network-ring",
+      "to": "src:ev-network-ring"
+     }
+    ],
+    "chains": [
+     {
+      "citation": "C-01",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-clause-c-01",
+       "source_type": "contract",
+       "source_ref": "contracts/auto-policy-synthetic.md#C-01",
+       "claim": "Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-01",
+        "selected_by": "rule:contract_load"
+       }
+      },
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "contracts/auto-policy-synthetic.md#C-01"
+      }
+     },
+     {
+      "citation": "C-04",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-clause-c-04",
+       "source_type": "contract",
+       "source_ref": "contracts/auto-policy-synthetic.md#C-04",
+       "claim": "Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+       "confidence": 1.0,
+       "attributes": {
+        "clause_id": "C-04",
+        "selected_by": "rule:contract_load"
+       }
+      },
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "contracts/auto-policy-synthetic.md#C-04"
+      }
+     },
+     {
+      "citation": "ev-photo-left-side",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-photo-left-side",
+       "source_type": "image",
+       "source_ref": "damage-left-side.svg#damage",
+       "claim": "The photo damage-left-side.svg shows moderate damage (front/left/side).",
+       "confidence": 0.9,
+       "attributes": {
+        "damaged": true,
+        "severity": "moderate",
+        "sides": [
+         "front",
+         "left",
+         "side"
+        ],
+        "damage_ratio": 0.07
+       }
+      },
+      "source": {
+       "found": true,
+       "ref": "damage-left-side.svg#damage",
+       "file": "damage-left-side.svg",
+       "line_no": 12,
+       "text": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
+      }
+     },
+     {
+      "citation": "ev-form-description",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-form-description",
+       "source_type": "form",
+       "source_ref": "claims.json#/CLM-DEMO-RING/incident/description",
+       "claim": "The claimant describes the incident as: \"Impact on the right side while parking.\"",
+       "confidence": 1.0,
+       "attributes": {
+        "description": "Impact on the right side while parking."
+       }
+      },
+      "source": {
+       "found": true,
+       "ref": "claims.json#/CLM-DEMO-RING/incident/description",
+       "file": "claims.json",
+       "line_no": 8,
+       "text": "\"description\": \"Impact on the right side while parking.\""
+      }
+     },
+     {
+      "citation": "ev-audio-side",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-audio-side",
+       "source_type": "audio",
+       "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "claim": "The voice statement names the side: left, side.",
+       "confidence": 0.8,
+       "attributes": {
+        "sides": [
+         "left",
+         "side"
+        ]
+       }
+      },
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+      }
+     },
+     {
+      "citation": "ev-audio-date",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-audio-date",
+       "source_type": "audio",
+       "source_ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "claim": "The voice statement gives the date 2026-11-19.",
+       "confidence": 0.8,
+       "attributes": {
+        "statement_date": "2026-11-19",
+        "year_reliable": true
+       }
+      },
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+      }
+     },
+     {
+      "citation": "ev-form-incident-date",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-form-incident-date",
+       "source_type": "form",
+       "source_ref": "claims.json#/CLM-DEMO-RING/incident/date",
+       "claim": "The declared incident date is 2026-11-17.",
+       "confidence": 1.0,
+       "attributes": {
+        "incident_date": "2026-11-17"
+       }
+      },
+      "source": {
+       "found": true,
+       "ref": "claims.json#/CLM-DEMO-RING/incident/date",
+       "file": "claims.json",
+       "line_no": 6,
+       "text": "\"date\": \"2026-11-17\","
+      }
+     },
+     {
+      "citation": "ev-network-ring",
+      "decision": "undetermined / fraud_review",
+      "rule": "Rule 4: contradictions or fraud indicators need a human (clause C-04); ambiguous evidences go to human review (C-03)",
+      "evidence": {
+       "evidence_id": "ev-network-ring",
+       "source_type": "form",
+       "source_ref": "history-db#ring",
+       "claim": "This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.",
+       "confidence": 1.0,
+       "attributes": {
+        "modality": "network",
+        "size": 4,
+        "claim_ids": [
+         "CLM-DEMO-RING",
+         "CLM-HIS-0048",
+         "CLM-HIS-0049",
+         "CLM-HIS-0119"
+        ],
+        "pairs": [
+         {
+          "a": "CLM-DEMO-RING",
+          "b": "CLM-HIS-0048",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         },
+         {
+          "a": "CLM-DEMO-RING",
+          "b": "CLM-HIS-0049",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         },
+         {
+          "a": "CLM-DEMO-RING",
+          "b": "CLM-HIS-0119",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         },
+         {
+          "a": "CLM-HIS-0048",
+          "b": "CLM-HIS-0049",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         },
+         {
+          "a": "CLM-HIS-0048",
+          "b": "CLM-HIS-0119",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         },
+         {
+          "a": "CLM-HIS-0049",
+          "b": "CLM-HIS-0119",
+          "types": [
+           "bank_account",
+           "phone"
+          ]
+         }
+        ],
+        "shared_types": [
+         "bank_account",
+         "phone"
+        ],
+        "min_shared_types": 2
+       }
+      },
+      "source": {
+       "found": false,
+       "file": null,
+       "line_no": null,
+       "text": null,
+       "ref": "history-db#ring"
+      }
+     }
+    ]
+   },
+   "network": {
+    "nodes": [
+     {
+      "id": "CLM-DEMO-RING",
+      "focus": true
+     },
+     {
+      "id": "CLM-HIS-0048",
+      "focus": false
+     },
+     {
+      "id": "CLM-HIS-0049",
+      "focus": false
+     },
+     {
+      "id": "CLM-HIS-0119",
+      "focus": false
+     }
+    ],
+    "edges": [
+     {
+      "a": "CLM-DEMO-RING",
+      "b": "CLM-HIS-0048",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     },
+     {
+      "a": "CLM-DEMO-RING",
+      "b": "CLM-HIS-0049",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     },
+     {
+      "a": "CLM-DEMO-RING",
+      "b": "CLM-HIS-0119",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     },
+     {
+      "a": "CLM-HIS-0048",
+      "b": "CLM-HIS-0049",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     },
+     {
+      "a": "CLM-HIS-0048",
+      "b": "CLM-HIS-0119",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     },
+     {
+      "a": "CLM-HIS-0049",
+      "b": "CLM-HIS-0119",
+      "types": [
+       "bank_account",
+       "phone"
+      ]
+     }
+    ]
+   },
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-photo-left-side: The photo damage-left-side.svg shows moderate damage (front/left/side).\n- ev-form-description: The claimant describes the incident as: \"Impact on the right side while parking.\"\n- ev-audio-side: The voice statement names the side: left, side.\n- ev-audio-date: The voice statement gives the date 2026-11-19.\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-network-ring: This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   }
  ],
  "metrics": {

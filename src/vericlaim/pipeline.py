@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional, TypeVar
 
+from vericlaim import network
 from vericlaim.arbiter import RULES, decide_with_rule
 from vericlaim.consistency import audit
 from vericlaim.contract_rag import DEFAULT_CONTRACT, Clause, ClauseRetriever, build_query_v2, clause_evidence, load_clauses
@@ -27,6 +28,7 @@ from vericlaim.fraud import score_fraud
 from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, Evidence, EvidenceStore, Fraud, Policy
 from vericlaim.validation import ValidationResult, validate_claim
 
+DEFAULT_HISTORY = network.DEFAULT_HISTORY
 DISCLAIMER = "Prototype, not a real insurance decision."
 DEFAULT_STEP_TIMEOUT_S = 30.0  # per step; a slower step becomes an `agent_timeout` error (D24)
 RAG_TOP_K = 3
@@ -180,11 +182,12 @@ def _rag_check(retriever: ClauseRetriever, claim_text: str, store: EvidenceStore
 
 
 def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_path: Path = DEFAULT_CONTRACT,
-                  step_timeout_s: float = DEFAULT_STEP_TIMEOUT_S) -> PipelineResult:
+                  step_timeout_s: float = DEFAULT_STEP_TIMEOUT_S, history_dir: Path = DEFAULT_HISTORY) -> PipelineResult:
     """Run one raw claim through the whole pipeline and return its Decision, EvidenceStore, timings and trace.
 
     The form and estimate extractors are independent and run in parallel; every step has a timeout
     (`agent_timeout` error state, D24) and a crash guard, so the claim always ends with a valid Decision.
+    A claim with identifiers also goes through the ring check against `history_dir` (D44); other claims skip it.
     """
     run = _Run(step_timeout_s)
     started = time.perf_counter()
@@ -202,11 +205,15 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_pat
     if validation.estimate_path is not None:
         est_job = run.start("estimate", lambda: extract_estimate(validation.estimate_path), ([], []),
                             ErrorState.EXTRACTION_FAILED)
+    net_job = None
+    if claim is not None and claim.identifiers is not None:
+        net_job = run.start("network", lambda: network.extract_network(claim, history_dir), ([], []),
+                            ErrorState.NEEDS_HUMAN_REVIEW)
     photo_jobs = [run.start("vision", lambda path=path: extract_photo(path), ([], []), ErrorState.EXTRACTION_FAILED)
                   for path in validation.photo_paths]
     audio_jobs = [run.start("audio", lambda ref=ref, path=path: extract_audio(path, ref=ref), ([], []),
                             ErrorState.EXTRACTION_FAILED) for ref, path in validation.audio]
-    for name, job in (("form", form_job), ("estimate", est_job), *(("vision", j) for j in photo_jobs),
+    for name, job in (("form", form_job), ("estimate", est_job), ("network", net_job), *(("vision", j) for j in photo_jobs),
                       *(("audio", j) for j in audio_jobs)):
         if job is not None:
             found, found_errors = run.collect(job)

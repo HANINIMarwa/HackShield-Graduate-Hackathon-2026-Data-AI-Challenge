@@ -1,0 +1,22 @@
+[
+ {
+  "claim_id": "CLM-DEMO-RING",
+  "policy_id": "POL-SYN-AUTO-001",
+  "incident": {
+   "date": "2026-11-17",
+   "type": "collision",
+   "description": "Impact on the right side while parking."
+  },
+  "estimated_amount_eur": 1850,
+  "attachments": [
+   "../sample-claim/damage-left-side.svg",
+   "../sample-claim/repair-estimate.txt",
+   "CLM-DEMO-RING/statement.wav"
+  ],
+  "reported_by": "policyholder",
+  "identifiers": {
+   "phone": "pid:9e947697f2b2d16d",
+   "bank_account": "pid:d27391dbb489af64"
+  }
+ }
+]

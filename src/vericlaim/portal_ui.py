@@ -17,6 +17,7 @@ from vericlaim.cases import known_limits, load_cases, needs_review, photo_files,
 from vericlaim.evidence_graph import build_graph, to_dot
 from vericlaim.letter import draft_letter
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
+from vericlaim.network import ring_dot
 from vericlaim.pipeline import DISCLAIMER
 from vericlaim.review_store import DEFAULT_DB, latest_reviews, reviews_for, save_review
 
@@ -176,6 +177,13 @@ def render_claim_file() -> None:
         st.caption("Fraud indicators (not proof of fraud)")
         for signal in d["fraud_signals"]:
             st.text(f"- {signal}")
+
+    ring = next((e for e in case["evidence_store"]["evidences"] if e["evidence_id"] == "ev-network-ring"), None)
+    if ring:
+        st.subheader("Linked past claims (ring indicator, not proof)")
+        st.caption("Claims of the insurer's history linked pairwise by at least 2 shared identifier types. "
+                   "Identifiers are pseudonymised: only their types are shown. The claim being decided is in red.")
+        st.graphviz_chart(ring_dot(ring["attributes"]), width="stretch")
 
     photos = photo_files(case, source_roots())
     if photos:

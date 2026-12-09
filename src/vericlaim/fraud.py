@@ -1,4 +1,4 @@
-"""Fraud-risk indicators (D14): a score in 0..1 built from fixed, explainable signals (three from the form and the estimate, one from the photo, D41).
+"""Fraud-risk indicators (D14): a score in 0..1 built from fixed, explainable signals (three from the form and the estimate, one from the photo, D41, one from the ring check, D44).
 
 Weights are fixed before any held-out run. A high amount alone is NOT a signal. Signals are
 worded as "indicator", never as a fraud fact (clause C-04). Each signal names the evidence
@@ -15,6 +15,7 @@ AMOUNT_MISMATCH_WEIGHT = 0.4
 ESTIMATE_BEFORE_INCIDENT_WEIGHT = 0.4
 LATE_ESTIMATE_WEIGHT = 0.2
 PHOTO_SIDE_CONFLICT_WEIGHT = 0.4  # D41: only a clear side conflict; "damage declared, none visible" adds nothing
+RING_WEIGHT = 0.5  # D44: a ring of linked claims alone reaches the 0.5 review threshold (fixed before any ring evaluation)
 LATE_ESTIMATE_SIGNAL_DAYS = 30
 
 
@@ -54,5 +55,15 @@ def score_fraud(evidences: list[Evidence]) -> Fraud:
     if conflicts:
         score += PHOTO_SIDE_CONFLICT_WEIGHT
         signals += [f"Indicator: {text[0].lower()}{text[1:]}" for text in conflicts]
+
+    ring = next((e for e in evidences if e.evidence_id == "ev-network-ring"), None)
+    if ring is not None:
+        score += RING_WEIGHT
+        size, types = ring.attributes.get("size", 0), ", ".join(ring.attributes.get("shared_types", []))
+        signals.append(
+            f"Indicator: this claim and {size - 1} past claims are linked pairwise by at least "
+            f"{ring.attributes.get('min_shared_types', 2)} shared identifier types ({types}) (ev-network-ring). "
+            "Indicator, not proof."
+        )
 
     return Fraud(score=round(min(score, 1.0), 2), signals=signals)

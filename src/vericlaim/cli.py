@@ -19,7 +19,7 @@ from typing import Optional
 
 from vericlaim.counterfactual import explain
 from vericlaim.models import Policy
-from vericlaim.pipeline import DISCLAIMER, PipelineResult, process_claim
+from vericlaim.pipeline import DEFAULT_HISTORY, DISCLAIMER, PipelineResult, process_claim
 
 DEFAULT_DATA = Path(__file__).resolve().parents[2] / "data" / "synthetic-dataset"
 DEFAULT_OUT = Path("results")
@@ -129,6 +129,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     what.add_argument("--claim", action="append", metavar="ID", help="run this claim id (repeatable)")
     what.add_argument("--file", metavar="PATH", help="run one claim JSON file")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="dataset folder (claims.json, policies.json)")
+    parser.add_argument("--history", type=Path, default=DEFAULT_HISTORY,
+                        help="past-claims folder for the ring check (default: data/history)")
     parser.add_argument("--explain", action="store_true",
                         help="add the counterfactual: what would change the decision (D18)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for the result files")
@@ -148,7 +150,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     print(f"[{DISCLAIMER}]\n")
     for raw in selected:
-        result = process_claim(raw, policies, base_dir)
+        result = process_claim(raw, policies, base_dir, history_dir=args.history)
         if args.explain:
             counterfactual = explain(result.store, result.decision)
             result.counterfactual = counterfactual.to_json_dict()
