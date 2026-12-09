@@ -5,12 +5,14 @@ Rule: every number comes from `results/`, `docs/decisions.md` or the test suite;
 
 | Section | File | Status |
 | --- | --- | --- |
-| 1 Team table | - | to write (team) |
+| 1 Team table | [01-team.md](01-team.md) | drafted (emails are TODO placeholders) |
 | 2 Project description | [02-project-description.md](02-project-description.md) | drafted |
 | 3 Architecture and workflow | [03-architecture-and-workflow.md](03-architecture-and-workflow.md) | drafted |
 | 4 Datasets and sources | - | to write |
 | 5 Models, algorithms, technologies | [05-models-algorithms-technologies.md](05-models-algorithms-technologies.md) | drafted |
 | 6 Modifications to the starter project | [06-modifications-to-the-starter-project.md](06-modifications-to-the-starter-project.md) | drafted |
-| 7 to 13 Tests, results, examples, fraud, accuracy, limits, future work | - | to write after the held-out evaluation |
+| 7 to 12 Tests, results, examples, fraud, accuracy, limits | - | to write after the held-out evaluation |
+| 13 Challenges and future improvements | [13-challenges-and-future-improvements.md](13-challenges-and-future-improvements.md) | drafted |
+| Demo script (not a report section) | [demo-script.md](demo-script.md) | drafted |
 
 The drafts describe what is implemented and tested today. Items that are only planned are marked "planned".
