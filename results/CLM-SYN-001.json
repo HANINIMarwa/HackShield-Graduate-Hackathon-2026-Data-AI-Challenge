@@ -1,0 +1,225 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "disclaimer": "Prototype, not a real insurance decision.",
+  "decision": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "C-01",
+      "C-05",
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "ev-policy-deductible"
+    ],
+    "confidence": 0.99,
+    "needs_human_review": false,
+    "explanation": "Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.",
+    "errors": []
+  },
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/incident/date",
+        "claim": "The declared incident date is 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_date": "2026-11-17"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/incident/type",
+        "claim": "The declared incident type is 'collision'.",
+        "confidence": 1.0,
+        "attributes": {
+          "incident_type": "collision"
+        }
+      },
+      {
+        "evidence_id": "ev-form-amount",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/estimated_amount_eur",
+        "claim": "The declared estimated amount is 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "amount_eur": 1850.0
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claims.json#/CLM-SYN-001/incident/description",
+        "claim": "The claimant describes the incident as: \"Lateral impact while parking.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "description": "Lateral impact while parking."
+        }
+      },
+      {
+        "evidence_id": "ev-policy-period",
+        "source_type": "contract",
+        "source_ref": "policies.json#/POL-SYN-AUTO-001/effective_from..effective_to",
+        "claim": "Policy POL-SYN-AUTO-001 is effective from 2026-01-01 to 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies.json#/POL-SYN-AUTO-001/coverage",
+        "claim": "Policy POL-SYN-AUTO-001 covers: collision_damage, theft, glass.",
+        "confidence": 1.0,
+        "attributes": {
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "policies.json#/POL-SYN-AUTO-001/deductible_eur",
+        "claim": "Policy POL-SYN-AUTO-001 has a deductible of 300 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "deductible_eur": 300.0
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "The repair estimate states a total amount of 1850 EUR.",
+        "confidence": 0.99,
+        "attributes": {
+          "amount_eur": 1850
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "The repair estimate is dated 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "The repair estimate covers: aile avant gauche et portiere avant gauche.",
+        "confidence": 0.99,
+        "attributes": {
+          "zone": "aile avant gauche et portiere avant gauche"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-01",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-01",
+        "claim": "Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-01",
+          "selected_by": "rule:contract_load"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-02",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-02",
+        "claim": "Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-02",
+          "selected_by": "rule:contract_load"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-03",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-03",
+        "claim": "Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-03",
+          "selected_by": "rule:contract_load"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-04",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-04",
+        "claim": "Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-04",
+          "selected_by": "rule:contract_load"
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-05",
+        "source_type": "contract",
+        "source_ref": "contracts/auto-policy-synthetic.md#C-05",
+        "claim": "Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "clause_id": "C-05",
+          "selected_by": "rule:contract_load"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  },
+  "timings_ms": {
+    "validation": 0.071,
+    "form": 0.079,
+    "estimate": 0.519,
+    "rag": 0.083,
+    "consistency": 0.019,
+    "fraud": 0.008,
+    "store": 0.012,
+    "arbiter": 0.054,
+    "citation_check": 0.007,
+    "rag_check": 0.335,
+    "total": 1.281
+  },
+  "rag": {
+    "query": "collision Lateral impact while parking.",
+    "bm25_top3": [
+      "C-02",
+      "C-01"
+    ],
+    "rule_clauses": [
+      "C-01",
+      "C-05"
+    ],
+    "recall": 0.5,
+    "agrees": false
+  },
+  "rag_agrees_with_rules": false
+}
