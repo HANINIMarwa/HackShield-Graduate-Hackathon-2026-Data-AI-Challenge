@@ -58,11 +58,12 @@ def _confidence(store: EvidenceStore, citations: Iterable[str]) -> float:
     return min(values) if values else 0.0
 
 
-def _fraud_label(store: EvidenceStore, citations: list[str]) -> FraudLabel:
-    """`unknown` when the evidences needed to judge fraud are missing (rule 1), else `high` from 0.5, else `low`."""
-    if "C-03" in citations:
-        return "unknown"
-    return "high" if store.fraud.score >= FRAUD_REVIEW_THRESHOLD else "low"
+def _fraud_label(store: EvidenceStore, citations: list[str], route: Route) -> FraudLabel:
+    """`high` for a fraud_review route or a score from 0.5; `unknown` when the key evidences are missing or
+    ambiguous (C-03); else `low`. The numeric score is reported as it is (D40)."""
+    if route == "fraud_review" or store.fraud.score >= FRAUD_REVIEW_THRESHOLD:
+        return "high"
+    return "unknown" if "C-03" in citations else "low"
 
 
 def _result(store: EvidenceStore, decision: DecisionLabel, route: Route, citations: list[str],
@@ -82,7 +83,7 @@ def _result(store: EvidenceStore, decision: DecisionLabel, route: Route, citatio
         explanation = f"Confidence {confidence:.2f} is below {MIN_CONFIDENCE}; a human must check this claim."
         errors.append(ErrorRecord(state=ErrorState.NEEDS_HUMAN_REVIEW, step=STEP, detail="low confidence"))
     return Decision(
-        claim_id=store.claim_id, fraud_label=_fraud_label(store, citations), decision=decision, route=route,
+        claim_id=store.claim_id, fraud_label=_fraud_label(store, citations, route), decision=decision, route=route,
         fraud_score=store.fraud.score, fraud_signals=list(store.fraud.signals),
         eligible_amount_eur=amount, citations=cited, confidence=round(confidence, 2),
         needs_human_review=route != "automatic", explanation=explanation, errors=errors,

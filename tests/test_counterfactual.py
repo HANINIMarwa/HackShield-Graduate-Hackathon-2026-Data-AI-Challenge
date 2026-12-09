@@ -94,3 +94,22 @@ def test_counterfactual_reads_the_store_only():
             assert not any(name == f or name.startswith(f + ".") for f in forbidden), name
     calls = [n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
     assert "open" not in calls
+
+
+def test_photo_side_conflict_has_a_fix_and_the_sentence_says_so():
+    """D41: 'if the declared side matched the photo' flips fraud_review back to covered."""
+    import json
+    from pathlib import Path
+    from vericlaim.models import Policy
+    from vericlaim.pipeline import process_claim
+    root = Path(__file__).resolve().parents[1] / "data" / "synthetic-dataset"
+    raw = json.loads((root / "claims.json").read_text(encoding="utf-8"))[0]
+    raw["incident"]["description"] = "Impact on the right side while parking."
+    policies = [Policy.model_validate(p) for p in json.loads((root / "policies.json").read_text(encoding="utf-8"))]
+    result = process_claim(raw, policies, root)
+    assert result.decision.route == "fraud_review"
+    cf = explain(result.store, result.decision)
+    assert cf.changed and [e.evidence_id for e in cf.edits] == ["ev-form-description"]
+    assert (cf.new_decision.decision, cf.new_decision.route) == ("covered", "automatic")
+    assert "declared side matched the photo (front, left) (ev-form-description)" in cf.sentence
+    assert cf.single_edit_effects[0]["fraud_score_after"] == 0.0

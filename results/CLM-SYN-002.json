@@ -202,23 +202,23 @@
     }
   },
   "timings_ms": {
-    "validation": 0.783,
-    "form": 2.477,
-    "vision": 2.086,
-    "rag": 0.11,
-    "consistency": 0.102,
-    "fraud": 0.112,
-    "store": 0.987,
-    "arbiter": 1.974,
-    "citation_check": 1.906,
-    "rag_check": 2.857,
-    "total": 16.079
+    "validation": 2.348,
+    "form": 0.673,
+    "vision": 1.585,
+    "rag": 1.354,
+    "consistency": 1.877,
+    "fraud": 0.1,
+    "store": 0.78,
+    "arbiter": 0.122,
+    "citation_check": 0.793,
+    "rag_check": 2.89,
+    "total": 13.965
   },
   "trace": [
     {
       "step": "validation",
       "status": "ok",
-      "duration_ms": 0.783,
+      "duration_ms": 2.348,
       "output_ids": [
         "ev-validation-missing-estimate"
       ],
@@ -228,7 +228,7 @@
     {
       "step": "form",
       "status": "ok",
-      "duration_ms": 2.477,
+      "duration_ms": 0.673,
       "output_ids": [
         "ev-form-incident-date",
         "ev-form-incident-type",
@@ -244,7 +244,7 @@
     {
       "step": "vision",
       "status": "ok",
-      "duration_ms": 2.086,
+      "duration_ms": 1.585,
       "output_ids": [
         "ev-photo-front-bumper"
       ],
@@ -254,7 +254,7 @@
     {
       "step": "rag",
       "status": "ok",
-      "duration_ms": 0.11,
+      "duration_ms": 1.354,
       "output_ids": [],
       "summary": "5 clauses loaded",
       "error": null
@@ -262,7 +262,7 @@
     {
       "step": "consistency",
       "status": "ok",
-      "duration_ms": 0.102,
+      "duration_ms": 1.877,
       "output_ids": [],
       "summary": "ambiguous, 1 issue(s)",
       "error": null
@@ -270,7 +270,7 @@
     {
       "step": "fraud",
       "status": "ok",
-      "duration_ms": 0.112,
+      "duration_ms": 0.1,
       "output_ids": [],
       "summary": "score 0, 0 indicator(s)",
       "error": null
@@ -278,7 +278,7 @@
     {
       "step": "store",
       "status": "ok",
-      "duration_ms": 0.987,
+      "duration_ms": 0.78,
       "output_ids": [],
       "summary": "14 evidences",
       "error": null
@@ -286,7 +286,7 @@
     {
       "step": "arbiter",
       "status": "ok",
-      "duration_ms": 1.974,
+      "duration_ms": 0.122,
       "output_ids": [
         "C-03",
         "ev-validation-missing-estimate"
@@ -297,7 +297,7 @@
     {
       "step": "citation_check",
       "status": "ok",
-      "duration_ms": 1.906,
+      "duration_ms": 0.793,
       "output_ids": [],
       "summary": "ok",
       "error": null
@@ -305,7 +305,7 @@
     {
       "step": "rag_check",
       "status": "ok",
-      "duration_ms": 2.857,
+      "duration_ms": 2.89,
       "output_ids": [],
       "summary": "v1 agrees: False; v2 agrees: True",
       "error": null

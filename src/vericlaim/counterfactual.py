@@ -6,7 +6,8 @@ keeps the smallest set of fixes that changes the decision or the route.
 
 Candidate fixes (they resolve a contradiction between the form and the estimate, nothing else):
 - the estimate is dated on the incident date (when it is dated before it or too long after it);
-- the declared amount equals the estimate amount (when they differ by more than the tolerance).
+- the declared amount equals the estimate amount (when they differ by more than the tolerance);
+- the declared side (or the estimate zone) names the side the photo shows (when they clearly conflict, D41).
 Missing documents, unreadable files and excluded incident types cannot be fixed this way: the sentence says so.
 This text is for the human reviewer; it is not advice for a claimant.
 """
@@ -19,8 +20,12 @@ from typing import Any, Optional
 from vericlaim.arbiter import decide
 from vericlaim.consistency import AMOUNT_TOLERANCE, LATE_ESTIMATE_DAYS, attribute, audit, parse_date
 from vericlaim.formatting import format_amount
+from vericlaim.zones import conflicts, sides_in
 from vericlaim.fraud import score_fraud
 from vericlaim.models import Decision, EvidenceStore
+
+
+_ORDER = ("front", "rear", "left", "right")
 
 
 @dataclass(frozen=True)
@@ -39,6 +44,9 @@ class Edit:
         """The edit as a conditional clause, naming the evidence."""
         if self.evidence_id == "ev-pdf-estimate-date":
             return f"the estimate were dated {self.new} instead of {self.old} ({self.evidence_id})"
+        if self.evidence_id in ("ev-form-description", "ev-pdf-estimate-zone"):
+            what = "declared side" if self.evidence_id == "ev-form-description" else "estimate zone"
+            return f"the {what} matched the photo ({', '.join(side for side in _ORDER if side in sides_in(self.new))}) ({self.evidence_id})"
         return (f"the declared amount were {format_amount(self.new)} EUR instead of "
                 f"{format_amount(self.old)} EUR ({self.evidence_id})")
 
@@ -75,6 +83,14 @@ def _candidates(store: EvidenceStore) -> list[Edit]:
     estimated = attribute(evs, "ev-pdf-estimate-amount", "amount_eur")
     if declared is not None and estimated and abs(declared - estimated) / estimated > AMOUNT_TOLERANCE:
         edits.append(Edit("ev-form-amount", "amount_eur", declared, estimated))
+    photo_sides = frozenset(side for e in evs if e.evidence_id.startswith("ev-photo-")
+                            and e.attributes.get("damaged") is True for side in e.attributes.get("sides", []))
+    if photo_sides:
+        wording = "Damage on the " + " ".join(side for side in _ORDER if side in photo_sides)
+        for evidence_id, key in (("ev-form-description", "description"), ("ev-pdf-estimate-zone", "zone")):
+            current = attribute(evs, evidence_id, key)
+            if conflicts(photo_sides, sides_in(current)):
+                edits.append(Edit(evidence_id, key, current, wording))
     return edits
 
 

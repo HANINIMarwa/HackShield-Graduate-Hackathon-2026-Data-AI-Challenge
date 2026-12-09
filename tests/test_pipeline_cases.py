@@ -185,7 +185,7 @@ def test_photo_side_conflict_end_to_end_feeds_the_fraud_score_and_routes_to_frau
     raw = dict(RAW[0], incident=dict(RAW[0]["incident"], description="Impact on the right side while parking."))
     r = process_claim(raw, POLICIES, SYNTHETIC)
     d = r.decision
-    assert (d.decision, d.route, d.fraud_score, d.fraud_label) == ("undetermined", "fraud_review", 0.4, "low")
+    assert (d.decision, d.route, d.fraud_score, d.fraud_label) == ("undetermined", "fraud_review", 0.4, "high")
     assert "ev-photo-left-side" in d.citations and r.store.consistency.status == "inconsistent"
     assert any("photo" in s.lower() for s in d.fraud_signals) and not any("fraud" in s.lower().replace("indicator", "") for s in d.fraud_signals)
 
