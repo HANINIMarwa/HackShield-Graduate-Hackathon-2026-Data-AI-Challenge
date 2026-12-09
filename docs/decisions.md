@@ -44,10 +44,11 @@ Each decision cites the starter-project file it comes from.
 | D34 | Ollama (local LLM) is used only in gate G3, to rewrite the settlement letter, with the template letter as fallback; it is never part of the core pipeline or of any decision | AXA email (no API key, local tools), `ARCHITECTURE.md` (coordinator is code) |
 | D35 | Reda's G2 items 1-3 (parallel orchestrator + traces, review portal + claim file, counterfactual) must be done at the Fri 00:00 checkpoint; otherwise items 4-5 (cross-modal consistency, hybrid RAG) are dropped to "future improvements" | `BRIEF.md` (complete measured chain before coverage), D33 |
 | D36 | Validation contract between `validation.py` and the blind arbiter: each problem found by validation is written as one evidence `ev-validation-<slug>` (e.g. `ev-validation-missing-estimate`), `source_type` `form`, confidence 1.0, `attributes.state` = an `ErrorState` value (`invalid_input`, `low_quality`, `extraction_failed` or `needs_human_review`) and `attributes.detail` = a short reason. Rule 1 of the arbiter fires on any such evidence, on an error state passed to `decide(store, errors)`, or on a missing `ev-pdf-estimate-amount` (defence in depth: a claim is never `covered` without an estimate). The arbiter reads these evidences, never the raw files | `ARCHITECTURE.md` (blind arbiter), clause C-03 (missing evidence requires human review) |
+| D37 | BM25 has a measured role next to the rules: the pipeline stores all five clauses as evidences tagged `selected_by=rule:contract_load` (the arbiter's rules choose which to cite, D23), runs BM25 on `<incident type> <description>` and records its top 3 per claim. The result JSON has `rag.bm25_top3`, `rag.rule_clauses` (clauses the decision cites), `rag.recall` and `rag_agrees_with_rules` (true when every rule-chosen clause is in BM25's top 3; `null` when it cannot be measured, e.g. no claim text). `evaluate.py` turns it into the **clause retrieval recall** metric. Nothing is tuned to improve it | `RESULTS_EXPECTATIONS.md` (citations that support the conclusion), D6, D23, D27 |
 
 ## Pipeline specification
 
-Technical reference for [PIPELINE.md](PIPELINE.md) (the master plan). Decisions D1-D36 above are the source of each rule.
+Technical reference for [PIPELINE.md](PIPELINE.md) (the master plan). Decisions D1-D37 above are the source of each rule.
 
 Level: full Advanced (`BRIEF.md`), built in 3 gates (D33): G1 core, G2 Advanced, G3 extras.
 
@@ -127,6 +128,7 @@ Confidence (D16): minimum confidence of the cited evidences (form/policy fields 
 - Decision and routing: accuracy, routing precision, human-review rate, rate of decisions without a valid citation (must be 0).
 - Fraud (D12): positive = label `high`, predicted = score >= threshold whatever the route; `unknown` excluded and counted; P/R/F1 at 0.3 / 0.5 / 0.7; confusion matrix; score distribution; `fraud_review` routing table; false positive / negative examples.
 - Extraction and evidence: exact match of extracted fields, existing-citation rate, supporting-citation rate (manual sample), schema errors and rejected outputs.
+- Clause retrieval recall (D37): share of claims whose rule-chosen clauses are all in BM25's top 3 (`rag_agrees_with_rules`), and the mean of `rag.recall`; on the 4 dev cases only CLM-SYN-004 agrees (BM25 does not find C-03, C-04 or C-05 from the claim text).
 - Operations: mean and p95 latency per claim, failure rate per step, cost per claim (local CPU, hardware stated), behaviour when a document is missing.
 - ★ Robustness (D17): % of attacks handled correctly per attack type, failures per step.
 
