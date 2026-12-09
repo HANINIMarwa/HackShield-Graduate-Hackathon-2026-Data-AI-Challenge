@@ -1,4 +1,86 @@
-# VeriClaim Hackathon
+# VeriClaim - team Copy Paste FC
+
+> **Prototype, not a real insurance decision.** All data is synthetic.
+
+VeriClaim turns an auto insurance claim file into a verifiable decision: it validates the claim, reads the
+claim form and the repair estimate, retrieves the contract clauses, computes explainable fraud indicators and
+lets a **blind arbiter** (deterministic rules that only see the EvidenceStore, never the raw files) decide:
+`covered`, `not_covered` or `undetermined`, routed to `automatic`, `human_review` or `fraud_review`.
+Every decision cites the evidences it rests on. No API key and no cloud: everything runs locally on a CPU.
+
+## Install
+
+You need **Python 3.11 or newer** and `git`. Run the commands from the repository root.
+
+**Linux / macOS**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+**Windows** (PowerShell or cmd)
+
+```bat
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+In PowerShell, if activation is blocked, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
+once in that window, then `venv\Scripts\Activate.ps1`.
+
+## Run
+
+```bash
+python -m vericlaim.cli --all                 # the 4 synthetic claims of data/synthetic-dataset/
+python -m vericlaim.cli --claim CLM-SYN-003   # one claim (the option can be repeated)
+python -m vericlaim.cli --file path/to/claim.json
+```
+
+The same commands work on Linux and Windows (use `python` instead of `python3` on Windows). For each claim the
+CLI prints the decision, route, confidence, eligible amount, fraud score and indicators, citations, error
+states, the BM25 clause check and the **time of every step**. It writes `results/<claim_id>.json` (decision,
+EvidenceStore, timings) and, for CLM-SYN-001, `results/example-decision.json`. Use `--out DIR` to write
+elsewhere and `--data DIR` to use another dataset folder (`claims.json` + `policies.json`).
+
+| Claim | Scenario | Expected | Obtained |
+| --- | --- | --- | --- |
+| CLM-SYN-001 | covered collision, complete file | `covered`, `automatic`, 1850 - 300 = 1550 EUR | same |
+| CLM-SYN-002 | repair estimate missing | `undetermined`, `human_review` (C-03) | same |
+| CLM-SYN-003 | amount and date contradictions | `undetermined`, `fraud_review` (C-01, C-04) | same |
+| CLM-SYN-004 | mechanical failure, excluded | `not_covered`, `automatic` (C-02) | same |
+
+`data/sample-claim/claim.json` (the organizers' demo claim) has no incident type and uses a policy that is not
+in `policies.json`, so it is sent to `human_review`: it is our degraded case (see `docs/decisions.md`, "Known limits").
+
+## Test
+
+```bash
+pytest -q
+```
+
+The tests run the real extractors, the arbiter and the CLI on the 4 synthetic claims, plus perturbations
+(removed estimate, changed date, unreadable PDF, invented citation).
+
+## Where things are
+
+| Path | Content |
+| --- | --- |
+| `src/vericlaim/` | the pipeline: `validation`, `extractors/` (form, estimate), `contract_rag`, `consistency`, `fraud`, `evidence_store`, `arbiter`, `pipeline`, `cli` |
+| `tests/` | pytest tests, including end-to-end tests |
+| `results/` | decisions written by the CLI |
+| `docs/PIPELINE.md` | approach and architecture |
+| `docs/decisions.md` | technical choices (D1...), specification, known limits |
+
+Metrics on a held-out set and the Streamlit demo are added in the next gates (see `docs/decisions.md`).
+
+---
+
+# Starter kit (AXA): VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
