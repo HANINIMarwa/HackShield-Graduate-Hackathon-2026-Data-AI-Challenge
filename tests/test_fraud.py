@@ -79,3 +79,8 @@ def test_every_signal_names_existing_evidences():
     known = {e.evidence_id for e in evs}
     for signal in score_fraud(evs).signals:
         assert set(evidence_ids_in(signal)) <= known and evidence_ids_in(signal)
+
+
+def test_large_amounts_are_not_written_in_scientific_notation():
+    evs = [_ev("ev-form-amount", amount_eur=1_000_000), _ev("ev-pdf-estimate-amount", amount_eur=1850)]
+    assert "1000000 EUR" in score_fraud(evs).signals[0]

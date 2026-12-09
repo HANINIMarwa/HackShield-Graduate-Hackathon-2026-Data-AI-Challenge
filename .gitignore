@@ -16,6 +16,7 @@ participants-email-list*.txt
 data/vehide/*
 !data/vehide/README.md
 results/*.tmp
+traces/
 
 # Copy Paste FC - local files
 CLAUDE.local.md
@@ -24,6 +25,9 @@ venv/
 .ipynb_checkpoints/
 *.pt
 *.pth
+*.safetensors
+*.onnx
+*.bin
 .vscode/
 .idea/
 

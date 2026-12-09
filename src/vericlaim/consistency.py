@@ -18,6 +18,7 @@ import datetime as dt
 import re
 from typing import Optional
 
+from vericlaim.formatting import format_amount
 from vericlaim.models import Consistency, Evidence
 
 AMOUNT_TOLERANCE = 0.15
@@ -55,8 +56,8 @@ def audit(evidences: list[Evidence]) -> Consistency:
     if declared is not None and estimated is not None and estimated > 0:
         if abs(declared - estimated) / estimated > AMOUNT_TOLERANCE:
             hard.append(
-                f"Declared amount {declared:g} EUR (ev-form-amount) differs by more than "
-                f"{AMOUNT_TOLERANCE:.0%} from the estimate amount {estimated:g} EUR (ev-pdf-estimate-amount)."
+                f"Declared amount {format_amount(declared)} EUR (ev-form-amount) differs by more than "
+                f"{AMOUNT_TOLERANCE:.0%} from the estimate amount {format_amount(estimated)} EUR (ev-pdf-estimate-amount)."
             )
 
     incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))

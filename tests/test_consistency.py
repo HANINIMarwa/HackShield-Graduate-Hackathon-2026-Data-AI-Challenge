@@ -71,3 +71,8 @@ def test_every_issue_of_syn_003_names_existing_evidences():
     for issue in audit(evs).issues:
         ids = evidence_ids_in(issue)
         assert len(ids) == 2 and set(ids) <= known
+
+
+def test_large_amounts_are_not_written_in_scientific_notation():
+    evs = [_ev("ev-form-amount", amount_eur=1_000_000), _ev("ev-pdf-estimate-amount", amount_eur=1850)]
+    assert "1000000 EUR" in audit(evs).issues[0]

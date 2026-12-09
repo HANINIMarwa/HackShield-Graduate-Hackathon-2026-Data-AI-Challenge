@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from vericlaim.formatting import format_amount
 from vericlaim.models import Claim, ErrorRecord, ErrorState, Evidence, Policy
 
 STEP = "form"
@@ -52,7 +53,7 @@ def extract_form(
         evidences.append(Evidence(
             evidence_id="ev-form-amount", source_type="form",
             source_ref=_ref(source, cid, "estimated_amount_eur"),
-            claim=f"The declared estimated amount is {claim.estimated_amount_eur:g} EUR.",
+            claim=f"The declared estimated amount is {format_amount(claim.estimated_amount_eur)} EUR.",
             confidence=1.0, attributes={"amount_eur": claim.estimated_amount_eur},
         ))
     else:
@@ -95,7 +96,7 @@ def _policy_evidences(policy: Policy) -> list[Evidence]:
         Evidence(
             evidence_id="ev-policy-deductible", source_type="contract",
             source_ref=f"{ref}/deductible_eur",
-            claim=f"Policy {policy.policy_id} has a deductible of {policy.deductible_eur:g} EUR.",
+            claim=f"Policy {policy.policy_id} has a deductible of {format_amount(policy.deductible_eur)} EUR.",
             confidence=1.0, attributes={"deductible_eur": policy.deductible_eur},
         ),
     ]

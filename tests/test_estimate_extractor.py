@@ -1,10 +1,13 @@
 """Tests for the repair estimate extractor (src/vericlaim/extractors/estimate.py)."""
+import datetime as dt
 import json
 from pathlib import Path
 
+import pytest
+
 import jsonschema
 
-from vericlaim.extractors.estimate import extract_estimate, parse_amount
+from vericlaim.extractors.estimate import extract_estimate, parse_amount, parse_date
 from vericlaim.models import ErrorState, EvidenceStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,3 +124,55 @@ def test_windows_line_endings(tmp_path):
     f.write_bytes(b"Montant total TTC: 1850 EUR\r\nDate du devis: 2026-11-18\r\nZone: aile avant gauche\r\n")
     evidences, errors = extract_estimate(f)
     assert errors == [] and len(evidences) == 3
+
+
+def test_utf8_bom_file_is_read(tmp_path):
+    # regression: a BOM (Windows Notepad "UTF-8") broke the first label -> "amount not found"
+    f = tmp_path / "estimate.txt"
+    f.write_bytes("\ufeffMontant total TTC: 1850 EUR\r\nDate du devis: 2026-11-18\r\n".encode("utf-8"))
+    evidences, errors = extract_estimate(f)
+    assert errors == []
+    assert _by_id(evidences)["ev-pdf-estimate-amount"].attributes["amount_eur"] == 1850
+
+
+def test_negative_amount_is_extraction_failed(tmp_path):
+    # regression: "-500 EUR" used to be read as 500
+    f = tmp_path / "estimate.txt"
+    f.write_text("Montant total TTC: -500 EUR\nDate du devis: 2026-11-18\n", encoding="utf-8")
+    evidences, errors = extract_estimate(f)
+    assert "ev-pdf-estimate-amount" not in _by_id(evidences)
+    assert [e.state for e in errors] == [ErrorState.EXTRACTION_FAILED]
+    assert "unreadable" in errors[0].detail
+
+
+@pytest.mark.parametrize("text", ["-500", "1e3", "0", "0,00 EUR", "12 euros environ", "\u0663\u0660\u0660", "abc"])
+def test_odd_amounts_are_rejected(text):
+    assert parse_amount(text) is None
+
+
+@pytest.mark.parametrize("text, expected", [("1850 EUR", 1850), ("2 300,50 euros", 2300.5), ("1850\u20ac", 1850),
+                                            ("1\u00a0850,00 TTC", 1850)])
+def test_currency_words_are_ignored(text, expected):
+    assert parse_amount(text) == expected
+
+
+def test_parse_date_day_first_format():
+    assert parse_date("18/11/2026") == dt.date(2026, 11, 18)
+    assert parse_date("18.11.2026") == dt.date(2026, 11, 18)
+
+
+def test_parse_date_rejects_impossible_dates():
+    assert parse_date("2026-02-30") is None
+    assert parse_date("31/04/2026") is None
+
+
+def test_parse_date_rejects_us_format():
+    # 11/18/2026 would be month 18 in day-first reading: refused, never guessed
+    assert parse_date("11/18/2026") is None
+
+
+def test_large_amount_is_not_written_in_scientific_notation(tmp_path):
+    f = tmp_path / "estimate.txt"
+    f.write_text("Montant total TTC: 1 000 000 EUR\nDate du devis: 2026-11-18\n", encoding="utf-8")
+    evidences, _ = extract_estimate(f)
+    assert "1000000 EUR" in _by_id(evidences)["ev-pdf-estimate-amount"].claim

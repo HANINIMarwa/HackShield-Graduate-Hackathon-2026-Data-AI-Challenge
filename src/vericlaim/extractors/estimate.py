@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from vericlaim.formatting import format_amount
 from vericlaim.models import ErrorRecord, ErrorState, Evidence
 
 STEP = "estimate"
@@ -31,15 +32,20 @@ _PATTERNS = {
     "date": re.compile(_LINE.format(labels=r"date\s+du\s+devis|estimate\s+date"), re.IGNORECASE | re.MULTILINE),
     "zone": re.compile(_LINE.format(labels=r"zone|damaged\s+area"), re.IGNORECASE | re.MULTILINE),
 }
-_NUMBER = re.compile(r"\d[\d\s .,]*")
+_CURRENCY = re.compile(r"\b(?:eur|euros?|ttc)\b|€", re.IGNORECASE)
+_NUMBER = re.compile(r"[0-9][0-9\s\u00a0.,]*")  # ASCII digits only; no sign, no exponent
 
 
 def parse_amount(text: str) -> Optional[float]:
-    """Parse '1850', '1 850,00', '1.850,50' or '1,850.50' into a float; None if no number."""
-    m = _NUMBER.search(text)
-    if not m:
+    """Parse '1850', '1 850,00', '1.850,50' or '1,850.50 EUR' into a positive number.
+
+    Returns None for anything else: no digits, a sign ('-500'), an exponent ('1e3'), extra words,
+    or a zero amount. Currency words (EUR, euros, TTC, the euro sign) are ignored.
+    """
+    cleaned = _CURRENCY.sub(" ", text).strip()
+    if not _NUMBER.fullmatch(cleaned):
         return None
-    s = re.sub(r"[\s ]", "", m.group()).rstrip(".,")
+    s = re.sub(r"[\s\u00a0]", "", cleaned).rstrip(".,")
     if "," in s and "." in s:
         dec = "," if s.rfind(",") > s.rfind(".") else "."
         s = s.replace("." if dec == "," else ",", "").replace(dec, ".")
@@ -50,6 +56,8 @@ def parse_amount(text: str) -> Optional[float]:
     try:
         value = float(s)
     except ValueError:
+        return None
+    if value <= 0:
         return None
     return int(value) if value.is_integer() else value
 
@@ -78,7 +86,7 @@ def _read_text(path: Path) -> tuple[Optional[str], Optional[ErrorRecord]]:
     if suffix == ".txt":
         raw = path.read_bytes()
         try:
-            text = raw.decode("utf-8")
+            text = raw.decode("utf-8-sig")  # utf-8-sig drops the BOM that Windows Notepad adds
         except UnicodeDecodeError:
             text = raw.decode("latin-1")
     else:
@@ -132,7 +140,7 @@ def extract_estimate(path: Path) -> tuple[list[Evidence], list[ErrorRecord]]:
         label, amount = found
         evidences.append(Evidence(
             evidence_id="ev-pdf-estimate-amount", source_type="pdf", source_ref=f"{path.name}#{label}",
-            claim=f"The repair estimate states a total amount of {amount:g} EUR.",
+            claim=f"The repair estimate states a total amount of {format_amount(amount)} EUR.",
             confidence=CONFIDENCE, attributes={"amount_eur": amount},
         ))
     else:

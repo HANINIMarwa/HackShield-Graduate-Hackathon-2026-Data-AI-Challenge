@@ -66,3 +66,11 @@ def test_missing_incident_type_and_amount_are_extraction_failed():
     assert "ev-form-incident-type" not in ids and "ev-form-amount" not in ids
     assert [e.state for e in errors] == [ErrorState.EXTRACTION_FAILED] * 2
     assert all(e.step == "form" for e in errors)
+
+
+def test_large_amounts_are_not_written_in_scientific_notation():
+    claim = _claim(0).model_copy(update={"estimated_amount_eur": 1_000_000})
+    policy = _policy(claim.policy_id).model_copy(update={"deductible_eur": 2_500_000})
+    ev = {e.evidence_id: e for e in extract_form(claim, policy)[0]}
+    assert "1000000 EUR" in ev["ev-form-amount"].claim
+    assert "2500000 EUR" in ev["ev-policy-deductible"].claim

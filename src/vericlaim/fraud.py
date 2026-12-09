@@ -8,6 +8,7 @@ The decision threshold (0.5) is applied by the arbiter, not here.
 from __future__ import annotations
 
 from vericlaim.consistency import AMOUNT_TOLERANCE, attribute, parse_date
+from vericlaim.formatting import format_amount
 from vericlaim.models import Evidence, Fraud
 
 AMOUNT_MISMATCH_WEIGHT = 0.4
@@ -27,8 +28,8 @@ def score_fraud(evidences: list[Evidence]) -> Fraud:
         if abs(declared - estimated) / estimated > AMOUNT_TOLERANCE:
             score += AMOUNT_MISMATCH_WEIGHT
             signals.append(
-                f"Indicator: declared amount {declared:g} EUR (ev-form-amount) and estimate amount "
-                f"{estimated:g} EUR (ev-pdf-estimate-amount) differ by more than {AMOUNT_TOLERANCE:.0%}."
+                f"Indicator: declared amount {format_amount(declared)} EUR (ev-form-amount) and estimate amount "
+                f"{format_amount(estimated)} EUR (ev-pdf-estimate-amount) differ by more than {AMOUNT_TOLERANCE:.0%}."
             )
 
     incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))

@@ -181,6 +181,10 @@ Confidence (D16): minimum confidence of the cited evidences (form/policy fields 
 ## Known limits
 
 - CLM-SYN-004 shares its repair estimate with CLM-SYN-001; its fraud label (`low`) disagrees with the contradictions present in its files (see D10).
+- A UTF-16 `.txt` estimate (Notepad "Unicode") is read as garbage and reported as `extraction_failed` ("amount not found") instead of `low_quality`. UTF-8 (with or without BOM) and latin-1 are supported.
+- In the sample-claim format (`data/sample-claim/claim.json`), the inline `policy.coverage` and `policy.deductible_eur` are ignored: the policy always comes from `policies.json`.
+- Degraded demo case: `data/sample-claim/claim.json` has no incident type and its policy `POL-SYN-001` is not in `policies.json`, so the system sends it to `human_review` (`invalid_input` / `extraction_failed`). This is the intended behaviour for an incomplete claim, and we show it in the demo as our degraded case; the 4 synthetic cases are the main demo.
+- Estimate amounts must be a positive number: `-500`, `0`, `1e3` or free text around the number are rejected as `extraction_failed` (no guessing). Dates are day-first (`18/11/2026`) or ISO; US dates and month names are refused.
 
 ## Latency
 
