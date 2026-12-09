@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-GEN-006
+Vehicule: modele fictif VC-G006
+Zone: aile avant droite
+Montant total TTC: 1880 EUR
+Date du devis: 2025-10-15

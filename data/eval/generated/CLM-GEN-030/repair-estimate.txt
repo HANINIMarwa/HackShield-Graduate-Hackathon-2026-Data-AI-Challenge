@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-GEN-030
+Vehicule: modele fictif VC-G030
+Zone: portiere arriere droite
+Montant total TTC: 3630 EUR
+Date du devis: 2026-03-07

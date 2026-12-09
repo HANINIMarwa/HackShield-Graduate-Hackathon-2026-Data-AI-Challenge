@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-012
+Vehicule: modele fictif VC-12
+Zone: pare-chocs arriere, hayon et feux arriere
+Montant total TTC: 14600 EUR
+Date du devis: 2026-09-02

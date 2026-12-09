@@ -1,0 +1,2 @@
+# Held-out set: bytes are frozen by data/eval/FROZEN.sha256, so Git must never change line endings there.
+data/eval/** -text

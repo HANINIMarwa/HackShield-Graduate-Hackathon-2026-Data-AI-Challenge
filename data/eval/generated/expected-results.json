@@ -1,0 +1,445 @@
+[
+  {
+    "claim_id": "CLM-GEN-001",
+    "scenario": "honest_high_amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 11350
+  },
+  {
+    "claim_id": "CLM-GEN-002",
+    "scenario": "honest_covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2000
+  },
+  {
+    "claim_id": "CLM-GEN-003",
+    "scenario": "late_estimate_31_to_55_days",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1980
+  },
+  {
+    "claim_id": "CLM-GEN-004",
+    "scenario": "photo_side_conflict",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "notes": "expected fraud false positive: the form and the garage estimate both name one side, only the photo shows the other; a handler first suspects a wrong photo and asks for the right one, the rules add 0.4 and send it to fraud_review"
+  },
+  {
+    "claim_id": "CLM-GEN-005",
+    "scenario": "outside_period_contradicting_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01"
+    ],
+    "notes": "expected fraud false negative: rules see one 0.4 signal (estimate before incident) and rule 3 sends the claim to human_review; a handler sees two red flags: an incident outside the policy period, and an estimate older than the incident."
+  },
+  {
+    "claim_id": "CLM-GEN-006",
+    "scenario": "outside_period_consistent_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-007",
+    "scenario": "amount_mismatch",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-008",
+    "scenario": "late_estimate_31_to_55_days",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3100
+  },
+  {
+    "claim_id": "CLM-GEN-009",
+    "scenario": "honest_covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2020
+  },
+  {
+    "claim_id": "CLM-GEN-010",
+    "scenario": "amount_and_date_contradictions",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-011",
+    "scenario": "unknown_policy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-012",
+    "scenario": "estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-013",
+    "scenario": "outside_period_consistent_estimate",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-014",
+    "scenario": "empty_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-015",
+    "scenario": "voice_consistent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2460
+  },
+  {
+    "claim_id": "CLM-GEN-016",
+    "scenario": "mechanical_failure",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-017",
+    "scenario": "mechanical_failure",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-018",
+    "scenario": "outside_period_contradicting_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01"
+    ],
+    "notes": "expected fraud false negative: rules see one 0.4 signal (estimate before incident) and rule 3 sends the claim to human_review; a handler sees two red flags: an incident outside the policy period, and an estimate older than the incident."
+  },
+  {
+    "claim_id": "CLM-GEN-019",
+    "scenario": "voice_consistent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 2310
+  },
+  {
+    "claim_id": "CLM-GEN-020",
+    "scenario": "unknown_policy",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-021",
+    "scenario": "unreadable_pdf_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-022",
+    "scenario": "amount_mismatch",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-023",
+    "scenario": "photo_side_conflict",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "notes": "expected fraud false positive: the form and the garage estimate both name one side, only the photo shows the other; a handler first suspects a wrong photo and asks for the right one, the rules add 0.4 and send it to fraud_review"
+  },
+  {
+    "claim_id": "CLM-GEN-024",
+    "scenario": "estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-025",
+    "scenario": "unreadable_pdf_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-026",
+    "scenario": "missing_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-027",
+    "scenario": "voice_date_conflict",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "notes": "expected fraud mismatch: rules give unknown because C-03 is cited, but the evidence is not missing; a handler sees one likely slip in the spoken date and no fraud sign, so low."
+  },
+  {
+    "claim_id": "CLM-GEN-028",
+    "scenario": "amount_and_date_contradictions",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-029",
+    "scenario": "honest_covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 90
+  },
+  {
+    "claim_id": "CLM-GEN-030",
+    "scenario": "honest_covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 3330
+  },
+  {
+    "claim_id": "CLM-GEN-031",
+    "scenario": "voice_date_conflict",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-03"
+    ],
+    "notes": "expected fraud mismatch: rules give unknown because C-03 is cited, but the evidence is not missing; a handler sees one likely slip in the spoken date and no fraud sign, so low."
+  },
+  {
+    "claim_id": "CLM-GEN-032",
+    "scenario": "estimate_before_incident",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-033",
+    "scenario": "honest_text_pdf_estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 880
+  },
+  {
+    "claim_id": "CLM-GEN-034",
+    "scenario": "honest_text_pdf_estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 510
+  },
+  {
+    "claim_id": "CLM-GEN-035",
+    "scenario": "honest_high_amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 10850
+  },
+  {
+    "claim_id": "CLM-GEN-036",
+    "scenario": "voice_consistent",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1400
+  },
+  {
+    "claim_id": "CLM-GEN-037",
+    "scenario": "missing_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-038",
+    "scenario": "empty_estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ]
+  },
+  {
+    "claim_id": "CLM-GEN-039",
+    "scenario": "honest_covered",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 1720
+  },
+  {
+    "claim_id": "CLM-GEN-040",
+    "scenario": "honest_high_amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "eligible_amount_eur": 11950
+  }
+]

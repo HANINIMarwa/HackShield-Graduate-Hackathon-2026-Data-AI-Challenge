@@ -1,0 +1,241 @@
+[
+  {
+    "claim_id": "CLM-EVAL-001",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-05",
+      "type": "collision",
+      "description": "Rear impact while stopped at a traffic light."
+    },
+    "estimated_amount_eur": 2300,
+    "attachments": [
+      "CLM-EVAL-001/damage-rear.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-002",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-05-14",
+      "type": "collision",
+      "description": "Front impact against a bollard while parking."
+    },
+    "estimated_amount_eur": 2650,
+    "attachments": [
+      "CLM-EVAL-002/damage-front.svg",
+      "CLM-EVAL-002/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-003",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2025-12-20",
+      "type": "collision",
+      "description": "Left side scraped against a wall in a car park."
+    },
+    "estimated_amount_eur": 3400,
+    "attachments": [
+      "CLM-EVAL-003/damage-left-side.svg",
+      "CLM-EVAL-003/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-004",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-09-22",
+      "type": "collision",
+      "description": "Rear bumper hit by a reversing van."
+    },
+    "estimated_amount_eur": 1980,
+    "attachments": [
+      "CLM-EVAL-004/damage-rear.svg",
+      "CLM-EVAL-004/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-005",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-08-11",
+      "type": "collision",
+      "description": "Left rear door dented by a shopping trolley in a supermarket car park."
+    },
+    "estimated_amount_eur": 1240,
+    "attachments": [
+      "CLM-EVAL-005/damage-left-rear.svg",
+      "CLM-EVAL-005/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-006",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Front left wing hit by a motorbike at a roundabout."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": [
+      "CLM-EVAL-006/damage-left-front.svg",
+      "CLM-EVAL-006/repair-estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-007",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-07-08",
+      "type": "collision",
+      "description": "Right front door scraped by a passing car on a narrow street."
+    },
+    "estimated_amount_eur": 2480,
+    "attachments": [
+      "CLM-EVAL-007/damage-right-side.svg",
+      "CLM-EVAL-007/repair-estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-008",
+    "policy_id": "POL-SYN-AUTO-099",
+    "incident": {
+      "date": "2026-09-03",
+      "type": "collision",
+      "description": "Rear bumper hit at low speed in slow traffic."
+    },
+    "estimated_amount_eur": 1320,
+    "attachments": [
+      "CLM-EVAL-008/damage-rear.svg",
+      "CLM-EVAL-008/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-009",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-10-12",
+      "type": "collision",
+      "description": "Right front door hit by a cyclist at a junction."
+    },
+    "estimated_amount_eur": 1760,
+    "attachments": [
+      "../sample-claim/damage-left-side.svg",
+      "CLM-EVAL-009/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-010",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-11-13",
+      "type": "collision",
+      "description": "Left side scraped by a scooter while parked."
+    },
+    "estimated_amount_eur": 1650,
+    "attachments": [
+      "CLM-EVAL-010/damage-left-side.svg",
+      "CLM-EVAL-010/repair-estimate.txt",
+      "CLM-EVAL-010/statement.wav"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-011",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-06-18",
+      "type": "collision",
+      "description": "Front end crushed in a multi-car collision on the ring road."
+    },
+    "estimated_amount_eur": 11800,
+    "attachments": [
+      "CLM-EVAL-011/damage-front.svg",
+      "CLM-EVAL-011/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-012",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-08-29",
+      "type": "collision",
+      "description": "Rear end hit by a lorry at a motorway toll."
+    },
+    "estimated_amount_eur": 14600,
+    "attachments": [
+      "CLM-EVAL-012/damage-rear.svg",
+      "CLM-EVAL-012/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-013",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-11-02",
+      "type": "collision",
+      "description": "Right side hit by a car that ran a red light; both right doors damaged."
+    },
+    "estimated_amount_eur": 9950,
+    "attachments": [
+      "CLM-EVAL-013/damage-right-side.svg",
+      "CLM-EVAL-013/repair-estimate.pdf"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-014",
+    "policy_id": "POL-SYN-AUTO-001",
+    "incident": {
+      "date": "2026-10-18",
+      "type": "mechanical_failure",
+      "description": "Gearbox failure on the motorway, no collision."
+    },
+    "estimated_amount_eur": 3900,
+    "attachments": [
+      "CLM-EVAL-014/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-015",
+    "policy_id": "POL-SYN-AUTO-002",
+    "incident": {
+      "date": "2026-09-27",
+      "type": "collision",
+      "description": "Front bumper hit a pillar in an underground car park."
+    },
+    "estimated_amount_eur": 4800,
+    "attachments": [
+      "CLM-EVAL-015/damage-front.svg",
+      "CLM-EVAL-015/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-EVAL-016",
+    "policy_id": "POL-SYN-AUTO-003",
+    "incident": {
+      "date": "2026-07-03",
+      "type": "collision",
+      "description": "Left front door hit by another car's door in a car park."
+    },
+    "estimated_amount_eur": 1450,
+    "attachments": [
+      "CLM-EVAL-016/damage-left-side.svg",
+      "CLM-EVAL-016/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  }
+]

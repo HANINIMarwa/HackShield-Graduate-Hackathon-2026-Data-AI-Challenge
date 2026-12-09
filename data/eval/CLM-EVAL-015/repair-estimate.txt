@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-EVAL-015
+Vehicule: modele fictif VC-15
+Zone: pare-chocs avant
+Montant total TTC: 2900 EUR
+Date du devis: 2026-09-29
