@@ -27,7 +27,10 @@ def active_data_dir() -> Path:
 
 def source_roots(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -> list[Path]:
     """Folders where the portal looks for the raw lines behind an evidence (display only)."""
-    return [Path(data_dir or active_data_dir()), Path(sample_dir)]
+    roots = [Path(data_dir or active_data_dir()), Path(sample_dir)]
+    if DEFAULT_DATA not in roots:  # the contract clauses live in the synthetic dataset, whatever dataset is shown
+        roots.append(DEFAULT_DATA)
+    return roots
 
 
 def load_cases(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -> dict[str, dict[str, Any]]:

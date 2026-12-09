@@ -145,3 +145,28 @@ def test_source_lines_come_with_their_context(exported):
     for source in found:
         lines = [c["line_no"] for c in source["context"]]
         assert source["line_no"] in lines and lines == sorted(lines) and len(lines) <= 7
+
+
+def test_every_citation_of_the_demo_claim_has_a_known_source(exported):
+    """No "line not located" where we know the source: clauses, transcript, the history database, photo thumbnail."""
+    _, data = exported
+    demo = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")
+    by_id = {ch["citation"]: ch["source"] for ch in demo["graph"]["chains"]}
+    assert all(s["found"] for s in by_id.values()), [k for k, s in by_id.items() if not s["found"]]
+    assert by_id["C-04"]["text"].startswith("## Clause C-04")
+    assert "19 November" in by_id["ev-audio-date"]["text"] and by_id["ev-network-ring"]["file"] == "insurer history database"
+
+
+def test_photo_source_shows_a_label_and_a_thumbnail_never_raw_svg(exported):
+    out, data = exported
+    demo = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")
+    photo = next(ch["source"] for ch in demo["graph"]["chains"] if ch["citation"] == "ev-photo-left-side")
+    assert photo["file"] == "damage-left-side.svg" and photo["text"] == "red shape: the damaged area"
+    assert "<" not in photo["text"] and photo["context"] == [] and (out / photo["thumbnail"]).is_file()
+
+
+def test_letters_in_the_export_are_customer_safe(exported):
+    _, data = exported
+    for claim in data["claims"]:
+        letter = claim["letter"].replace(claim["claim_id"], "CLAIM")  # the claim's own id is allowed
+        assert not re.search(r"CLM-HIS|\bring\b|network|ev-", letter, re.IGNORECASE), claim["claim_id"]

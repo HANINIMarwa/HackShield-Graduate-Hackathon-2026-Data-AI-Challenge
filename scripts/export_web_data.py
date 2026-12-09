@@ -105,6 +105,18 @@ def media_entry(entry: dict[str, Any], roots: list[Path], out: Path) -> dict[str
     return {"photos": photos, "voice": voice}
 
 
+def tidy_photo_sources(entry: dict[str, Any]) -> None:
+    """A photo evidence shows the file name, what was measured and a thumbnail, never the raw SVG markup."""
+    thumbs = {p["evidence"]: p["file"] for p in entry["media"]["photos"]}
+    for chain in entry["graph"]["chains"]:
+        source = chain["source"]
+        if source.get("found") and str(source.get("file", "")).lower().endswith(".svg"):
+            red = "<title" not in str(source.get("text", ""))
+            source["text"] = "red shape: the damaged area" if red else "title of the drawing"
+            source["context"] = []
+            source["thumbnail"] = thumbs.get(chain["citation"])
+
+
 def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None, out: Path = OUT) -> dict[str, Any]:
     """One claim for the page: the saved result (or the fresh one) plus graph, counterfactual and letter."""
     saved = RESULTS / f"{case['claim_id']}.json"
@@ -120,6 +132,7 @@ def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None, out: P
     entry["household"] = household_entry(entry)
     entry["zones"] = zones_entry(entry)
     entry["media"] = media_entry(entry, roots or source_roots(), out)
+    tidy_photo_sources(entry)
     entry["letter"] = draft_letter(Decision.model_validate(entry["decision"]),
                                    EvidenceStore.model_validate(entry["evidence_store"]))
     return entry

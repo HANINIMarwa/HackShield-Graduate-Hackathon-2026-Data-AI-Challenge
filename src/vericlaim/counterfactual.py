@@ -68,6 +68,8 @@ class Counterfactual:
     edits: list[Edit] = field(default_factory=list)
     new_decision: Optional[Decision] = None
     single_edit_effects: list[dict[str, Any]] = field(default_factory=list)
+    tried: list[dict[str, Any]] = field(default_factory=list)  # every natural fix and what it does to the score
+    all_fixes: Optional[dict[str, Any]] = None  # the outcome when every fix is applied together, and what blocks it
 
     def to_json_dict(self) -> dict[str, Any]:
         return {
@@ -75,6 +77,8 @@ class Counterfactual:
             "edits": [e.to_json_dict() for e in self.edits],
             "new_decision": self.new_decision.model_dump(mode="json") if self.new_decision else None,
             "single_edit_effects": self.single_edit_effects,
+            "tried": self.tried,
+            "all_fixes": self.all_fixes,
             "sentence": self.sentence,
         }
 
@@ -146,6 +150,20 @@ def _no_change_sentence(decision: Decision, store: EvidenceStore) -> str:
     return f"{base} The remaining doubt is not a form-versus-estimate contradiction."
 
 
+def _tried(effects: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The natural fixes, flat, with the fraud score and route each one gives when applied alone."""
+    return [{**e["edit"], "fraud_score_after": e["fraud_score_after"], "route_after": e["route_after"]} for e in effects]
+
+
+def _ring_sentence(decision: Decision, store: EvidenceStore, after: Decision) -> str:
+    """Why nothing small flips a claim that is linked to past claims: the ring indicator alone keeps the review."""
+    ring = next(e for e in store.evidences if e.evidence_id == "ev-network-ring")
+    past = int(ring.attributes.get("size", 1)) - 1
+    return (f"Even if every contradiction were fixed (photo, voice and estimate matching the form), the link to {past} "
+            f"past claims (ring indicator 0.50, ev-network-ring) alone keeps the claim in {after.route} "
+            f"(fraud score {after.fraud_score:.2f}). A ring link is not something an edit of this claim can remove.")
+
+
 def explain(store: EvidenceStore, decision: Decision) -> Counterfactual:
     """Find the smallest set of fixes (1, then 2, ...) that changes the decision or the route."""
     candidates = _candidates(store)
@@ -158,13 +176,19 @@ def explain(store: EvidenceStore, decision: Decision) -> Counterfactual:
             "fraud_score_before": decision.fraud_score, "fraud_score_after": after.fraud_score,
             "route_after": after.route, "changes_route": _outcome(after) != _outcome(decision),
         })
+    tried = _tried(effects)
     for size in range(1, len(candidates) + 1):
         for subset in itertools.combinations(candidates, size):
             new_decision = decide(_apply(store, subset), errors)
             if _outcome(new_decision) != _outcome(decision):
                 return Counterfactual(True, _flip_sentence(decision, subset, new_decision, effects, size),
-                                      list(subset), new_decision, effects)
-    return Counterfactual(False, _no_change_sentence(decision, store), [], None, effects)
+                                      list(subset), new_decision, effects, tried)
+    ring = any(e.evidence_id == "ev-network-ring" for e in store.evidences)
+    if ring and candidates:
+        every = decide(_apply(store, tuple(candidates)), errors)
+        blocked = {"fraud_score_after": every.fraud_score, "route_after": every.route, "blocked_by": "ev-network-ring"}
+        return Counterfactual(False, _ring_sentence(decision, store, every), [], None, effects, tried, blocked)
+    return Counterfactual(False, _no_change_sentence(decision, store), [], None, effects, tried)
 
 
 def _flip_sentence(decision: Decision, edits: tuple[Edit, ...], new: Decision, effects: list[dict[str, Any]],

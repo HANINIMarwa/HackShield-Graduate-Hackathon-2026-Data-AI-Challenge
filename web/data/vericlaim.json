@@ -378,6 +378,8 @@
     "edits": [],
     "new_decision": null,
     "single_edit_effects": [],
+    "tried": [],
+    "all_fixes": null,
     "sentence": "No small change of the evidences would change the decision (covered, automatic). There is no contradiction to resolve between the form and the estimate."
    },
    "graph": {
@@ -968,7 +970,7 @@
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-policy-deductible: Policy POL-SYN-AUTO-001 has a deductible of 300 EUR.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
    "claim_id": "CLM-SYN-002",
@@ -1316,6 +1318,8 @@
     "edits": [],
     "new_decision": null,
     "single_edit_effects": [],
+    "tried": [],
+    "all_fixes": null,
     "sentence": "No small change of the evidences would change the decision (undetermined, human_review). Fix the file first: repair estimate missing (no .txt or .pdf attachment) (ev-validation-missing-estimate)."
    },
    "graph": {
@@ -1597,7 +1601,7 @@
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-missing-estimate: Validation problem (needs_human_review): repair estimate missing (no .txt or .pdf attachment)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
    "claim_id": "CLM-SYN-003",
@@ -2044,6 +2048,25 @@
       "changes_route": false
      }
     ],
+    "tried": [
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "attribute": "estimate_date",
+      "old": "2026-11-18",
+      "new": "2026-11-25",
+      "fraud_score_after": 0.4,
+      "route_after": "fraud_review"
+     },
+     {
+      "evidence_id": "ev-form-amount",
+      "attribute": "amount_eur",
+      "old": 9800.0,
+      "new": 1850,
+      "fraud_score_after": 0.4,
+      "route_after": "fraud_review"
+     }
+    ],
+    "all_fixes": null,
     "sentence": "The decision would change from undetermined/fraud_review to covered/automatic if the estimate were dated 2026-11-25 instead of 2026-11-18 (ev-pdf-estimate-date) and the declared amount were 1850 EUR instead of 9800 EUR (ev-form-amount). Each change alone only lowers the fraud score (0.80 -> 0.40) and the route stays fraud_review."
    },
    "graph": {
@@ -2724,7 +2747,7 @@
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-form-amount: The declared estimated amount is 9800 EUR.\n- ev-pdf-estimate-amount: The repair estimate states a total amount of 1850 EUR.\n- ev-pdf-estimate-date: The repair estimate is dated 2026-11-18.\n- ev-form-incident-date: The declared incident date is 2026-11-25.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
    "claim_id": "CLM-SYN-004",
@@ -3103,6 +3126,25 @@
       "changes_route": false
      }
     ],
+    "tried": [
+     {
+      "evidence_id": "ev-pdf-estimate-date",
+      "attribute": "estimate_date",
+      "old": "2026-11-18",
+      "new": "2026-11-28",
+      "fraud_score_after": 0.4,
+      "route_after": "automatic"
+     },
+     {
+      "evidence_id": "ev-form-amount",
+      "attribute": "amount_eur",
+      "old": 3100.0,
+      "new": 1850,
+      "fraud_score_after": 0.4,
+      "route_after": "automatic"
+     }
+    ],
+    "all_fixes": null,
     "sentence": "No small change of the evidences would change the decision (not_covered, automatic). The refusal rests on the contract (cited: C-02, ev-form-incident-type, ev-policy-coverage), not on a contradiction."
    },
    "graph": {
@@ -3483,7 +3525,7 @@
     "photos": [],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nDocuments and facts this decision rests on:\n- ev-form-incident-type: The declared incident type is 'mechanical_failure'.\n- ev-policy-coverage: Policy POL-SYN-AUTO-004 covers: third_party_liability.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
    "claim_id": "CLM-DEMO-001",
@@ -3708,24 +3750,24 @@
     }
    },
    "timings_ms": {
-    "validation": 0.621,
-    "form": 0.091,
-    "estimate": 1.013,
-    "vision": 1.459,
-    "rag": 0.108,
-    "consistency": 0.114,
-    "fraud": 0.115,
-    "store": 0.067,
-    "arbiter": 0.107,
-    "citation_check": 0.071,
-    "rag_check": 0.555,
-    "total": 4.134
+    "validation": 0.507,
+    "form": 0.064,
+    "estimate": 0.216,
+    "vision": 1.205,
+    "rag": 0.068,
+    "consistency": 0.092,
+    "fraud": 0.078,
+    "store": 0.047,
+    "arbiter": 0.086,
+    "citation_check": 0.036,
+    "rag_check": 0.482,
+    "total": 3.34
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.621,
+     "duration_ms": 0.507,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -3735,7 +3777,7 @@
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.091,
+     "duration_ms": 0.064,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -3747,7 +3789,7 @@
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 1.013,
+     "duration_ms": 0.216,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -3759,7 +3801,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.813,
+     "duration_ms": 0.766,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -3769,7 +3811,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.288,
+     "duration_ms": 0.957,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -3779,7 +3821,7 @@
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.459,
+     "duration_ms": 1.205,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -3789,7 +3831,7 @@
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.108,
+     "duration_ms": 0.068,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -3797,7 +3839,7 @@
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.114,
+     "duration_ms": 0.092,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -3805,7 +3847,7 @@
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.115,
+     "duration_ms": 0.078,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -3813,7 +3855,7 @@
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 0.067,
+     "duration_ms": 0.047,
      "output_ids": [],
      "summary": "15 evidences",
      "error": null
@@ -3821,7 +3863,7 @@
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.107,
+     "duration_ms": 0.086,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -3832,7 +3874,7 @@
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.071,
+     "duration_ms": 0.036,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -3840,7 +3882,7 @@
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 0.555,
+     "duration_ms": 0.482,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -3876,6 +3918,8 @@
     "edits": [],
     "new_decision": null,
     "single_edit_effects": [],
+    "tried": [],
+    "all_fixes": null,
     "sentence": "No small change of the evidences would change the decision (undetermined, human_review). Fix the file first: policy 'POL-SYN-001' not found (ev-validation-unknown-policy)."
    },
    "graph": {
@@ -4130,7 +4174,7 @@
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-validation-unknown-policy: Validation problem (invalid_input): policy 'POL-SYN-001' not found\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   },
   {
    "claim_id": "CLM-DEMO-RING",
@@ -4726,7 +4770,43 @@
       "changes_route": false
      }
     ],
-    "sentence": "No small change of the evidences would change the decision (undetermined, fraud_review). The remaining doubt is not a form-versus-estimate contradiction."
+    "tried": [
+     {
+      "evidence_id": "ev-form-description",
+      "attribute": "description",
+      "old": "Impact on the right side while parking.",
+      "new": "Damage on the front left",
+      "fraud_score_after": 0.5,
+      "route_after": "fraud_review"
+     },
+     {
+      "evidence_id": "ev-audio-date",
+      "attribute": "statement_date",
+      "old": "2026-11-19",
+      "new": "2026-11-17",
+      "fraud_score_after": 0.9,
+      "route_after": "fraud_review"
+     },
+     {
+      "evidence_id": "ev-audio-side",
+      "attribute": "sides",
+      "old": [
+       "left",
+       "side"
+      ],
+      "new": [
+       "right"
+      ],
+      "fraud_score_after": 0.9,
+      "route_after": "fraud_review"
+     }
+    ],
+    "all_fixes": {
+     "fraud_score_after": 0.5,
+     "route_after": "fraud_review",
+     "blocked_by": "ev-network-ring"
+    },
+    "sentence": "Even if every contradiction were fixed (photo, voice and estimate matching the form), the link to 3 past claims (ring indicator 0.50, ev-network-ring) alone keeps the claim in fraud_review (fraud score 0.50). A ring link is not something an edit of this claim can remove."
    },
    "graph": {
     "nodes": [
@@ -4754,14 +4834,40 @@
       "id": "src:C-01",
       "kind": "source",
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "contracts/auto-policy-synthetic.md#C-01"
+       "found": true,
+       "ref": "contracts/auto-policy-synthetic.md#C-01",
+       "file": "auto-policy-synthetic.md",
+       "line_no": 3,
+       "text": "## Clause C-01 - Collision damage",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "# Synthetic Auto Policy"
+        },
+        {
+         "line_no": 2,
+         "text": ""
+        },
+        {
+         "line_no": 3,
+         "text": "## Clause C-01 - Collision damage"
+        },
+        {
+         "line_no": 4,
+         "text": ""
+        },
+        {
+         "line_no": 5,
+         "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+        },
+        {
+         "line_no": 6,
+         "text": ""
+        }
+       ]
       },
-      "label": "contracts/auto-policy-synthetic.md#C-01",
-      "detail": ""
+      "label": "auto-policy-synthetic.md line 3",
+      "detail": "## Clause C-01 - Collision damage"
      },
      {
       "id": "C-04",
@@ -4775,14 +4881,44 @@
       "id": "src:C-04",
       "kind": "source",
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "contracts/auto-policy-synthetic.md#C-04"
+       "found": true,
+       "ref": "contracts/auto-policy-synthetic.md#C-04",
+       "file": "auto-policy-synthetic.md",
+       "line_no": 15,
+       "text": "## Clause C-04 - Fraud review",
+       "context": [
+        {
+         "line_no": 12,
+         "text": ""
+        },
+        {
+         "line_no": 13,
+         "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+        },
+        {
+         "line_no": 14,
+         "text": ""
+        },
+        {
+         "line_no": 15,
+         "text": "## Clause C-04 - Fraud review"
+        },
+        {
+         "line_no": 16,
+         "text": ""
+        },
+        {
+         "line_no": 17,
+         "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+        },
+        {
+         "line_no": 18,
+         "text": ""
+        }
+       ]
       },
-      "label": "contracts/auto-policy-synthetic.md#C-04",
-      "detail": ""
+      "label": "auto-policy-synthetic.md line 15",
+      "detail": "## Clause C-04 - Fraud review"
      },
      {
       "id": "ev-photo-left-side",
@@ -4800,37 +4936,9 @@
        "ref": "damage-left-side.svg#damage",
        "file": "damage-left-side.svg",
        "line_no": 12,
-       "text": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>",
-       "context": [
-        {
-         "line_no": 9,
-         "text": "  <path d=\"M640 260 L785 260 Q845 265 885 325 L915 395 L640 395 Z\" fill=\"#a9c5d6\" stroke=\"#243746\" stroke-width=\"8\"/>"
-        },
-        {
-         "line_no": 10,
-         "text": "  <circle cx=\"340\" cy=\"470\" r=\"72\" fill=\"#243746\"/><circle cx=\"340\" cy=\"470\" r=\"34\" fill=\"#d9e1e6\"/>"
-        },
-        {
-         "line_no": 11,
-         "text": "  <circle cx=\"865\" cy=\"470\" r=\"72\" fill=\"#243746\"/><circle cx=\"865\" cy=\"470\" r=\"34\" fill=\"#d9e1e6\"/>"
-        },
-        {
-         "line_no": 12,
-         "text": "  <path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
-        },
-        {
-         "line_no": 13,
-         "text": "  <path d=\"M500 320 l28 34 36 -55 30 42\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\"/>"
-        },
-        {
-         "line_no": 14,
-         "text": "  <text x=\"55\" y=\"80\" font-family=\"sans-serif\" font-size=\"34\" font-weight=\"700\" fill=\"#243746\">DONNEE SYNTHETIQUE - DOMMAGE LATERAL</text>"
-        },
-        {
-         "line_no": 15,
-         "text": "  <text x=\"55\" y=\"125\" font-family=\"sans-serif\" font-size=\"24\" fill=\"#425563\">Zone a analyser : portiere avant gauche</text>"
-        }
-       ]
+       "text": "red shape: the damaged area",
+       "context": [],
+       "thumbnail": "media/CLM-DEMO-RING/damage-left-side.svg"
       },
       "label": "damage-left-side.svg line 12",
       "detail": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
@@ -4898,14 +5006,20 @@
       "id": "src:ev-audio-side",
       "kind": "source",
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+       "found": true,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "file": "statement.wav (transcript)",
+       "line_no": 1,
+       "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
+        }
+       ]
       },
-      "label": "CLM-DEMO-RING/statement.wav#transcript",
-      "detail": ""
+      "label": "statement.wav (transcript) line 1",
+      "detail": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
      },
      {
       "id": "ev-audio-date",
@@ -4919,14 +5033,20 @@
       "id": "src:ev-audio-date",
       "kind": "source",
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+       "found": true,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "file": "statement.wav (transcript)",
+       "line_no": 1,
+       "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
+        }
+       ]
       },
-      "label": "CLM-DEMO-RING/statement.wav#transcript",
-      "detail": ""
+      "label": "statement.wav (transcript) line 1",
+      "detail": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
      },
      {
       "id": "ev-form-incident-date",
@@ -4991,14 +5111,15 @@
       "id": "src:ev-network-ring",
       "kind": "source",
       "source": {
-       "found": false,
-       "file": null,
+       "found": true,
+       "ref": "history-db#ring",
+       "file": "insurer history database",
        "line_no": null,
-       "text": null,
-       "ref": "history-db#ring"
+       "context": [],
+       "text": "past claims of the insurer; identifiers are pseudonymised and never shown"
       },
-      "label": "history-db#ring",
-      "detail": ""
+      "label": "insurer history database line None",
+      "detail": "past claims of the insurer; identifiers are pseudonymised and never shown"
      }
     ],
     "edges": [
@@ -5088,11 +5209,37 @@
        }
       },
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "contracts/auto-policy-synthetic.md#C-01"
+       "found": true,
+       "ref": "contracts/auto-policy-synthetic.md#C-01",
+       "file": "auto-policy-synthetic.md",
+       "line_no": 3,
+       "text": "## Clause C-01 - Collision damage",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "# Synthetic Auto Policy"
+        },
+        {
+         "line_no": 2,
+         "text": ""
+        },
+        {
+         "line_no": 3,
+         "text": "## Clause C-01 - Collision damage"
+        },
+        {
+         "line_no": 4,
+         "text": ""
+        },
+        {
+         "line_no": 5,
+         "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+        },
+        {
+         "line_no": 6,
+         "text": ""
+        }
+       ]
       }
      },
      {
@@ -5111,11 +5258,41 @@
        }
       },
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "contracts/auto-policy-synthetic.md#C-04"
+       "found": true,
+       "ref": "contracts/auto-policy-synthetic.md#C-04",
+       "file": "auto-policy-synthetic.md",
+       "line_no": 15,
+       "text": "## Clause C-04 - Fraud review",
+       "context": [
+        {
+         "line_no": 12,
+         "text": ""
+        },
+        {
+         "line_no": 13,
+         "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+        },
+        {
+         "line_no": 14,
+         "text": ""
+        },
+        {
+         "line_no": 15,
+         "text": "## Clause C-04 - Fraud review"
+        },
+        {
+         "line_no": 16,
+         "text": ""
+        },
+        {
+         "line_no": 17,
+         "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+        },
+        {
+         "line_no": 18,
+         "text": ""
+        }
+       ]
       }
      },
      {
@@ -5144,37 +5321,9 @@
        "ref": "damage-left-side.svg#damage",
        "file": "damage-left-side.svg",
        "line_no": 12,
-       "text": "<path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>",
-       "context": [
-        {
-         "line_no": 9,
-         "text": "  <path d=\"M640 260 L785 260 Q845 265 885 325 L915 395 L640 395 Z\" fill=\"#a9c5d6\" stroke=\"#243746\" stroke-width=\"8\"/>"
-        },
-        {
-         "line_no": 10,
-         "text": "  <circle cx=\"340\" cy=\"470\" r=\"72\" fill=\"#243746\"/><circle cx=\"340\" cy=\"470\" r=\"34\" fill=\"#d9e1e6\"/>"
-        },
-        {
-         "line_no": 11,
-         "text": "  <circle cx=\"865\" cy=\"470\" r=\"72\" fill=\"#243746\"/><circle cx=\"865\" cy=\"470\" r=\"34\" fill=\"#d9e1e6\"/>"
-        },
-        {
-         "line_no": 12,
-         "text": "  <path d=\"M465 280 L620 280 L620 395 L465 395 Z\" fill=\"#dc4b4b\" fill-opacity=\".72\" stroke=\"#a82222\" stroke-width=\"10\" stroke-dasharray=\"18 12\"/>"
-        },
-        {
-         "line_no": 13,
-         "text": "  <path d=\"M500 320 l28 34 36 -55 30 42\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\"/>"
-        },
-        {
-         "line_no": 14,
-         "text": "  <text x=\"55\" y=\"80\" font-family=\"sans-serif\" font-size=\"34\" font-weight=\"700\" fill=\"#243746\">DONNEE SYNTHETIQUE - DOMMAGE LATERAL</text>"
-        },
-        {
-         "line_no": 15,
-         "text": "  <text x=\"55\" y=\"125\" font-family=\"sans-serif\" font-size=\"24\" fill=\"#425563\">Zone a analyser : portiere avant gauche</text>"
-        }
-       ]
+       "text": "red shape: the damaged area",
+       "context": [],
+       "thumbnail": "media/CLM-DEMO-RING/damage-left-side.svg"
       }
      },
      {
@@ -5247,11 +5396,17 @@
        }
       },
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+       "found": true,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "file": "statement.wav (transcript)",
+       "line_no": 1,
+       "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
+        }
+       ]
       }
      },
      {
@@ -5270,11 +5425,17 @@
        }
       },
       "source": {
-       "found": false,
-       "file": null,
-       "line_no": null,
-       "text": null,
-       "ref": "CLM-DEMO-RING/statement.wav#transcript"
+       "found": true,
+       "ref": "CLM-DEMO-RING/statement.wav#transcript",
+       "file": "statement.wav (transcript)",
+       "line_no": 1,
+       "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+       "context": [
+        {
+         "line_no": 1,
+         "text": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros."
+        }
+       ]
       }
      },
      {
@@ -5406,11 +5567,12 @@
        }
       },
       "source": {
-       "found": false,
-       "file": null,
+       "found": true,
+       "ref": "history-db#ring",
+       "file": "insurer history database",
        "line_no": null,
-       "text": null,
-       "ref": "history-db#ring"
+       "context": [],
+       "text": "past claims of the insurer; identifiers are pseudonymised and never shown"
       }
      }
     ]
@@ -5534,7 +5696,7 @@
      "file": "media/CLM-DEMO-RING/statement.wav"
     }
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nDocuments and facts this decision rests on:\n- ev-photo-left-side: The photo damage-left-side.svg shows moderate damage (front/left/side).\n- ev-form-description: The claimant describes the incident as: \"Impact on the right side while parking.\"\n- ev-audio-side: The voice statement names the side: left, side.\n- ev-audio-date: The voice statement gives the date 2026-11-19.\n- ev-form-incident-date: The declared incident date is 2026-11-17.\n- ev-network-ring: This claim and 3 past claims (CLM-HIS-0048, CLM-HIS-0049, CLM-HIS-0119) are linked pairwise: every pair of the 4 claims shares at least 2 identifier types (bank_account, phone). Indicator, not proof: a human must check these links.\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
   }
  ],
  "metrics": {

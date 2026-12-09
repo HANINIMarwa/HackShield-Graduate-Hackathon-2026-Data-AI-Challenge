@@ -70,6 +70,9 @@ def _has_red_fill(line: str) -> bool:
     return False
 
 
+HISTORY_DB = "history-db"
+
+
 def source_line(ref: Optional[str], roots: Sequence[Path]) -> dict[str, Any]:
     """Find the raw line an evidence `source_ref` points to: `{found, ref, file, line_no, text}`."""
     try:
@@ -78,6 +81,20 @@ def source_line(ref: Optional[str], roots: Sequence[Path]) -> dict[str, Any]:
         name, anchor = ref.split("#", 1)
         if not name or not anchor:
             return _not_found(ref)
+        if name == HISTORY_DB:  # the ring check reads the insurer's past claims, not a file of this claim
+            return {"found": True, "ref": ref, "file": "insurer history database", "line_no": None, "context": [],
+                    "text": "past claims of the insurer; identifiers are pseudonymised and never shown"}
+        if Path(name).suffix.lower() == ".wav":  # a voice statement: its transcript, next to the audio file
+            audio = _locate(name, roots)
+            transcript = audio.with_suffix(".txt") if audio else None
+            if transcript is None or not transcript.is_file():
+                return _not_found(ref)
+            lines = _lines(transcript)
+            index = next((i for i, line in enumerate(lines) if line.strip()), None)
+            if index is None:
+                return _not_found(ref)
+            found = _found(transcript, index, lines, ref)
+            return {**found, "file": f"{audio.name} (transcript)"}
         if "/" not in name and "\\" not in name and Path(name).suffix == "":
             name, anchor = "claims.json", f"/{name}{anchor}"  # validation refs: "<claim_id>#/attachments"
         path = _locate(name, roots)

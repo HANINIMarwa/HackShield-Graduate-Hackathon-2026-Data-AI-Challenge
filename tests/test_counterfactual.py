@@ -149,3 +149,38 @@ def test_audio_conflicts_have_a_fix(text, fragment, tmp_path):
     assert result.decision.route == "human_review" and result.decision.fraud_score == 0.0  # ambiguous, not fraud
     cf = explain(result.store, result.decision)
     assert cf.changed and fragment in cf.sentence and cf.new_decision.route == "automatic"
+
+
+def _demo_ring():
+    from pathlib import Path
+    from vericlaim.cli import load_dataset
+    from vericlaim.pipeline import process_claim
+    demo = Path(__file__).resolve().parents[1] / "data" / "demo-ring"
+    claims, policies = load_dataset(demo)
+    return process_claim(claims[0], policies, demo)
+
+
+def test_ring_claim_counterfactual_says_the_ring_alone_keeps_fraud_review():
+    result = _demo_ring()
+    cf = explain(result.store, result.decision)
+    assert cf.changed is False
+    assert "ring indicator" in cf.sentence and "ev-network-ring" in cf.sentence and "3 past claims" in cf.sentence
+    assert "fraud_review" in cf.sentence and "0.50" in cf.sentence
+
+
+def test_ring_claim_counterfactual_lists_what_each_fix_does_to_the_score():
+    result = _demo_ring()
+    cf = explain(result.store, result.decision).to_json_dict()
+    tried = {t["evidence_id"]: t for t in cf["tried"]}
+    assert tried["ev-form-description"]["fraud_score_after"] == 0.5 and tried["ev-form-description"]["route_after"] == "fraud_review"
+    assert all(t["route_after"] == "fraud_review" for t in cf["tried"])
+    assert cf["all_fixes"] == {"fraud_score_after": 0.5, "route_after": "fraud_review", "blocked_by": "ev-network-ring"}
+
+
+def test_claims_without_a_ring_have_no_blocking_evidence():
+    from vericlaim.cli import load_dataset
+    from vericlaim.pipeline import process_claim
+    claims, policies = load_dataset(SYNTHETIC)
+    result = process_claim(next(c for c in claims if c["claim_id"] == "CLM-SYN-001"), policies, SYNTHETIC)
+    cf = explain(result.store, result.decision).to_json_dict()
+    assert cf["all_fixes"] is None and cf["tried"] == []

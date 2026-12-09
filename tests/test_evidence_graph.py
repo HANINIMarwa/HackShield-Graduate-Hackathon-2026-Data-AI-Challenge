@@ -126,3 +126,26 @@ def test_photo_evidence_is_cited_in_a_photo_conflict_decision():
     assert node["kind"] == "evidence" and node["source_type"] == "image"
     chain = next(c for c in graph["chains"] if c["citation"] == "ev-photo-left-side")
     assert chain["source"]["found"] and chain["source"]["file"] == "damage-left-side.svg"
+
+
+DEMO_RING = ROOT / "data" / "demo-ring" if "ROOT" in globals() else None
+
+
+def test_voice_evidence_points_to_the_transcript_line():
+    roots = [Path(__file__).resolve().parents[1] / "data" / "demo-ring"]
+    found = source_line("CLM-DEMO-RING/statement.wav#transcript", roots)
+    assert found["found"] and found["line_no"] == 1 and "19 November" in found["text"] and "transcript" in found["file"]
+
+
+def test_ring_evidence_points_to_the_insurer_history_database():
+    found = source_line("history-db#ring", [])
+    assert found["found"] and found["file"] == "insurer history database" and found["line_no"] is None
+    assert "pseudonymised" in found["text"] and "pid:" not in found["text"]
+
+
+def test_clause_lines_are_found_whatever_the_dataset_shown():
+    from vericlaim.cases import source_roots
+    roots = source_roots(Path(__file__).resolve().parents[1] / "data" / "demo-ring")
+    for clause in ("C-01", "C-04", "C-05"):
+        found = source_line(f"contracts/auto-policy-synthetic.md#{clause}", roots)
+        assert found["found"] and clause in found["text"], clause

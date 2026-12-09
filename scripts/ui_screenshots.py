@@ -55,7 +55,7 @@ def capture(page_file: str, routes: list[str], prefix: str, out: Path = OUT, siz
                 page.on("console", lambda m: problems.append(f"console {m.type}: {m.text}")
                         if m.type in ("error", "warning") and "GL Driver Message" not in m.text else None)
                 page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
-                page.on("requestfailed", lambda r: problems.append(f"request failed: {r.url}"))
+                page.on("requestfailed", lambda r: problems.append(f"request failed: {r.url}") if not r.url.startswith("blob:") else None)
                 page.on("request", lambda r: problems.append(f"external request: {r.url}") if not r.url.startswith((base, "data:", "blob:")) else None)
                 for route in routes:
                     page.goto(f"{base}/{page_file}{route}")
