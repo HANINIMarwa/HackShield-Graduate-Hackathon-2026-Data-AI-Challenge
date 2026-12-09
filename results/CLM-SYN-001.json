@@ -20,6 +20,10 @@
     "explanation": "Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.",
     "errors": []
   },
+  "rule": {
+    "id": 5,
+    "name": "covered, deductible subtracted (clauses C-01 and C-05)"
+  },
   "evidence_store": {
     "claim_id": "CLM-SYN-001",
     "domain": "auto",
@@ -196,17 +200,17 @@
     }
   },
   "timings_ms": {
-    "validation": 0.057,
-    "form": 0.073,
-    "estimate": 0.491,
-    "rag": 0.08,
-    "consistency": 0.018,
-    "fraud": 0.007,
-    "store": 0.01,
-    "arbiter": 0.05,
+    "validation": 0.055,
+    "form": 0.076,
+    "estimate": 0.543,
+    "rag": 0.092,
+    "consistency": 0.025,
+    "fraud": 0.008,
+    "store": 0.011,
+    "arbiter": 0.063,
     "citation_check": 0.007,
-    "rag_check": 0.359,
-    "total": 1.236
+    "rag_check": 0.378,
+    "total": 1.352
   },
   "rag": {
     "query": "collision Lateral impact while parking.",

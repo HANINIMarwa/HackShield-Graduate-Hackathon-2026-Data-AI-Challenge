@@ -21,6 +21,10 @@
     "explanation": "Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.",
     "errors": []
   },
+  "rule": {
+    "id": 2,
+    "name": "incident type not covered by the policy (clause C-02)"
+  },
   "evidence_store": {
     "claim_id": "CLM-SYN-004",
     "domain": "auto",
@@ -207,11 +211,11 @@
     "rag": 0.015,
     "consistency": 0.012,
     "fraud": 0.009,
-    "store": 0.006,
-    "arbiter": 0.027,
+    "store": 0.007,
+    "arbiter": 0.032,
     "citation_check": 0.005,
-    "rag_check": 0.572,
-    "total": 0.831
+    "rag_check": 0.6,
+    "total": 0.867
   },
   "rag": {
     "query": "mechanical_failure Engine failure without a collision.",

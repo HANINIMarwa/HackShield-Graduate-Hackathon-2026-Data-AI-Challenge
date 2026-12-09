@@ -24,6 +24,10 @@
     "explanation": "Fraud indicators need a human check (score 0.80, consistency inconsistent). Indicators are not proof of fraud. Declared amount 9800 EUR (ev-form-amount) differs by more than 15% from the estimate amount 1850 EUR (ev-pdf-estimate-amount). Estimate dated 2026-11-18 (ev-pdf-estimate-date) is before the incident date 2026-11-25 (ev-form-incident-date).",
     "errors": []
   },
+  "rule": {
+    "id": 4,
+    "name": "contradictions or fraud indicators need a human (clause C-04)"
+  },
   "evidence_store": {
     "claim_id": "CLM-SYN-003",
     "domain": "auto",
@@ -204,17 +208,17 @@
     }
   },
   "timings_ms": {
-    "validation": 0.039,
-    "form": 0.027,
-    "estimate": 0.097,
+    "validation": 0.043,
+    "form": 0.028,
+    "estimate": 0.099,
     "rag": 0.016,
-    "consistency": 0.013,
+    "consistency": 0.014,
     "fraud": 0.009,
     "store": 0.007,
-    "arbiter": 0.056,
+    "arbiter": 0.058,
     "citation_check": 0.006,
-    "rag_check": 0.611,
-    "total": 0.93
+    "rag_check": 0.591,
+    "total": 0.921
   },
   "rag": {
     "query": "collision Major damage reported after an alleged overnight incident.",

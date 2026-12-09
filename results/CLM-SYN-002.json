@@ -23,6 +23,10 @@
       }
     ]
   },
+  "rule": {
+    "id": 1,
+    "name": "required evidence is missing or unusable (clause C-03)"
+  },
   "evidence_store": {
     "claim_id": "CLM-SYN-002",
     "domain": "auto",
@@ -180,16 +184,16 @@
     }
   },
   "timings_ms": {
-    "validation": 0.052,
-    "form": 0.033,
-    "rag": 0.021,
+    "validation": 0.057,
+    "form": 0.031,
+    "rag": 0.022,
     "consistency": 0.007,
-    "fraud": 0.007,
-    "store": 0.007,
-    "arbiter": 0.036,
-    "citation_check": 0.004,
-    "rag_check": 0.456,
-    "total": 0.679
+    "fraud": 0.006,
+    "store": 0.008,
+    "arbiter": 0.039,
+    "citation_check": 0.005,
+    "rag_check": 0.395,
+    "total": 0.631
   },
   "rag": {
     "query": "collision Front impact at low speed.",
