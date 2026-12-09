@@ -4,6 +4,8 @@ The page shows only what the pipeline and the evaluation already wrote; nothing 
 - claims: `results/<id>.json` copied unchanged when it exists (else the same pipeline output), plus what the
   Streamlit portal also shows: the counterfactual, the evidence graph with the raw source lines, the letter draft;
 - `reports/metrics.json` and `reports/robustness.json` copied unchanged, and the figures they come with;
+- the sides each source puts the damage on (`zones`: declared, photo, voice, estimate, with the evidence ids), and the
+  photos and voice statement copied into `web/data/media/` (`media`), for the claim file's car diagram;
 - the ring of linked past claims of a claim (`network`: claims and the identifier TYPES they share, never a value);
 - the demo claim of `data/demo-ring/` (the fraud-ring story, D44) next to the dataset claims;
 - the "Known limits" of docs/decisions.md.
@@ -24,12 +26,13 @@ from typing import Any, Optional
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vericlaim.cases import known_limits, load_cases, source_roots  # noqa: E402
+from vericlaim.cases import known_limits, load_cases, photo_files, source_roots, voice_statement  # noqa: E402
 from vericlaim.evidence_graph import build_graph  # noqa: E402
 from vericlaim.letter import draft_letter  # noqa: E402
 from vericlaim.models import Decision, EvidenceStore  # noqa: E402
 from vericlaim.network import ring_graph  # noqa: E402
 from vericlaim.pipeline import DISCLAIMER  # noqa: E402
+from vericlaim.zones import sides_in  # noqa: E402
 
 RESULTS, REPORTS, OUT = ROOT / "results", ROOT / "reports", ROOT / "web" / "data"
 DEMO_RING = ROOT / "data" / "demo-ring"
@@ -58,7 +61,51 @@ def household_entry(entry: dict[str, Any]) -> Optional[dict[str, Any]]:
     return {"claim_ids": note["attributes"]["claim_ids"], "types": note["attributes"]["types"], "text": note["claim"]}
 
 
-def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None) -> dict[str, Any]:
+def _sides(text: Any) -> list[str]:
+    return sorted(sides_in(text))
+
+
+def zones_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Where each source puts the damage: sides and the evidence id they come from (all `None` when absent)."""
+    evidences = {e["evidence_id"]: e for e in entry["evidence_store"]["evidences"]}
+
+    def one(evidence_id: str, key: str, as_text: bool) -> Optional[dict[str, Any]]:
+        ev = evidences.get(evidence_id)
+        if ev is None:
+            return None
+        value = ev["attributes"].get(key)
+        sides = _sides(value) if as_text else sorted(value or [])
+        return {"evidence": evidence_id, "sides": sides} if sides else None
+
+    photos = [{"evidence": e["evidence_id"], "sides": sorted(e["attributes"].get("sides", [])),
+               "damaged": e["attributes"].get("damaged") is True}
+              for e in evidences.values() if e["evidence_id"].startswith("ev-photo-")]
+    return {"declared": one("ev-form-description", "description", True),
+            "estimate": one("ev-pdf-estimate-zone", "zone", True),
+            "photos": photos, "voice": one("ev-audio-side", "sides", False)}
+
+
+def media_entry(entry: dict[str, Any], roots: list[Path], out: Path) -> dict[str, Any]:
+    """Copy the photos and the voice file of a claim into `out/media/<claim_id>/`; names only, no absolute path."""
+    claim_id = entry["claim_id"]
+    folder = Path(out) / "media" / claim_id
+    photos, voice = [], None
+    for evidence_id, path, caption in photo_files(entry, roots):
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, folder / path.name)
+        photos.append({"evidence": evidence_id, "file": f"media/{claim_id}/{path.name}", "caption": caption})
+    said = voice_statement(entry, roots)
+    if said:
+        audio = None
+        if said["path"] is not None and said["path"].suffix.lower() == ".wav":
+            folder.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(said["path"], folder / said["path"].name)
+            audio = f"media/{claim_id}/{said['path'].name}"
+        voice = {"transcript": said["transcript"], "engine": said["engine"], "file": audio}
+    return {"photos": photos, "voice": voice}
+
+
+def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None, out: Path = OUT) -> dict[str, Any]:
     """One claim for the page: the saved result (or the fresh one) plus graph, counterfactual and letter."""
     saved = RESULTS / f"{case['claim_id']}.json"
     fresh = {k: v for k, v in case.items() if k != "counterfactual"}
@@ -71,6 +118,8 @@ def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None) -> dic
     entry["graph"] = build_graph(entry, roots or source_roots())
     entry["network"] = network_entry(entry)
     entry["household"] = household_entry(entry)
+    entry["zones"] = zones_entry(entry)
+    entry["media"] = media_entry(entry, roots or source_roots(), out)
     entry["letter"] = draft_letter(Decision.model_validate(entry["decision"]),
                                    EvidenceStore.model_validate(entry["evidence_store"]))
     return entry
@@ -89,8 +138,8 @@ def export(out: Path = OUT) -> dict[str, Any]:
         figures.append(f"figures/{fig.name}")
     data = {
         "disclaimer": DISCLAIMER,
-        "claims": [claim_entry(case) for case in cases.values()]
-                  + [claim_entry(case, source_roots(DEMO_RING)) for case in demo_cases.values()],
+        "claims": [claim_entry(case, out=out) for case in cases.values()]
+                  + [claim_entry(case, source_roots(DEMO_RING), out) for case in demo_cases.values()],
         "metrics": _read(REPORTS / "metrics.json") if (REPORTS / "metrics.json").is_file() else None,
         "robustness": _read(REPORTS / "robustness.json") if (REPORTS / "robustness.json").is_file() else None,
         "figures": figures,

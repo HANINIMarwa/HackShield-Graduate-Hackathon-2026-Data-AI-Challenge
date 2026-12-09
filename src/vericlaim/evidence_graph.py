@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
+CONTEXT_LINES = 3  # lines shown before and after a located source line (display only)
 NOT_FOUND = {"found": False, "file": None, "line_no": None, "text": None}
 _KIND_COLOURS = {"form": "#dbeafe", "pdf": "#fef3c7", "contract": "#dcfce7", "image": "#fae8ff", "audio": "#ffe4e6"}
 
@@ -41,7 +42,10 @@ def _lines(path: Path) -> list[str]:
 
 
 def _found(path: Path, index: int, lines: list[str], ref: str) -> dict[str, Any]:
-    return {"found": True, "ref": ref, "file": path.name, "line_no": index + 1, "text": lines[index].strip()}
+    context = [{"line_no": i + 1, "text": lines[i].rstrip()[:200]}
+               for i in range(max(0, index - CONTEXT_LINES), min(len(lines), index + CONTEXT_LINES + 1))]
+    return {"found": True, "ref": ref, "file": path.name, "line_no": index + 1, "text": lines[index].strip(),
+            "context": context}
 
 
 def _json_key_line(lines: list[str], owner_key: str, owner_id: str, key: str) -> Optional[int]:

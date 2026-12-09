@@ -118,3 +118,30 @@ def test_household_note_is_exported_only_when_the_claim_has_one():
     assert module.household_entry({"evidence_store": {"evidences": []}}) is None
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "c.household" in js and "no fraud score" in js
+
+
+def test_demo_claim_zones_name_the_sides_each_source_gives(exported):
+    _, data = exported
+    zones = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")["zones"]
+    assert zones["declared"] == {"evidence": "ev-form-description", "sides": ["right", "side"]}
+    assert zones["photos"][0]["evidence"] == "ev-photo-left-side" and "left" in zones["photos"][0]["sides"] and zones["photos"][0]["damaged"]
+    assert zones["voice"]["evidence"] == "ev-audio-side" and "left" in zones["voice"]["sides"]
+
+
+def test_photos_and_voice_are_copied_next_to_the_data(exported):
+    out, data = exported
+    demo = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")
+    assert demo["media"]["photos"] and demo["media"]["voice"]["file"].endswith(".wav")
+    for ref in [p["file"] for p in demo["media"]["photos"]] + [demo["media"]["voice"]["file"]]:
+        assert (out / ref).is_file() and not ref.startswith(("/", "..")) and ".." not in ref
+    assert demo["media"]["voice"]["transcript"].startswith("On 19 November")
+
+
+def test_source_lines_come_with_their_context(exported):
+    _, data = exported
+    claim = next(c for c in data["claims"] if c["claim_id"] == "CLM-SYN-003")
+    found = [ch["source"] for ch in claim["graph"]["chains"] if ch["source"]["found"]]
+    assert found
+    for source in found:
+        lines = [c["line_no"] for c in source["context"]]
+        assert source["line_no"] in lines and lines == sorted(lines) and len(lines) <= 7

@@ -1,0 +1,28 @@
+/* VeriClaim front-end, tokens. Direction (kept from the first demo): the adjuster's triplicate.
+   Typed black = what the documents say. Ballpoint blue = what VeriClaim wrote. Canary = what would change it.
+   Pink = limits and the disclaimer. Red = a stamp, never decoration. */
+@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url("../fonts/public-sans/public-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 600; font-display: swap; src: url("../fonts/public-sans/public-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 700; font-display: swap; src: url("../fonts/public-sans/public-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-display: swap; src: url("../fonts/courier-prime/courier-prime-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-display: swap; src: url("../fonts/courier-prime/courier-prime-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --desk: #d9e0e3;
+  --desk-shade: #c3ccd1;
+  --sheet: #ffffff;
+  --paper: #eef2f4;        /* ground of the car diagram and the 3D scenes */
+  --typed: #1e1e1e;
+  --ink: #2340a0;
+  --ink-soft: #9fb0d8;
+  --canary: #f5e6a3;
+  --pink: #f4d3d9;
+  --stamp-red: #b3261e;
+  --muted: #5a6670;
+  --rule: #cdd8e6;
+  --margin: #e2a3a3;
+  --sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --typewriter: "Courier Prime", Consolas, "DejaVu Sans Mono", monospace;
+  /* type scale 13 / 15 / 17 / 22 / 30 / 44 */
+  --s-1: 0.8125rem; --s0: 0.9375rem; --s1: 1.0625rem; --s2: 1.375rem; --s3: 1.875rem; --s4: 2.75rem;
+}

@@ -37,6 +37,11 @@ once in that window, then `venv\Scripts\Activate.ps1`.
 
 ## Run
 
+**Web front-end (new, in progress):** `python scripts/serve_web.py`, then open http://localhost:8000/next.html (it replaces
+`index.html` once the results page is built; the first web demo stays as `index.html`). It must be served: opening the
+file directly shows a banner with this command. Streamlit stays as the fallback and the place to approve or override.
+
+
 ```bash
 python -m vericlaim.cli --all                 # the 4 synthetic claims of data/synthetic-dataset/
 python -m vericlaim.cli --claim CLM-SYN-003   # one claim (the option can be repeated)

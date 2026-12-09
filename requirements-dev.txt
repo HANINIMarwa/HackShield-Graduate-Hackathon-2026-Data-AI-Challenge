@@ -1,0 +1,2 @@
+# development tools only (not needed to run the prototype)
+playwright>=1.50,<2  # screenshots of the web front-end: scripts/ui_screenshots.py
