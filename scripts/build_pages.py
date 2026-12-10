@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 OUT = ROOT / "build" / "pages"
-VIDEO = ROOT / "build" / "demo" / "vericlaim-demo.mp4"   # recorded separately, kept outside git; never committed to the working branch
+VIDEO = ROOT / "build" / "demo" / "vericlaim-demo.mp4"   # recorded separately; same file as docs/vericlaim-demo.mp4
 VIDEO_LINK = ('<a class="demo-video" href="media/vericlaim-demo.mp4">Watch the 2-min demo</a>\n'
               '<style>.demo-video{display:none;position:fixed;z-index:60;top:1.15rem;left:50%;transform:translateX(-50%);padding:.45rem .9rem;'
               'border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(10,12,18,.7);color:#f3f4f6;font:500 .85rem/1 Geist,system-ui,sans-serif;'
