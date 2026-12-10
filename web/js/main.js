@@ -28,7 +28,13 @@ async function route() {
   const name = PAGES[page] ? page : "claims";
   screen.replaceChildren();
   document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (name === "claim" ? "claims" : name); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  const done = await PAGES[name](id, alive);
+  let done;
+  try { done = await PAGES[name](id, alive); }
+  catch (e) {   // a page module that fails to load (network, 404) must not leave a blank screen
+    if (alive()) { const p = document.createElement("p"); p.className = "muted pad"; p.setAttribute("role", "alert");
+      p.textContent = "This page could not be loaded. Reload the page, or open another section from the menu."; screen.replaceChildren(p); }
+    return;
+  }
   if (!alive()) { if (typeof done === "function") done(); return; }   // a newer navigation owns the screen
   screen.classList.remove("enter"); void screen.offsetWidth; screen.classList.add("enter");   // fade the new page in
   if (typeof done === "function") leave = done;

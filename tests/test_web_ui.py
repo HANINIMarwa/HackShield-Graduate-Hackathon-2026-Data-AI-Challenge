@@ -380,3 +380,68 @@ def test_results_page_shows_the_real_photo_metrics_and_no_photo():
         assert "Real photos (experimental detector, off by default)" in text and "never changes a decision" in text
         assert page.locator("#screen img[src*='vehide']").count() == 0
     _run(check)
+
+
+def _filled(page, claim_id):
+    """The claim page for `claim_id` is drawn: title, a 3D canvas with pixels, and the evidence trail."""
+    page.wait_for_selector(".stage-canvas canvas", timeout=30000)
+    page.wait_for_function("document.getElementById('screen').innerText.length > 800", timeout=15000)
+    assert claim_id in page.locator("#screen h1").first.inner_text()
+    assert page.locator("#landing").is_hidden() and page.locator("#screen").bounding_box()["height"] > 400
+    assert page.locator(".stage-canvas canvas").bounding_box()["height"] > 200
+
+
+def _from_landing(page, base, claim_id, scroll=0.42):
+    """The jury path: open the landing, scroll into the story, click "Open the claims desk", then open a claim."""
+    page.goto(f"{base}/index.html#/")
+    page.wait_for_selector("#landing .s-hero", timeout=40000)
+    page.wait_for_function("window.__story && window.__story.ready", timeout=40000)
+    height = page.evaluate("document.documentElement.scrollHeight - innerHeight")
+    page.evaluate(f"window.scrollTo(0, {int(height * scroll)})")
+    page.wait_for_timeout(800)
+    page.get_by_role("link", name="Open the claims desk").first.click(force=True)
+    page.wait_for_selector("#screen table, #screen .queue, #screen h1", timeout=20000)
+    page.evaluate(f"location.hash = '#/claim/{claim_id}'")
+    _filled(page, claim_id)
+
+
+@pytest.mark.parametrize("claim_id", ["CLM-DEMO-RING", "CLM-SYN-001"])
+def test_claim_page_is_drawn_when_reached_from_the_animated_landing_through_the_desk(claim_id):
+    _run(lambda page, base: _from_landing(page, base, claim_id), reduced=False)
+
+
+def test_landing_then_desk_then_claim_then_back_then_claim_again():
+    def check(page, base):
+        _from_landing(page, base, "CLM-DEMO-RING")
+        page.go_back()
+        page.wait_for_selector("#screen h1", timeout=20000)
+        assert page.locator("#screen .stage-canvas").count() == 0
+        page.evaluate("location.hash = '#/claim/CLM-SYN-001'")
+        _filled(page, "CLM-SYN-001")
+        page.evaluate("location.hash = '#/'")                      # and all the way back to the landing, then in again
+        page.wait_for_selector("#landing .s-hero", timeout=40000)
+        page.evaluate("location.hash = '#/claim/CLM-DEMO-RING'")
+        _filled(page, "CLM-DEMO-RING")
+    _run(check, reduced=False)
+
+
+def test_a_page_module_that_fails_to_load_shows_a_message_not_a_blank_screen():
+    def check(page, base):
+        page.route("**/js/car.js", lambda route: route.fulfill(status=404, body="missing"))
+        page.goto(f"{base}/index.html#/claim/CLM-DEMO-RING")
+        page.wait_for_function("document.getElementById('screen').innerText.includes('could not be loaded')", timeout=15000)
+        page.evaluate("location.hash = '#/results'")                # the app still works afterwards
+        page.wait_for_selector("#screen h1", timeout=15000)
+    sync_playwright, server, base = _browser_session()
+    try:
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+            except Exception:
+                pytest.skip("Chromium for Playwright is not installed")
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            check(page, base)
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
