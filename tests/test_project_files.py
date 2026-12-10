@@ -23,3 +23,16 @@ def test_reproduce_scripts_are_dev_only_and_never_touch_the_committed_baseline()
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
         assert "--held-out" not in code and "reports/metrics.json" not in code and "reports\\metrics.json" not in code
         assert "reproduced" in code and "evaluate.py" in code and "export_web_data.py" in code and "build_report.py" in code and "audit_log verify" in code
+
+
+def test_cards_and_executive_summary_quote_the_measured_numbers():
+    import json
+    g = json.loads((ROOT / "reports" / "metrics.json").read_text(encoding="utf-8"))["groups"]["held_out_all"]
+    route, ms = f"{g['route_accuracy'] * 100:.1f}%", f"{g['latency_ms']['mean']:.1f} ms"
+    for name in ("docs/report/executive-summary.md", "docs/MODEL_CARD.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert route in text and ms in text and f"{g['n']} of {g['n']}" in text, name
+    robustness = json.loads((ROOT / "reports" / "robustness.json").read_text(encoding="utf-8"))
+    assert f"{robustness['handled']} of {robustness['n_attacks']}" in (ROOT / "docs/MODEL_CARD.md").read_text(encoding="utf-8")
+    for name in ("docs/DATA_CARD.md", "docs/MODEL_CARD.md"):
+        assert "synthetic" in (ROOT / name).read_text(encoding="utf-8").lower()
