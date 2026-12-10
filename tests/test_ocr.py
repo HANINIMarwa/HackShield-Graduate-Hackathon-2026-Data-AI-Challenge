@@ -109,7 +109,7 @@ def test_a_scan_is_read_with_a_lower_confidence_and_never_with_a_wrong_value(nam
             if key in evidence.attributes:
                 assert evidence.attributes[key] == truth[key]
         if "zone" in evidence.attributes:
-            assert evidence.attributes["zone"].replace(" ", "") == truth["zone"].replace(" ", "")
+            assert evidence.attributes["zone"] == truth["zone"]  # spaces dropped by OCR are put back (normalise_zone)
     assert len(evidences) + len(errors) >= 2  # every field is either read or explained
 
 
@@ -151,3 +151,29 @@ def test_cli_flag_switches_ocr_on(monkeypatch, tmp_path):
 def test_the_ocr_dev_set_is_complete_and_small():
     assert len(TRUTH) == 9 and all((OCR_SET / name).is_file() for name in TRUTH)
     assert sum(f.stat().st_size for f in OCR_SET.iterdir()) < 1_500_000  # committed to git: keep it light
+
+
+@pytest.mark.parametrize("read, expected", [
+    ("aile avantgauche", "aile avant gauche"), ("aileavantgauche", "aile avant gauche"),
+    ("portiereavantdroite", "portiere avant droite"), ("pare-chocsarriere", "pare-chocs arriere"),
+    ("boitedevitesses", "boite de vitesses"), ("portière avantgauche", "portière avant gauche"),
+    ("aile avant gauche", "aile avant gauche"), ("moteur", "moteur"), ("Aile avant gauche", "Aile avant gauche"),
+    ("xyzgauche", "xyzgauche"), ("", "")])
+def test_zone_spaces_are_put_back_only_from_the_known_vocabulary(read, expected):
+    assert ocr.normalise_zone(read) == expected
+
+
+def test_a_restored_zone_keeps_its_sides_for_the_consistency_checks():
+    """`sides_in` matches whole words: a glued zone would have lost its sides and hidden a contradiction."""
+    from vericlaim.zones import sides_in
+    assert sides_in("aile avantgauche") == frozenset()
+    assert sides_in(ocr.normalise_zone("aile avantgauche")) == frozenset({"front", "left"})
+
+
+def test_ocr_on_without_the_engine_installed_is_a_clean_low_quality(monkeypatch):
+    """requirements-ocr.txt not installed: the real import fails, the claim goes to a person, nothing crashes."""
+    import sys
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", None)  # makes `import rapidocr_onnxruntime` raise ImportError
+    monkeypatch.setattr(ocr, "_engine", None)
+    evidences, errors = extract_estimate(OCR_SET / "est-1-scan-clean.pdf", ocr_on=True)
+    assert evidences == [] and errors[0].state == "low_quality" and "not installed" in errors[0].detail

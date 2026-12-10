@@ -159,6 +159,8 @@ def extract_estimate(path: Path, ocr_on: Optional[bool] = None) -> tuple[list[Ev
     patterns = _PATTERNS if score is None else _OCR_PATTERNS
     # OCR may glue the currency to the number ("2000EUR"): separate them, the number rules stay strict
     amount_parser = parse_amount if score is None else (lambda v: parse_amount(re.sub(r"(?<=\d)(?=[^\W\d_])", " ", v)))
+    # OCR drops spaces inside a zone: put them back from the zone vocabulary (nothing else is changed)
+    zone_parser = (lambda v: v.strip() or None) if score is None else (lambda v: ocr.normalise_zone(v.strip()) or None)
     extra = {} if score is None else {"ocr": True, "ocr_score": round(score, 3)}
 
     evidences: list[Evidence] = []
@@ -186,7 +188,7 @@ def extract_estimate(path: Path, ocr_on: Optional[bool] = None) -> tuple[list[Ev
     else:
         errors.append(ErrorRecord(state=ErrorState.EXTRACTION_FAILED, step=STEP, detail=reason))
 
-    found, _ = _find("zone", text, lambda v: v.strip() or None, patterns)
+    found, _ = _find("zone", text, zone_parser, patterns)
     if found:
         label, zone = found
         evidences.append(Evidence(

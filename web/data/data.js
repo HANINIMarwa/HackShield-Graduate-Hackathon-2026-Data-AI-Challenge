@@ -12847,7 +12847,7 @@ window.VERICLAIM_DATA = {
   "Landing story (D49): it needs WebGL and a served page (`python scripts/serve_web.py`); on a machine without WebGL the canvas stays empty (the text, the cards and the numbers still show). The 12 MB car model is a concept car, not a real photo of the claim; the sides are placed from the car's wheel positions, not from a damage map. GSAP is under its own free licence, not an open-source one.",
   "Audit log (D50): it detects an edit, it does not prevent one; someone who can rewrite the whole file can rebuild a valid chain unless the head hash is published or signed.",
   "Reviewer metrics (D53): they come from the few demo reviews on the exporting machine; review time is only known for reviews saved after D53, so it may read \"not recorded\".",
-  "OCR (D57): off by default and measured on 6 synthetic scans (3 estimates, clean and noisy) rendered from our own text, so it says little about real scans: no skew, stamps, handwriting or tables. OCR drops spaces (the zone reads \"aile avantgauche\"), confuses letters and digits (a refused amount in 1 of 6), and takes about 5 s per scan. A wrong digit that still looks like a number (1 read as 7) would not be refused; the 0.85 confidence cap and the amount-gap rule are the only safeguards.",
+  "OCR (D57): off by default and measured on 6 synthetic scans (3 estimates, clean and noisy) rendered from our own text, so it says little about real scans: no skew, stamps, handwriting or tables. OCR drops spaces (repaired only for words in the zone list; an unknown part name stays glued), confuses letters and digits (a refused amount in 1 of 6), and takes about 5 s per scan. A wrong digit that still looks like a number (1 read as 7) would not be refused; the 0.85 confidence cap and the amount-gap rule are the only safeguards.",
   "CI (D51): the workflow file is in `ci/github-actions-ci.yml`; GitHub refused our token for `.github/workflows/`, so the checks run locally (`make check`) until someone with the right token copies it.",
   "French (D48): the French letter is a translation of 5 clauses and a template; French voice statements are transcribed (word error rate 0.293 on 2 statements, one robotic voice) but the extractor of dates, amounts and sides reads English only.",
   "Retrieval (D47): the dense hybrid and the policy-fact query were measured on 6 dev claims and not kept; the shipped query stays v2 with BM25, a side-check only."
@@ -12886,29 +12886,29 @@ window.VERICLAIM_DATA = {
     "zone_accuracy_ignoring_spaces": 1.0,
     "amount_or_date_wrong_value": 0,
     "all_three_fields_right": 1.0,
-    "mean_seconds_per_file": 0.038,
+    "mean_seconds_per_file": 0.043,
     "min_confidence": 0.99
    },
    "scan-clean": {
     "files": 3,
     "amount_eur_accuracy": 0.667,
     "estimate_date_accuracy": 1.0,
-    "zone_accuracy": 0.0,
+    "zone_accuracy": 1.0,
     "zone_accuracy_ignoring_spaces": 1.0,
     "amount_or_date_wrong_value": 0,
-    "all_three_fields_right": 0.0,
-    "mean_seconds_per_file": 5.253,
+    "all_three_fields_right": 0.667,
+    "mean_seconds_per_file": 7.491,
     "min_confidence": 0.85
    },
    "scan-noisy": {
     "files": 3,
     "amount_eur_accuracy": 1.0,
     "estimate_date_accuracy": 1.0,
-    "zone_accuracy": 0.0,
+    "zone_accuracy": 1.0,
     "zone_accuracy_ignoring_spaces": 1.0,
     "amount_or_date_wrong_value": 0,
-    "all_three_fields_right": 0.0,
-    "mean_seconds_per_file": 4.955,
+    "all_three_fields_right": 1.0,
+    "mean_seconds_per_file": 6.885,
     "min_confidence": 0.85
    }
   },
@@ -12916,7 +12916,7 @@ window.VERICLAIM_DATA = {
    "text": [
     {
      "file": "est-1-text.pdf",
-     "seconds": 0.081,
+     "seconds": 0.101,
      "errors": [],
      "confidence": 0.99,
      "right": {
@@ -12937,7 +12937,7 @@ window.VERICLAIM_DATA = {
     },
     {
      "file": "est-2-text.pdf",
-     "seconds": 0.019,
+     "seconds": 0.018,
      "errors": [],
      "confidence": 0.99,
      "right": {
@@ -12958,7 +12958,7 @@ window.VERICLAIM_DATA = {
     },
     {
      "file": "est-3-text.pdf",
-     "seconds": 0.015,
+     "seconds": 0.011,
      "errors": [],
      "confidence": 0.99,
      "right": {
@@ -12981,7 +12981,7 @@ window.VERICLAIM_DATA = {
    "scan-clean": [
     {
      "file": "est-1-scan-clean.pdf",
-     "seconds": 6.34,
+     "seconds": 10.743,
      "errors": [
       "amount unreadable: '20o0EUR'"
      ],
@@ -12989,7 +12989,7 @@ window.VERICLAIM_DATA = {
      "right": {
       "amount_eur": false,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -12999,18 +12999,18 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": null,
       "estimate_date": "2026-11-08",
-      "zone": "aile avantgauche"
+      "zone": "aile avant gauche"
      }
     },
     {
      "file": "est-2-scan-clean.pdf",
-     "seconds": 5.413,
+     "seconds": 4.757,
      "errors": [],
      "confidence": 0.85,
      "right": {
       "amount_eur": true,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -13020,18 +13020,18 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": 3620,
       "estimate_date": "2026-11-14",
-      "zone": "aile avantgauche"
+      "zone": "aile avant gauche"
      }
     },
     {
      "file": "est-3-scan-clean.pdf",
-     "seconds": 4.005,
+     "seconds": 6.974,
      "errors": [],
      "confidence": 0.85,
      "right": {
       "amount_eur": true,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -13041,20 +13041,20 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": 1790,
       "estimate_date": "2026-11-17",
-      "zone": "aile avantgauche"
+      "zone": "aile avant gauche"
      }
     }
    ],
    "scan-noisy": [
     {
      "file": "est-1-scan-noisy.pdf",
-     "seconds": 5.23,
+     "seconds": 8.355,
      "errors": [],
      "confidence": 0.85,
      "right": {
       "amount_eur": true,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -13064,18 +13064,18 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": 2000,
       "estimate_date": "2026-11-08",
-      "zone": "aileavantgauche"
+      "zone": "aile avant gauche"
      }
     },
     {
      "file": "est-2-scan-noisy.pdf",
-     "seconds": 5.225,
+     "seconds": 6.911,
      "errors": [],
      "confidence": 0.85,
      "right": {
       "amount_eur": true,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -13085,18 +13085,18 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": 3620,
       "estimate_date": "2026-11-14",
-      "zone": "aileavantgauche"
+      "zone": "aile avant gauche"
      }
     },
     {
      "file": "est-3-scan-noisy.pdf",
-     "seconds": 4.411,
+     "seconds": 5.388,
      "errors": [],
      "confidence": 0.85,
      "right": {
       "amount_eur": true,
       "estimate_date": true,
-      "zone": false
+      "zone": true
      },
      "wrong_value": {
       "amount_eur": false,
@@ -13106,7 +13106,7 @@ window.VERICLAIM_DATA = {
      "got": {
       "amount_eur": 1790,
       "estimate_date": "2026-11-17",
-      "zone": "aileavantgauche"
+      "zone": "aile avant gauche"
      }
     }
    ]

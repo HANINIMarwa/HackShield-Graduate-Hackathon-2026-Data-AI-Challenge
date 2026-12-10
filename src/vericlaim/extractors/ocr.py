@@ -9,12 +9,21 @@ from __future__ import annotations
 import io
 import logging
 import os
+import unicodedata
 from pathlib import Path
 from typing import Optional
 
 OCR_ENV = "VERICLAIM_OCR"
 OCR_CONFIDENCE = 0.85  # ceiling for evidences read by OCR (text PDF and .txt: 0.99)
 MIN_OCR_SCORE = 0.6    # below this mean recognition score the scan counts as unreadable (low_quality)
+
+# Words of the damaged zones of an estimate (French and English, as in `zones.py`). OCR often drops the spaces between
+# words ("aile avantgauche"), and `zones.sides_in` matches whole words, so a glued zone would lose its sides.
+ZONE_WORDS = frozenset({
+    "aile", "avant", "arriere", "portiere", "pare-chocs", "pare-brise", "capot", "toit", "coffre", "hayon", "retroviseur",
+    "phare", "feu", "bas", "de", "caisse", "gauche", "droite", "droit", "cote", "lateral", "laterale", "moteur", "boite",
+    "vitesses", "embrayage", "left", "right", "front", "rear", "side", "door", "wing", "bumper", "hood", "roof", "trunk",
+    "engine", "gearbox", "clutch", "fender", "headlight", "mirror"})
 
 _engine = None
 
@@ -64,3 +73,32 @@ def ocr_pdf(path: Path) -> tuple[str, Optional[float]]:
     lines.sort(key=lambda item: (item[0], item[1]))
     text = "\n".join(t for _, _, t in lines if t)
     return text, (sum(scores) / len(scores) if scores else None)
+
+
+def _segment(token: str) -> Optional[list[str]]:
+    """Split a glued token into zone words with the fewest words, or None if some part is not a known word."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", token.lower()) if not unicodedata.combining(c))
+    if len(plain) != len(token):
+        return None
+    best: list[Optional[list[str]]] = [None] * (len(token) + 1)
+    best[0] = []
+    for end in range(1, len(token) + 1):
+        for start in range(end):
+            if best[start] is not None and plain[start:end] in ZONE_WORDS:
+                candidate = best[start] + [token[start:end]]
+                if best[end] is None or len(candidate) < len(best[end]):
+                    best[end] = candidate
+    return best[len(token)]
+
+
+def normalise_zone(text: str) -> str:
+    """Put back the spaces OCR dropped in a zone: "aile avantgauche" -> "aile avant gauche".
+
+    Only a token that splits completely into known zone words is changed; anything else is returned as read
+    (no fuzzy matching, no guessing of letters).
+    """
+    out = []
+    for token in text.split():
+        parts = _segment(token) if token.lower() not in ZONE_WORDS else None
+        out.extend(parts if parts else [token])
+    return " ".join(out)

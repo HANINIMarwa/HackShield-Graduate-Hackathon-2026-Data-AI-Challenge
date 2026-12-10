@@ -9,29 +9,29 @@
    "zone_accuracy_ignoring_spaces": 1.0,
    "amount_or_date_wrong_value": 0,
    "all_three_fields_right": 1.0,
-   "mean_seconds_per_file": 0.038,
+   "mean_seconds_per_file": 0.043,
    "min_confidence": 0.99
   },
   "scan-clean": {
    "files": 3,
    "amount_eur_accuracy": 0.667,
    "estimate_date_accuracy": 1.0,
-   "zone_accuracy": 0.0,
+   "zone_accuracy": 1.0,
    "zone_accuracy_ignoring_spaces": 1.0,
    "amount_or_date_wrong_value": 0,
-   "all_three_fields_right": 0.0,
-   "mean_seconds_per_file": 5.253,
+   "all_three_fields_right": 0.667,
+   "mean_seconds_per_file": 7.491,
    "min_confidence": 0.85
   },
   "scan-noisy": {
    "files": 3,
    "amount_eur_accuracy": 1.0,
    "estimate_date_accuracy": 1.0,
-   "zone_accuracy": 0.0,
+   "zone_accuracy": 1.0,
    "zone_accuracy_ignoring_spaces": 1.0,
    "amount_or_date_wrong_value": 0,
-   "all_three_fields_right": 0.0,
-   "mean_seconds_per_file": 4.955,
+   "all_three_fields_right": 1.0,
+   "mean_seconds_per_file": 6.885,
    "min_confidence": 0.85
   }
  },
@@ -39,7 +39,7 @@
   "text": [
    {
     "file": "est-1-text.pdf",
-    "seconds": 0.081,
+    "seconds": 0.101,
     "errors": [],
     "confidence": 0.99,
     "right": {
@@ -60,7 +60,7 @@
    },
    {
     "file": "est-2-text.pdf",
-    "seconds": 0.019,
+    "seconds": 0.018,
     "errors": [],
     "confidence": 0.99,
     "right": {
@@ -81,7 +81,7 @@
    },
    {
     "file": "est-3-text.pdf",
-    "seconds": 0.015,
+    "seconds": 0.011,
     "errors": [],
     "confidence": 0.99,
     "right": {
@@ -104,7 +104,7 @@
   "scan-clean": [
    {
     "file": "est-1-scan-clean.pdf",
-    "seconds": 6.34,
+    "seconds": 10.743,
     "errors": [
      "amount unreadable: '20o0EUR'"
     ],
@@ -112,7 +112,7 @@
     "right": {
      "amount_eur": false,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -122,18 +122,18 @@
     "got": {
      "amount_eur": null,
      "estimate_date": "2026-11-08",
-     "zone": "aile avantgauche"
+     "zone": "aile avant gauche"
     }
    },
    {
     "file": "est-2-scan-clean.pdf",
-    "seconds": 5.413,
+    "seconds": 4.757,
     "errors": [],
     "confidence": 0.85,
     "right": {
      "amount_eur": true,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -143,18 +143,18 @@
     "got": {
      "amount_eur": 3620,
      "estimate_date": "2026-11-14",
-     "zone": "aile avantgauche"
+     "zone": "aile avant gauche"
     }
    },
    {
     "file": "est-3-scan-clean.pdf",
-    "seconds": 4.005,
+    "seconds": 6.974,
     "errors": [],
     "confidence": 0.85,
     "right": {
      "amount_eur": true,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -164,20 +164,20 @@
     "got": {
      "amount_eur": 1790,
      "estimate_date": "2026-11-17",
-     "zone": "aile avantgauche"
+     "zone": "aile avant gauche"
     }
    }
   ],
   "scan-noisy": [
    {
     "file": "est-1-scan-noisy.pdf",
-    "seconds": 5.23,
+    "seconds": 8.355,
     "errors": [],
     "confidence": 0.85,
     "right": {
      "amount_eur": true,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -187,18 +187,18 @@
     "got": {
      "amount_eur": 2000,
      "estimate_date": "2026-11-08",
-     "zone": "aileavantgauche"
+     "zone": "aile avant gauche"
     }
    },
    {
     "file": "est-2-scan-noisy.pdf",
-    "seconds": 5.225,
+    "seconds": 6.911,
     "errors": [],
     "confidence": 0.85,
     "right": {
      "amount_eur": true,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -208,18 +208,18 @@
     "got": {
      "amount_eur": 3620,
      "estimate_date": "2026-11-14",
-     "zone": "aileavantgauche"
+     "zone": "aile avant gauche"
     }
    },
    {
     "file": "est-3-scan-noisy.pdf",
-    "seconds": 4.411,
+    "seconds": 5.388,
     "errors": [],
     "confidence": 0.85,
     "right": {
      "amount_eur": true,
      "estimate_date": true,
-     "zone": false
+     "zone": true
     },
     "wrong_value": {
      "amount_eur": false,
@@ -229,7 +229,7 @@
     "got": {
      "amount_eur": 1790,
      "estimate_date": "2026-11-17",
-     "zone": "aileavantgauche"
+     "zone": "aile avant gauche"
     }
    }
   ]

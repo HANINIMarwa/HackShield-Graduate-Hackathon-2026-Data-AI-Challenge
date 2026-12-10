@@ -94,13 +94,13 @@ rotation, blur, grain). The scans are rendered from our own text, so this is a b
 | Version | Files | Amount right | Date right | Zone right (exact) | Zone right (spaces ignored) | Wrong amount or date | Mean time per file |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Text PDF | 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 | 0.04 s |
-| Clean scan, OCR | 3 | 2 of 3 | 3 of 3 | 0 of 3 | 3 of 3 | 0 | 5.3 s |
-| Noisy scan, OCR | 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 | 0 | 5.0 s |
+| Clean scan, OCR | 3 | 2 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 | 7.5 s |
+| Noisy scan, OCR | 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 | 6.9 s |
 
 - A field that OCR cannot read is refused and recorded (`extraction_failed`), so a person looks: the clean scan of the
   first estimate read "20o0EUR" and was refused.
-- OCR drops the spaces between words, so the zone reads "aile avantgauche" instead of "aile avant gauche".
+- OCR drops the spaces between words ("aile avantgauche"). The zone is put back from a fixed list of zone words ("aile avant gauche"): exact zone 0 of 6 before, 6 of 6 after. The list comes from our own generator's zones, so this is a best case; it also matters because the side check matches whole words and a glued zone had lost its sides.
 - Evidences read by OCR have a confidence of at most 0.85 (text: 0.99); a scan that OCR cannot read at all stays
   `low_quality` and goes to human review, as before.
 - With 3 estimates and 6 scans these are indications, not a measure of real scans (the noisy scan beat the clean one on
-  the amount by chance). The time includes loading the model and ran while another job used the CPU.
+  the amount by chance). The time includes loading the model and ran while the YOLO training used the CPU.

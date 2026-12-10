@@ -31,7 +31,7 @@ function reviewers(R, kpi) {
 /* Fraud rings: the dev history and the independent set side by side, never mixed. */
 const ocrSection = (m) => { const t = m.summary.text, c = m.summary["scan-clean"], n = m.summary["scan-noisy"], of = (x, k) => `${Math.round(x[k] * x.files)} of ${x.files}`;
   return h("section", { class: "sec" }, h("h2", {}, "Scanned estimates (OCR, optional)"),
-    h("p", { class: "lead" }, `Off by default. On 3 dev estimates written as scans, OCR read the amount ${of(c, "amount_eur_accuracy")} times on the clean scan and ${of(n, "amount_eur_accuracy")} on the noisy one, against ${of(t, "amount_eur_accuracy")} for the text PDF, with no wrong amount or date; the zone lost its spaces. A field it cannot read is refused and a person looks. Confidence is capped at ${m.summary["scan-clean"].min_confidence}, text is ${t.min_confidence}.`),
+    h("p", { class: "lead" }, `Off by default. On 3 dev estimates written as scans, OCR read the amount ${of(c, "amount_eur_accuracy")} times on the clean scan and ${of(n, "amount_eur_accuracy")} on the noisy one, against ${of(t, "amount_eur_accuracy")} for the text PDF, with no wrong amount or date, and the zone read exactly on every scan once its spaces are restored. A field it cannot read is refused and a person looks. Confidence is capped at ${m.summary["scan-clean"].min_confidence}, text is ${t.min_confidence}.`),
     h("p", { class: "muted" }, "Tiny synthetic sample: an indication, not a measure of real scans."));
 };
 const ringCard = (r, label, kpi) => kpi(label, `${r.ring_level.fully_found} of ${r.ring_level.rings} rings`, `precision ${pct(r.claim_level.precision)}, recall ${pct(r.claim_level.recall)}`);

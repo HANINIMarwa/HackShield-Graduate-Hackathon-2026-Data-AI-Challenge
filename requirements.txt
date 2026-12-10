@@ -3,7 +3,6 @@ networkx==3.6.1  # fraud-ring graph (D44); 3.7 needs Python 3.12
 pytest>=8
 rank_bm25>=0.2,<0.3
 pypdf>=5,<7
-rapidocr-onnxruntime==1.2.3  # optional OCR of scanned PDF estimates, off by default (D57); pulls shapely, pyclipper and opencv, uses onnxruntime
 jsonschema>=4,<5
 streamlit==1.68.0
 matplotlib==3.11.2
