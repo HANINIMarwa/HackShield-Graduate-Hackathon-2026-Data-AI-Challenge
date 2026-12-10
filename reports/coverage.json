@@ -1,0 +1,1 @@
+{"percent": 96, "exact_percent": 95.76, "measured_with": "pytest --cov (scripts/check.sh), CI floor 90", "measured_on": "2026-12-10", "scope": "src/vericlaim, line coverage"}

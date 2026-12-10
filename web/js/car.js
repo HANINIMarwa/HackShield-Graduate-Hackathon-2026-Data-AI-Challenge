@@ -101,14 +101,14 @@ export async function mountCar(container, sources, onPick) {
   } catch (e) { renderer.dispose(); return null; }
   scene.add(car);
 
-  const hit = [], fade = [];
+  const hit = [], fade = [], planes = [];
   const add = (obj, evidence) => { obj.userData.evidence = evidence; obj.traverse((o) => { o.userData.evidence = evidence; }); hit.push(obj); scene.add(obj); };
-  const mat = (map, base = 1) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: base, toneMapped: false, side: THREE.DoubleSide }); fade.push([m, base]); free.push(m, map); return m; };
+  const mat = (map, base = 1) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: base, toneMapped: false, side: THREE.FrontSide }); fade.push([m, base]); free.push(m, map); return m; };
   for (const s of sources) for (const side of s.sides.filter((x) => SIDES.includes(x))) {
     const f = frame(side, s.key === "voice" ? 0.07 : s.key === "photo" ? 0.055 : 0.04);
     const geo = new THREE.PlaneGeometry(f.w, f.h); free.push(geo);
     const mesh = new THREE.Mesh(geo, mat(patch(COLORS[s.key], s.key), 1)); mesh.position.copy(f.pos); mesh.rotation.y = f.rotY;
-    mesh.renderOrder = { declared: 2, estimate: 3, photo: 4, voice: 5 }[s.key]; add(mesh, s.evidence);
+    mesh.renderOrder = { declared: 2, estimate: 3, photo: 4, voice: 5 }[s.key]; add(mesh, s.evidence); mesh.userData.normal = new THREE.Vector3(...NORMAL[side]); planes.push(mesh);
   }
   sources.filter((x) => x.sides.some((y) => SIDES.includes(y))).forEach((x, i) => {   // pills float above the car, stacked, each toward its side
     const side = x.sides.find((y) => SIDES.includes(y)), n = new THREE.Vector3(...NORMAL[side]);
@@ -137,7 +137,9 @@ export async function mountCar(container, sources, onPick) {
       camera.position.set(Math.cos(ang) * r, a.y + (b.y - a.y) * e, Math.sin(ang) * r);
       if (k >= 1) tween = null;
     }
-    const moving = controls.update(); renderer.render(scene, camera); if (tween || moving) request();
+    const moving = controls.update();
+    for (const m of planes) m.visible = m.userData.normal.dot(camera.position.clone().sub(m.position).normalize()) > 0.22;   // a patch seen edge-on would show as a thin line: hide it
+    renderer.render(scene, camera); if (tween || moving) request();
   }
   const flyTo = (to) => { const t = to.clone().sub(TARGET); t.y = to.y; if (reduce()) { camera.position.copy(to); request(); return; } tween = { from: camera.position.clone(), to, t0: performance.now(), ms: 900 }; request(); };
   controls.addEventListener("change", request);
