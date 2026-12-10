@@ -46,3 +46,8 @@
 .attack-item { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
 .attack-item .count { display: inline; font-size: var(--t-1); color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
 .attack-item .why { flex-basis: 100%; }
+
+.origin { align-self: flex-start; margin: 0.35rem 0; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: var(--t-1); font-weight: 600; }
+.origin[data-kind="measured"] { background: var(--ok-soft); color: var(--ok); } .origin[data-kind="assumption"] { background: var(--wait-soft); color: var(--wait); } .origin[data-kind="vendor"] { background: var(--neutral-soft); color: var(--neutral); }
+.figure { margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid var(--line-2); font-size: var(--t2); color: var(--ink-2); max-width: 65ch; }
+.impact-out .kpi dd { font-size: var(--t4); }

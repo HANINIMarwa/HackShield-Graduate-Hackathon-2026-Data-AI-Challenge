@@ -7,6 +7,7 @@ const PAGES = {
     if (!c) { screen.textContent = `No claim ${id} in the data.`; return null; } return (await import("./claim.js")).renderClaim(screen, c); },
   results: async () => (await import("./results.js")).renderResults(screen),
   rings: async () => (await import("./rings.js")).renderRings(screen),
+  impact: async () => (await import("./impact.js")).renderImpact(screen),
   attack: async () => (await import("./attack.js")).renderAttack(screen),
 };
 async function route() {

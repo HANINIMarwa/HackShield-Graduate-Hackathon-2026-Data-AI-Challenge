@@ -189,3 +189,21 @@ def test_picking_a_ring_flies_there_and_names_its_members():
         panel = page.inner_text(".ring-panel")
         assert "Every pair of them shares bank account + phone" in panel and "CLM-DEMO-RING" in panel
     _run(check)
+
+
+def test_every_impact_number_names_its_origin_and_the_public_figure_has_a_source():
+    text = (WEB / "data" / "impact.js").read_text(encoding="utf-8")
+    assert 'kind: "assumption"' in text and 'url: "https://' in text and "caveat:" in text
+    js = (WEB / "js" / "impact.js").read_text(encoding="utf-8")
+    assert js.count("tag(") >= 7 and "held_out_all" in js   # each figure carries Measured / Assumption / Vendor claim
+
+
+def test_impact_page_shows_measured_numbers_and_the_switch_changes_the_hours():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/impact")
+        page.wait_for_selector(".impact-out .kpi")
+        assert page.locator(".origin").count() >= 7 and "232 hours" in page.inner_text(".impact-out")
+        page.get_by_role("button", name="10 min").click()
+        assert "77 hours" in page.inner_text(".impact-out")
+        assert page.locator("a[href^='https://gennexa.ai']").count() == 1
+    _run(check)
