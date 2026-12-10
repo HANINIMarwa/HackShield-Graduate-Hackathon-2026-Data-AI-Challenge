@@ -384,8 +384,8 @@ def test_results_page_shows_the_real_photo_metrics_and_no_photo():
 
 def _filled(page, claim_id):
     """The claim page for `claim_id` is drawn: title, a 3D canvas with pixels, and the evidence trail."""
-    page.wait_for_selector(".stage-canvas canvas", timeout=30000)
-    page.wait_for_function("document.getElementById('screen').innerText.length > 800", timeout=15000)
+    page.wait_for_selector(".stage-canvas canvas", timeout=90000)
+    page.wait_for_function("document.getElementById('screen').innerText.length > 800", timeout=60000)
     assert claim_id in page.locator("#screen h1").first.inner_text()
     assert page.locator("#landing").is_hidden() and page.locator("#screen").bounding_box()["height"] > 400
     assert page.locator(".stage-canvas canvas").bounding_box()["height"] > 200
@@ -399,8 +399,10 @@ def _from_landing(page, base, claim_id, scroll=0.42):
     height = page.evaluate("document.documentElement.scrollHeight - innerHeight")
     page.evaluate(f"window.scrollTo(0, {int(height * scroll)})")
     page.wait_for_timeout(800)
-    page.get_by_role("link", name="Open the claims desk").first.click(force=True)
-    page.wait_for_selector("#screen table, #screen .queue, #screen h1", timeout=20000)
+    # a DOM click on the real link (same hashchange as a user click): Playwright's own click waits for the page to paint stable
+    # frames, which a slow software-GL runner (CI) starves while the landing's WebGL scene is rendering
+    page.evaluate("document.querySelector('.s-open').click()")
+    page.wait_for_selector("#screen table, #screen .queue, #screen h1", timeout=60000)
     page.evaluate(f"location.hash = '#/claim/{claim_id}'")
     _filled(page, claim_id)
 
