@@ -272,10 +272,11 @@ def test_story_facts_come_from_the_exported_data_and_state_the_contradiction():
 
 
 def test_story_car_model_is_small_enough_and_credited():
-    car = WEB / "assets" / "car" / "CarConcept.glb"
+    car = WEB / "assets" / "car" / "Sedan.glb"
     assert car.stat().st_size <= 12 * 1024 * 1024
     credits = (WEB.parent / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8")
-    assert "CarConcept" in credits and "CC BY 4.0" in credits and "Eric Chadwick" in credits and "GSAP" in credits
+    assert "Sedan.glb" in credits and "CC0" in credits and "mint.gg" in credits and "GSAP" in credits
+    assert not (WEB / "assets" / "car" / "CarConcept.glb").exists()   # the supercar is gone
 
 
 def test_landing_story_reduced_motion_is_a_static_page_that_opens_the_app():

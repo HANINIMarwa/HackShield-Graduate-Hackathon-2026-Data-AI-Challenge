@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
 
-export const CAR_URL = "assets/car/CarConcept.glb";
+export const CAR_URL = "assets/car/Sedan.glb";
 
 /** Build the studio: renderer, camera, lights, floor. Returns what the story needs to animate it. */
 export function createStage(host) {
@@ -59,14 +59,14 @@ function radialTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-/** Load the CC BY 4.0 concept car, scale it to 4.4 units long, sit it on the floor, centred. */
+/** Load the CC0 sedan, turn it so the front points to +x, scale it to 4.4 units long, sit it on the floor, centred. */
 export async function loadCar(stage, onProgress) {
   const gltf = await new GLTFLoader().loadAsync(CAR_URL, (e) => e.total && onProgress?.(e.loaded / e.total));
-  const car = gltf.scene, box = new THREE.Box3().setFromObject(car), size = box.getSize(new THREE.Vector3());
+  const car = gltf.scene; car.rotation.y = Math.PI / 2; const box = new THREE.Box3().setFromObject(car), size = box.getSize(new THREE.Vector3());
   const k = 4.4 / Math.max(size.x, size.z); car.scale.setScalar(k);
   box.setFromObject(car); const c = box.getCenter(new THREE.Vector3());
   car.position.set(-c.x, -box.min.y, -c.z);
   car.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const mirror = car.clone(true); mirror.scale.y *= -1; mirror.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
+  const mirror = car.clone(true); mirror.scale.y *= -1; mirror.traverse((o) => { o.castShadow = false; o.receiveShadow = false; }); mirror.position.y = -car.position.y;   // the reflection hangs below the floor
   stage.pivot.add(mirror, car); stage.car = car; stage.mirror = mirror; return car;
 }

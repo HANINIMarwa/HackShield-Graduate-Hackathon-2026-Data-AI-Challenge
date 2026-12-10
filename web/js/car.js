@@ -1,22 +1,24 @@
-/* Premium 3D constat car (three.js, vendored): lit body with a soft contact shadow, clean materials and smooth camera
+/* Premium 3D constat car (three.js, vendored): the real CC0 glTF sedan with a soft contact shadow and smooth camera
    moves. Each source paints the sides it names, in its fixed colour: form = light navy arrow, photo = rose, voice = teal
    dashed outline, estimate = amber. Only sides are drawn: the evidence holds only sides. Returns null without WebGL. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CAR_URL } from "./story/hero.js";
 
 export const SIDES = ["left", "right", "front", "rear"];
 export const COLORS = { declared: "#8fb0ff", photo: "#ff8fa3", voice: "#2dd4bf", estimate: "#f5b94a" };
-const W = 1.9, L = 4.4, Y0 = 0.3, Y1 = 0.92;
+const W = 1.88, L = 4.4, Y0 = 0.42, Y1 = 1.02;   // body width and length of the scaled sedan; Y0..Y1 is the door and panel band
 const NORMAL = { left: [0, 0, -1], right: [0, 0, 1], front: [1, 0, 0], rear: [-1, 0, 0] };
 const TARGET = new THREE.Vector3(0, 0.95, 0);
-const HOME = new THREE.Vector3(6.0, 3.7, -5.8);   // three-quarter view from the front left; the right side's arrow shows beyond the roof
+const HOME = new THREE.Vector3(4.9, 3.0, -4.75);   // three-quarter view from the front left; the right side's arrow shows beyond the roof
 const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function frame(side, lift) {
   const n = new THREE.Vector3(...NORMAL[side]), lateral = side === "left" || side === "right";
   const pos = n.clone().multiplyScalar((lateral ? W : L) / 2 + lift).add(new THREE.Vector3(0, (Y0 + Y1) / 2, 0));
-  return { n, w: lateral ? L - 0.7 : W - 0.3, h: Y1 - Y0, pos, rotY: { left: Math.PI, right: 0, front: Math.PI / 2, rear: -Math.PI / 2 }[side] };
+  return { n, w: lateral ? L - 1.0 : W - 0.5, h: Y1 - Y0, pos, rotY: { left: Math.PI, right: 0, front: Math.PI / 2, rear: -Math.PI / 2 }[side] };
 }
 function tex(draw, w = 512, h = 256) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
@@ -69,32 +71,23 @@ export async function mountCar(container, sources, onPick) {
   const rings = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.33, 96), new THREE.MeshBasicMaterial({ color: 0x2c3446, transparent: true, opacity: 0.9 }));
   rings.rotation.x = -Math.PI / 2; rings.position.y = 0.002; scene.add(rings);
 
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0x9fb3d6, metalness: 0.1, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
-  const tyre = new THREE.MeshStandardMaterial({ color: 0x2a3142, roughness: 0.7 }), rim = new THREE.MeshStandardMaterial({ color: 0xb7c2d3, metalness: 0.9, roughness: 0.25 });
-  const lamp = (c) => new THREE.MeshBasicMaterial({ color: c });
-  const s = new THREE.Shape();   // one silhouette: bumper, boot, cabin, bonnet
-  s.moveTo(-2.2, 0.3); s.lineTo(-2.2, 0.72); s.quadraticCurveTo(-2.15, 0.94, -1.75, 0.97); s.lineTo(-1.25, 1.0);
-  s.bezierCurveTo(-0.95, 1.1, -0.85, 1.5, -0.45, 1.52); s.lineTo(0.35, 1.52); s.bezierCurveTo(0.75, 1.5, 0.95, 1.1, 1.3, 0.99);
-  s.lineTo(1.95, 0.9); s.quadraticCurveTo(2.2, 0.85, 2.2, 0.66); s.lineTo(2.2, 0.3); s.closePath();
-  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: W - 0.3, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 8, curveSegments: 20 });
-  bodyGeo.translate(0, 0, -(W - 0.3) / 2);
-  const car = new THREE.Group();
-  const bodyMesh = new THREE.Mesh(bodyGeo, shell); bodyMesh.renderOrder = 1; car.add(bodyMesh);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 28), new THREE.LineBasicMaterial({ color: 0x9fb6da, transparent: true, opacity: 0.75 })); car.add(edges);
-  const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 40), rimGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.32, 24);
-  for (const x of [-1.38, 1.38]) for (const z of [-1, 1]) {
-    const grp = new THREE.Group(); grp.rotation.x = Math.PI / 2; grp.position.set(x, 0.4, z * (W / 2 - 0.12));
-    const tt = new THREE.Mesh(wheelGeo, tyre), rr2 = new THREE.Mesh(rimGeo, rim); tt.castShadow = true; grp.add(tt, rr2); car.add(grp);
-  }
-  const lights = new THREE.BoxGeometry(0.06, 0.12, 0.34);
-  for (const z of [-0.6, 0.6]) { const hl = new THREE.Mesh(lights, lamp(0xfff3c9)), tl = new THREE.Mesh(lights, lamp(0xe5484d)); hl.position.set(2.2, 0.68, z); tl.position.set(-2.2, 0.68, z); car.add(hl, tl); }
-  scene.add(car); free.push(bodyGeo, wheelGeo, rimGeo, lights, shell, tyre, rim, edges.geometry, edges.material);
+  const car = new THREE.Group();   // the real glTF sedan, scaled to 4.4 units long, forward = +x, wheels on the floor
+  try {
+    const gltf = await new GLTFLoader().loadAsync(CAR_URL), model = gltf.scene;
+    const raw = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    model.rotation.y = Math.PI / 2; model.scale.setScalar(L / Math.max(raw.x, raw.z));
+    const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3());
+    model.position.set(-c.x, -box.min.y, -c.z);
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material.envMapIntensity = 0.9; free.push(o.geometry, o.material); } });
+    car.add(model);
+  } catch (e) { renderer.dispose(); return null; }
+  scene.add(car);
 
   const hit = [], fade = [];
   const add = (obj, evidence) => { obj.userData.evidence = evidence; obj.traverse((o) => { o.userData.evidence = evidence; }); hit.push(obj); scene.add(obj); };
   const mat = (map, base = 1) => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: base, toneMapped: false, side: THREE.DoubleSide }); fade.push([m, base]); free.push(m, map); return m; };
   for (const s of sources) for (const side of s.sides.filter((x) => SIDES.includes(x))) {
-    const f = frame(side, s.key === "voice" ? 0.12 : s.key === "photo" ? 0.1 : 0.09);
+    const f = frame(side, s.key === "voice" ? 0.07 : s.key === "photo" ? 0.055 : 0.04);
     const geo = new THREE.PlaneGeometry(f.w, f.h); free.push(geo);
     const mesh = new THREE.Mesh(geo, mat(patch(COLORS[s.key], s.key), 1)); mesh.position.copy(f.pos); mesh.rotation.y = f.rotY;
     mesh.renderOrder = { declared: 2, estimate: 3, photo: 4, voice: 5 }[s.key]; add(mesh, s.evidence);

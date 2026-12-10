@@ -2,7 +2,7 @@
 
 | Asset | Where | Licence | Credit |
 | --- | --- | --- | --- |
-| Car 3D model "CarConcept" (glTF) | `web/assets/car/CarConcept.glb` | CC BY 4.0 | (c) 2024 Darmstadt Graphics Group GmbH; model and textures by Eric Chadwick; derived from the public-domain (CC0) "Free Concept Car 004" by Unity Fan. Source: KhronosGroup/glTF-Sample-Assets, Models/CarConcept. Used unmodified. |
+| Car 3D model "Green Sedan Car" (glTF, unbranded generic four-door sedan) | `web/assets/car/Sedan.glb` | CC0 1.0 (public domain, no credit required) | Mint free 3D models, https://mint.gg/free-3d-models/green-sedan-car . Used unmodified; it replaces the former CC BY 4.0 "CarConcept" supercar, which is no longer shipped. |
 | three.js r187 and its loaders | `web/vendor/three/` | MIT | three.js authors |
 | GSAP 3.13.0 and ScrollTrigger | `web/vendor/gsap/` (notice: `LICENSE`) | GSAP standard "no charge" licence (https://gsap.com/standard-license) | GreenSock |
 | Lenis 1.3.11 | `web/vendor/gsap/lenis.min.js` (licence: `LICENSE-lenis.txt`) | MIT | Darkroom Engineering |
