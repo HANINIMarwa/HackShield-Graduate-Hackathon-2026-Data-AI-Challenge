@@ -12847,9 +12847,10 @@
   "Landing story (D49): it needs WebGL and a served page (`python scripts/serve_web.py`); on a machine without WebGL the canvas stays empty (the text, the cards and the numbers still show). The 12 MB car model is a concept car, not a real photo of the claim; the sides are placed from the car's wheel positions, not from a damage map. GSAP is under its own free licence, not an open-source one.",
   "Audit log (D50): it detects an edit, it does not prevent one; someone who can rewrite the whole file can rebuild a valid chain unless the head hash is published or signed.",
   "Reviewer metrics (D53): they come from the few demo reviews on the exporting machine; review time is only known for reviews saved after D53, so it may read \"not recorded\".",
+  "Real photos (D60): the detector is experimental and weak (test mAP50 0.27 on 49 images, dents and tears almost never found), trained on 300 images for 1.4 h; it is off by default, its evidence has a confidence of at most 0.5 and no rule reads it, so real photos do not influence any decision. VehiDE photos carry personal data in an overlay (assessor e-mail, plate number), so none is shipped. The 3D car, the SVG photos and every number of the held-out baseline are unchanged.",
   "OCR (D57): off by default and measured on 6 synthetic scans (3 estimates, clean and noisy) rendered from our own text, so it says little about real scans: no skew, stamps, handwriting or tables. OCR drops spaces (repaired only for words in the zone list; an unknown part name stays glued), confuses letters and digits (a refused amount in 1 of 6), and takes about 5 s per scan. A wrong digit that still looks like a number (1 read as 7) would not be refused; the 0.85 confidence cap and the amount-gap rule are the only safeguards.",
   "CI (D51): the workflow file is in `ci/github-actions-ci.yml`; GitHub refused our token for `.github/workflows/`, so the checks run locally (`make check`) until someone with the right token copies it.",
-  "French (D48): the French letter is a translation of 5 clauses and a template; French voice statements are transcribed (word error rate 0.293 on 2 statements, one robotic voice) but the extractor of dates, amounts and sides reads English only.",
+  "French (D48): the French letter is a translation of 5 clauses and a template; French voice statements are transcribed (word error rate 0.293 on 2 statements, one robotic voice) the extractor of dates, amounts and sides reads French too (D58), measured on 2 statements only (Whisper \"small\": date 1 right and 1 missing, amount 2 of 2, side 1 right and 1 missing; \"base\" heard 2400 for 4200). Spoken numbers written in words (\"dix-sept\") are not read, and French audio has no claim in the datasets, only the 2 dev statements.",
   "Retrieval (D47): the dense hybrid and the policy-fact query were measured on 6 dev claims and not kept; the shipped query stays v2 with BM25, a side-check only."
  ],
  "audit": {
@@ -13146,6 +13147,137 @@
     "python": "3.13.3"
    },
    "note": "Run alone on the CPU: the YOLO training had ended."
+  }
+ },
+ "vehide_metrics": {
+  "note": "YOLOv8n fine-tuned on a 300-image VehiDE sample (CPU, 1.5 h cap). Test = 50 images from the official validation annotations, never used for training or any choice. Experimental, off by default (D60).",
+  "dataset": {
+   "source": "VehiDE (Kaggle, Apache-2.0 as stated on its page)",
+   "split_images": {
+    "train": 300,
+    "val": 50,
+    "test": 50
+   },
+   "epochs_trained": 63,
+   "classes": {
+    "be_den": "broken lamp",
+    "mat_bo_phan": "missing part",
+    "mop_lom": "dent",
+    "rach": "tear",
+    "thung": "hole",
+    "tray_son": "scratch",
+    "vo_kinh": "broken glass"
+   }
+  },
+  "test": {
+   "images_in_split": 50,
+   "images_evaluated": 49,
+   "map50": 0.268,
+   "map50_95": 0.172,
+   "precision": 0.246,
+   "recall": 0.279,
+   "per_class": {
+    "be_den": {
+     "precision": 0.23,
+     "recall": 0.286,
+     "ap50": 0.332,
+     "ap50_95": 0.077
+    },
+    "mat_bo_phan": {
+     "precision": 0.334,
+     "recall": 0.3,
+     "ap50": 0.261,
+     "ap50_95": 0.185
+    },
+    "mop_lom": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "ap50": 0.013,
+     "ap50_95": 0.003
+    },
+    "rach": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "ap50": 0.007,
+     "ap50_95": 0.002
+    },
+    "thung": {
+     "precision": 0.541,
+     "recall": 0.268,
+     "ap50": 0.297,
+     "ap50_95": 0.189
+    },
+    "tray_son": {
+     "precision": 0.26,
+     "recall": 0.263,
+     "ap50": 0.129,
+     "ap50_95": 0.035
+    },
+    "vo_kinh": {
+     "precision": 0.358,
+     "recall": 0.833,
+     "ap50": 0.841,
+     "ap50_95": 0.711
+    }
+   }
+  },
+  "val_not_independent": {
+   "images_in_split": 50,
+   "images_evaluated": 50,
+   "map50": 0.246,
+   "map50_95": 0.148,
+   "precision": 0.352,
+   "recall": 0.253,
+   "per_class": {
+    "be_den": {
+     "precision": 0.401,
+     "recall": 0.267,
+     "ap50": 0.183,
+     "ap50_95": 0.075
+    },
+    "mat_bo_phan": {
+     "precision": 0.678,
+     "recall": 0.529,
+     "ap50": 0.583,
+     "ap50_95": 0.298
+    },
+    "mop_lom": {
+     "precision": 0.342,
+     "recall": 0.045,
+     "ap50": 0.072,
+     "ap50_95": 0.028
+    },
+    "rach": {
+     "precision": 0.245,
+     "recall": 0.062,
+     "ap50": 0.035,
+     "ap50_95": 0.02
+    },
+    "thung": {
+     "precision": 0.231,
+     "recall": 0.1,
+     "ap50": 0.065,
+     "ap50_95": 0.039
+    },
+    "tray_son": {
+     "precision": 0.11,
+     "recall": 0.05,
+     "ap50": 0.059,
+     "ap50_95": 0.032
+    },
+    "vo_kinh": {
+     "precision": 0.456,
+     "recall": 0.714,
+     "ap50": 0.729,
+     "ap50_95": 0.543
+    }
+   }
+  },
+  "latency_cpu": {
+   "images": 50,
+   "mean_ms": 47.0,
+   "p95_ms": 57.5,
+   "max_ms": 61.6
   }
  }
 }

@@ -23,6 +23,7 @@ from vericlaim.evidence_store import build_store, check_decision
 from vericlaim.extractors.audio import extract_audio
 from vericlaim.extractors.estimate import extract_estimate
 from vericlaim.extractors.form import extract_form
+from vericlaim.extractors.photo_real import extract_real_photo, real_photo_enabled
 from vericlaim.extractors.vision import extract_photo
 from vericlaim.fraud import score_fraud
 from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, EvidenceStore, Fraud, Policy
@@ -211,10 +212,12 @@ def process_claim(raw: Any, policies: list[Policy], base_dir: Path, contract_pat
                             ErrorState.NEEDS_HUMAN_REVIEW)
     photo_jobs = [run.start("vision", lambda path=path: extract_photo(path), ([], []), ErrorState.EXTRACTION_FAILED)
                   for path in validation.photo_paths]
+    real_photo_jobs = [run.start("vision", lambda path=path, i=i: extract_real_photo(path, i), ([], []), ErrorState.EXTRACTION_FAILED)
+                       for i, path in enumerate(validation.real_photo_paths, 1)] if real_photo_enabled() else []  # off by default (D60)
     audio_jobs = [run.start("audio", lambda ref=ref, path=path: extract_audio(path, ref=ref), ([], []),
                             ErrorState.EXTRACTION_FAILED) for ref, path in validation.audio]
     for name, job in (("form", form_job), ("estimate", est_job), ("network", net_job), *(("vision", j) for j in photo_jobs),
-                      *(("audio", j) for j in audio_jobs)):
+                      *(("vision", j) for j in real_photo_jobs), *(("audio", j) for j in audio_jobs)):
         if job is not None:
             found, found_errors = run.collect(job)
             evidences += found

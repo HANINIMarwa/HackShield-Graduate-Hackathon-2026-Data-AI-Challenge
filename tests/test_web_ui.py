@@ -369,3 +369,13 @@ def test_results_page_shows_the_optional_ocr_measurement():
         text = page.inner_text("#screen")
         assert "Scanned estimates (OCR, optional)" in text and "Off by default" in text and "Tiny synthetic sample" in text
     _run(check)
+
+
+def test_results_page_shows_the_real_photo_metrics_and_no_photo():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".kpis")
+        text = page.inner_text("#screen")
+        assert "Real photos (experimental detector, off by default)" in text and "never changes a decision" in text
+        assert page.locator("#screen img[src*='vehide']").count() == 0
+    _run(check)

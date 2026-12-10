@@ -25,6 +25,8 @@ here is in the repository except VehiDE, which we did not use (see the end of th
   `Montant total TTC`), three SVG vehicle drawings (front, left side, rear) and an expected EvidenceStore. The
   claim is incomplete on purpose (no incident type, a policy id not in `policies.json`).
 
+- `data/vehide/` (git-ignored, not in the repository): the public VehiDE dataset (Kaggle, 13,945 photos, Apache-2.0 as stated on its page; source cited here), used only for the optional photo experiment of D60: a sample of 400 photos (train 300, val 50 from the official train annotations, test 50 from the official validation annotations). Its photos carry a burned-in overlay with an assessor e-mail address and a plate number, so no photo is committed or shown.
+
 ## Data we created
 
 **Dev voice set** (`data/dev-audio/`). Six short English statements, spoken by the operating-system voice

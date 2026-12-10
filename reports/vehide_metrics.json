@@ -1,0 +1,131 @@
+{
+ "note": "YOLOv8n fine-tuned on a 300-image VehiDE sample (CPU, 1.5 h cap). Test = 50 images from the official validation annotations, never used for training or any choice. Experimental, off by default (D60).",
+ "dataset": {
+  "source": "VehiDE (Kaggle, Apache-2.0 as stated on its page)",
+  "split_images": {
+   "train": 300,
+   "val": 50,
+   "test": 50
+  },
+  "epochs_trained": 63,
+  "classes": {
+   "be_den": "broken lamp",
+   "mat_bo_phan": "missing part",
+   "mop_lom": "dent",
+   "rach": "tear",
+   "thung": "hole",
+   "tray_son": "scratch",
+   "vo_kinh": "broken glass"
+  }
+ },
+ "test": {
+  "images_in_split": 50,
+  "images_evaluated": 49,
+  "map50": 0.268,
+  "map50_95": 0.172,
+  "precision": 0.246,
+  "recall": 0.279,
+  "per_class": {
+   "be_den": {
+    "precision": 0.23,
+    "recall": 0.286,
+    "ap50": 0.332,
+    "ap50_95": 0.077
+   },
+   "mat_bo_phan": {
+    "precision": 0.334,
+    "recall": 0.3,
+    "ap50": 0.261,
+    "ap50_95": 0.185
+   },
+   "mop_lom": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "ap50": 0.013,
+    "ap50_95": 0.003
+   },
+   "rach": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "ap50": 0.007,
+    "ap50_95": 0.002
+   },
+   "thung": {
+    "precision": 0.541,
+    "recall": 0.268,
+    "ap50": 0.297,
+    "ap50_95": 0.189
+   },
+   "tray_son": {
+    "precision": 0.26,
+    "recall": 0.263,
+    "ap50": 0.129,
+    "ap50_95": 0.035
+   },
+   "vo_kinh": {
+    "precision": 0.358,
+    "recall": 0.833,
+    "ap50": 0.841,
+    "ap50_95": 0.711
+   }
+  }
+ },
+ "val_not_independent": {
+  "images_in_split": 50,
+  "images_evaluated": 50,
+  "map50": 0.246,
+  "map50_95": 0.148,
+  "precision": 0.352,
+  "recall": 0.253,
+  "per_class": {
+   "be_den": {
+    "precision": 0.401,
+    "recall": 0.267,
+    "ap50": 0.183,
+    "ap50_95": 0.075
+   },
+   "mat_bo_phan": {
+    "precision": 0.678,
+    "recall": 0.529,
+    "ap50": 0.583,
+    "ap50_95": 0.298
+   },
+   "mop_lom": {
+    "precision": 0.342,
+    "recall": 0.045,
+    "ap50": 0.072,
+    "ap50_95": 0.028
+   },
+   "rach": {
+    "precision": 0.245,
+    "recall": 0.062,
+    "ap50": 0.035,
+    "ap50_95": 0.02
+   },
+   "thung": {
+    "precision": 0.231,
+    "recall": 0.1,
+    "ap50": 0.065,
+    "ap50_95": 0.039
+   },
+   "tray_son": {
+    "precision": 0.11,
+    "recall": 0.05,
+    "ap50": 0.059,
+    "ap50_95": 0.032
+   },
+   "vo_kinh": {
+    "precision": 0.456,
+    "recall": 0.714,
+    "ap50": 0.729,
+    "ap50_95": 0.543
+   }
+  }
+ },
+ "latency_cpu": {
+  "images": 50,
+  "mean_ms": 47.0,
+  "p95_ms": 57.5,
+  "max_ms": 61.6
+ }
+}

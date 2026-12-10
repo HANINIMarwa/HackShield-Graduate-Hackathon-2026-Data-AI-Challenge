@@ -59,7 +59,8 @@ def parse_date(value) -> Optional[dt.date]:
 
 
 def _photos(evidences: list[Evidence]) -> list[Evidence]:
-    return [e for e in evidences if e.evidence_id.startswith("ev-photo-")]
+    # ev-photo-real-* (experimental detector on real photos, D60) is shown to the reviewer and read by no check
+    return [e for e in evidences if e.evidence_id.startswith("ev-photo-") and not e.evidence_id.startswith("ev-photo-real-")]
 
 
 def cross_modal(evidences: list[Evidence]) -> tuple[list[str], list[str]]:

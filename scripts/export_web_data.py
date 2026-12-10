@@ -4,7 +4,7 @@ The page shows only what the pipeline and the evaluation already wrote; nothing 
 - claims: `results/<id>.json` copied unchanged when it exists (else the same pipeline output), plus what the
   Streamlit portal also shows: the counterfactual, the evidence graph with the raw source lines, the letter draft;
 - `reports/metrics.json` and `reports/robustness.json` copied unchanged, and the figures they come with;
-- the OCR numbers (`ocr_metrics.json`, D57) and the scale test (`scale.json`), copied unchanged;
+- the OCR numbers (`ocr_metrics.json`, D57) the scale test (`scale.json`) and the real-photo detector (`vehide_metrics.json`, D60), copied unchanged;
 - the ring numbers, dev (`ring_metrics.json`) and independent (`ring_metrics_independent.json`), copied unchanged;
 - the sides each source puts the damage on (`zones`: declared, photo, voice, estimate, with the evidence ids), and the
   photos and voice statement copied into `web/data/media/` (`media`), for the claim file's car diagram;
@@ -179,6 +179,7 @@ def export(out: Path = OUT) -> dict[str, Any]:
         "ring_metrics_independent": _read(REPORTS / "ring_metrics_independent.json") if (REPORTS / "ring_metrics_independent.json").is_file() else None,
         "ocr_metrics": _read(REPORTS / "ocr_metrics.json") if (REPORTS / "ocr_metrics.json").is_file() else None,  # D57, copied unchanged
         "scale": _read(REPORTS / "scale.json") if (REPORTS / "scale.json").is_file() else None,  # throughput of 1,000 claims, copied unchanged
+        "vehide_metrics": _read(REPORTS / "vehide_metrics.json") if (REPORTS / "vehide_metrics.json").is_file() else None,  # D60, copied unchanged
         "figures": figures,
         "known_limits": known_limits(),
     }

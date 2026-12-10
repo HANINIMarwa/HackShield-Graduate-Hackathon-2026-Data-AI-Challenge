@@ -104,3 +104,36 @@ rotation, blur, grain). The scans are rendered from our own text, so this is a b
   `low_quality` and goes to human review, as before.
 - With 3 estimates and 6 scans these are indications, not a measure of real scans (the noisy scan beat the clean one on
   the amount by chance). The time includes loading the model and ran while the YOLO training used the CPU.
+
+## Real photos: experimental detector (optional, off by default)
+
+Source: `reports/vehide_metrics.json` (`python scripts/evaluate_vehide.py`), decision D60. Not part of the held-out baseline: it
+is off in every number above, and no rule reads its output.
+
+YOLOv8n was fine-tuned on a 300-image sample of the public VehiDE dataset (CPU, 63 epochs in 1.37 h) and evaluated once on 50
+test photos taken from the dataset's validation annotations, never used for training or any choice (one truncated JPEG is
+skipped by the loader, so 49 images and 114 boxes count).
+
+| Measure | Test (49 images) |
+| --- | --- |
+| mAP50 | 0.268 |
+| mAP50-95 | 0.172 |
+| Precision, recall (all classes) | 0.246, 0.279 |
+| Time per image on this CPU | mean 47 ms, 95th percentile 58 ms |
+
+| Class | Precision | Recall | AP50 |
+| --- | --- | --- | --- |
+| Broken glass | 0.36 | 0.83 | 0.84 |
+| Broken lamp | 0.23 | 0.29 | 0.33 |
+| Hole | 0.54 | 0.27 | 0.30 |
+| Missing part | 0.33 | 0.30 | 0.26 |
+| Scratch | 0.26 | 0.26 | 0.13 |
+| Dent | 0.00 | 0.00 | 0.01 |
+| Tear | 0.00 | 0.00 | 0.01 |
+
+The detector is weak: it finds broken glass, and almost never dents or tears. 300 training images and under 1.5 hours on a CPU
+are far too little; a useful detector needs the full 11,000-image training set and a GPU. The evidence it produces has a
+confidence of at most 0.5 and is read by no rule, so it cannot change a decision. The class counts of the test set are small
+(7 broken-glass boxes), so each figure has wide error. No photo is shown: the dataset's pictures carry an assessor's e-mail
+address and a plate number in an overlay.
+
