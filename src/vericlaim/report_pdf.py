@@ -303,6 +303,34 @@ def assemble(report_dir: Path, reports_dir: Path) -> tuple[list[tuple[int, str, 
     return sections, todos
 
 
+def _keep_headings_with_next_lines(story: list[Any], width: float, tall: float, list_start: float) -> list[Any]:
+    """Keep a heading with the first rows of a tall table, or the first lines of a list, never alone.
+
+    reportlab's `keepWithNext` moves a heading and the complete table to the next page, which leaves a nearly empty
+    page before a long table, and it lets a heading stand alone before a list. Short tables keep the default behaviour.
+    """
+    from reportlab.platypus import CondPageBreak, ListFlowable, Table
+
+    out: list[Any] = []
+    headings: list[Any] = []
+    for item in story:
+        if item.getKeepWithNext():
+            headings.append(item)
+            continue
+        first = 0.0  # height that must fit under the headings
+        if headings and isinstance(item, ListFlowable):
+            first = list_start
+        elif headings and isinstance(item, Table) and item.wrap(width, 10 ** 6)[1] > tall:
+            first = sum(item._rowHeights[:3])  # the header row and two rows
+        if first:
+            out.append(CondPageBreak(first + sum(h.wrap(width, 10 ** 6)[1] + h.getSpaceBefore() + h.getSpaceAfter() for h in headings)))
+            for heading in headings:
+                heading.keepWithNext = 0
+        out += [*headings, item]
+        headings = []
+    return out + headings
+
+
 def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
     """Write the PDF; return the list of TODO sections."""
     from reportlab.lib import colors
@@ -403,6 +431,8 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
         story.append(Paragraph("Appendix A. Business impact", styles["h1"]))
         for block in _first_heading_stripped(parse_markdown(appendix.read_text(encoding="utf-8"))):
             story += flowables(block)
+
+    story = _keep_headings_with_next_lines(story, width, tall=8 * cm, list_start=2 * cm)
 
     def footer(canvas, doc):
         canvas.saveState()

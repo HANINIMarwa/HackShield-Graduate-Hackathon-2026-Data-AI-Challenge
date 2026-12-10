@@ -85,6 +85,10 @@ def test_build_pdf_writes_a_readable_pdf_without_mermaid_source(tmp_path):
     assert "TO FILL" not in text and "149bd21" in text  # held-out numbers filled, citing the baseline v1 run
     assert [f"{n}." for n in (1, 13)] and "13. Challenges and future improvements" in text
     assert any(page.images for page in reader.pages)  # the diagrams are images
+    # a long table starts under its heading: no nearly empty page, and no heading alone at the bottom of a page
+    section_5 = next(page.extract_text() for page in reader.pages if "5. Models, algorithms and technologies" in page.extract_text())
+    assert "Algorithms" in section_5 and "Read the repair" in section_5
+    assert not any(page.extract_text().rstrip().endswith("Starter project data (AXA)") for page in reader.pages)
 
 
 def test_measured_tables_come_from_the_report_files(tmp_path):
