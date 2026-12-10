@@ -294,3 +294,14 @@ def test_landing_story_animates_on_scroll_without_errors():
         page.wait_for_timeout(1500)
         assert "230/230" in page.inner_text(".s-kpis") and "Fraud review" not in page.inner_text(".s-end")
     _run(check, reduced=False)
+
+
+def test_claim_file_shows_the_audit_trail():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/claim/CLM-SYN-001")
+        page.wait_for_selector("details.fold")
+        page.locator("details.fold summary", has_text="Audit trail").click()
+        text = page.inner_text(".audit-dl")
+        assert "Entry hash" in text and "start of the log" in text
+        assert "Intact" in page.inner_text(".audit-dl") and "audit_log verify" in page.inner_text("#screen")
+    _run(check)

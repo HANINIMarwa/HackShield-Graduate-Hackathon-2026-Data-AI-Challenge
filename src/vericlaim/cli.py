@@ -5,6 +5,7 @@
     python -m vericlaim.cli --file claim.json      # one claim file (policies from the dataset)
     python -m vericlaim.cli --all --explain        # also say what would change each decision
 
+Every decision is also appended to the hash-chained audit log (`--audit`, default `local/audit-log.jsonl`).
 Results are written to `results/<claim_id>.json`; CLM-SYN-001 also writes `results/example-decision.json`.
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from vericlaim.audit_log import DEFAULT_LOG, append_decision
 from vericlaim.counterfactual import explain
 from vericlaim.models import Policy
 from vericlaim.pipeline import DEFAULT_HISTORY, DISCLAIMER, PipelineResult, process_claim
@@ -135,6 +137,8 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="add the counterfactual: what would change the decision (D18)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for the result files")
     parser.add_argument("--traces", type=Path, default=DEFAULT_TRACES, help="folder for the per-step trace files")
+    parser.add_argument("--audit", type=Path, default=DEFAULT_LOG,
+                        help="tamper-evident decision log (hash chain, D50); verify with: python -m vericlaim.audit_log verify")
     parser.add_argument("--asr", choices=("transcript", "whisper"),
                         help="speech engine for voice statements (default: VERICLAIM_ASR or transcript)")
     args = parser.parse_args(argv)
@@ -155,6 +159,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             counterfactual = explain(result.store, result.decision)
             result.counterfactual = counterfactual.to_json_dict()
         print(format_result(result))
+        append_decision(args.audit, result.decision)
         for path in write_results(result, args.out) + [write_trace(result, args.traces)]:
             print(f"Written: {path}")
         print()

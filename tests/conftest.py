@@ -1,7 +1,11 @@
 """Shared pytest fixtures."""
+import os
+import tempfile
 from pathlib import Path
 
 import pytest
+
+os.environ.setdefault("VERICLAIM_AUDIT_LOG", str(Path(tempfile.gettempdir()) / "vericlaim-test-audit-log.jsonl"))  # tests never write local/
 
 
 def write_text_pdf(path: Path, lines: list[str]) -> Path:

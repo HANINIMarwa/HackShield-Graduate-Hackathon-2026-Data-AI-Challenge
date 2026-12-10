@@ -129,6 +129,11 @@ export async function renderClaim(root, c) {
     m.voice ? h("div", { class: "doc voice-doc" }, h("p", { class: "doc-title" }, "Voice statement"), voice(m.voice.file), h("blockquote", {}, m.voice.transcript)) : null,
     net && net.nodes.length > 1 ? h("div", { class: "doc" }, h("p", { class: "doc-title" }, `Linked to ${net.nodes.length - 1} past claims`), h("p", { class: "muted" }, "They share a bank account and a phone with this claim. A link is an indicator, not proof."),
       h("p", { class: "mono ids-line" }, net.nodes.filter((n) => !n.focus).map((n) => n.id).join("  "))) : null);
+  const A = DATA.audit, short = (x) => `${x.slice(0, 10)}…${x.slice(-6)}`;
+  const audit = c.audit ? h("details", { class: "sec fold" }, h("summary", {}, "Audit trail", h("span", { class: "muted" }, ` · entry ${c.audit.seq} of ${A.entries}, hash-chained`)),
+    h("dl", { class: "audit-dl" }, h("dt", {}, "Entry hash"), h("dd", { class: "mono" }, short(c.audit.hash)), h("dt", {}, "Follows"), h("dd", { class: "mono" }, c.audit.prev_hash.replace(/^0+$/, "") ? short(c.audit.prev_hash) : "start of the log"),
+      h("dt", {}, "Decision digest"), h("dd", { class: "mono" }, short(c.audit.decision_digest)), h("dt", {}, "Chain"), h("dd", {}, A.verified ? `Intact: ${A.entries} entries, head ${short(A.head)}` : `Broken: ${A.why}`)),
+    h("p", { class: "muted" }, "Every decision is appended with a SHA-256 that covers the previous entry. Editing or removing a line breaks the chain from there. Check a real log with ", h("code", {}, A.command), ".")) : null;
   const pre = h("pre", { class: "letter", lang: "en" }, c.letter);
   const langBtn = (code, label) => h("button", { type: "button", class: "chip lang", "aria-pressed": code === "en" ? "true" : "false", "data-lang": code, onclick: (ev) => {
     pre.textContent = code === "fr" && c.letter_fr ? c.letter_fr : c.letter; pre.lang = code;
@@ -138,7 +143,7 @@ export async function renderClaim(root, c) {
     h("div", { class: "langs", role: "group", "aria-label": "Letter language" }, langBtn("en", "English"), langBtn("fr", "Français")), pre);
   const limits = h("details", { class: "sec fold" }, h("summary", {}, "Known limits"), h("ul", { class: "limits" }, DATA.known_limits.map((x) => h("li", {}, x.replace(/`/g, "")))));
 
-  root.append(head, h("div", { class: "hero" }, summary, stagePanel), trail, h("div", { class: "lower" }, h("div", {}, counter, letter, limits), material));
+  root.append(head, h("div", { class: "hero" }, summary, stagePanel), trail, h("div", { class: "lower" }, h("div", {}, counter, letter, audit, limits), material));
   car = await mountCar(stage, sources, select);
   if (!car) { stage.replaceChildren(h("p", { class: "muted pad" }, "3D is not available in this browser. The chips above say the same in words.")); tourBtn.hidden = resetBtn.hidden = true; }
   else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && new Set(sources.map((x) => x.short)).size > 1) setTimeout(() => car && car.tour((id) => chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)))), 900);

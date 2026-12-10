@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vericlaim.cases import known_limits, load_cases, photo_files, source_roots, voice_statement  # noqa: E402
 from vericlaim.evidence_graph import build_graph  # noqa: E402
+from vericlaim.audit_log import GENESIS, make_entry, verify_entries  # noqa: E402
 from vericlaim.letter import draft_letter, draft_letter_fr  # noqa: E402
 from vericlaim.models import Decision, EvidenceStore  # noqa: E402
 from vericlaim.network import ring_graph  # noqa: E402
@@ -140,6 +141,19 @@ def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None, out: P
     return entry
 
 
+def audit_chain(claims: list[dict]) -> dict[str, Any]:
+    """Chain the exported decisions in order (D50) and attach each claim's entry; the demo shows what `verify` checks."""
+    entries, prev = [], GENESIS
+    for claim in claims:
+        entry = make_entry(len(entries) + 1, prev, Decision.model_validate(claim["decision"]))
+        claim["audit"] = {k: entry[k] for k in ("seq", "hash", "prev_hash", "decision_digest")}
+        entries.append(entry)
+        prev = entry["hash"]
+    ok, why = verify_entries(entries)
+    return {"entries": len(entries), "head": prev, "verified": ok, "why": why,
+            "command": "python -m vericlaim.audit_log verify local/audit-log.jsonl"}
+
+
 def export(out: Path = OUT) -> dict[str, Any]:
     """Write `vericlaim.json`, `data.js` and the figures into `out`; return the exported object."""
     out = Path(out)
@@ -161,6 +175,7 @@ def export(out: Path = OUT) -> dict[str, Any]:
         "figures": figures,
         "known_limits": known_limits(),
     }
+    data["audit"] = audit_chain(data["claims"])
     text = json.dumps(data, ensure_ascii=False, indent=1)
     (out / "vericlaim.json").write_text(text + "\n", encoding="utf-8")
     (out / "data.js").write_text(f"window.VERICLAIM_DATA = {text};\n", encoding="utf-8")
