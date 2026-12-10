@@ -86,3 +86,29 @@ def test_reviewer_name_is_trimmed_and_defaults(tmp_path):
     db = tmp_path / "r.sqlite"
     assert save_review(db, _decision(), "approve", reviewer="  ").reviewer == "reviewer"
     assert save_review(db, _decision(), "approve", reviewer="a" * 200).reviewer == "a" * 60
+
+
+def test_review_metrics_count_overrides_and_time(tmp_path):
+    from vericlaim.review_store import review_metrics
+    db = tmp_path / "r.sqlite"
+    assert review_metrics(db)["reviews"] == 0 and review_metrics(db)["override_rate"] is None
+    save_review(db, _decision("CLM-SYN-001", "covered", "automatic"), "approve", review_seconds=30)
+    save_review(db, _decision(), "override", "r2", "undetermined", "human_review", "needs a look", review_seconds=90)
+    save_review(db, _decision("CLM-SYN-001", "covered", "automatic"), "approve")  # not timed
+    m = review_metrics(db)
+    assert m["reviews"] == 3 and m["overridden"] == 1 and m["override_rate"] == round(1 / 3, 4)
+    assert m["timed_reviews"] == 2 and m["median_review_seconds"] == 60 and m["claims_reviewed"] == 2
+    assert m["by_route"]["fraud_review"] == {"reviews": 1, "overrides": 1}
+
+
+def test_a_review_file_made_before_the_time_column_still_reads_and_accepts_new_reviews(tmp_path):
+    from vericlaim.review_store import review_metrics
+    db = tmp_path / "old.sqlite"
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, claim_id TEXT NOT NULL, action TEXT NOT NULL, reviewer TEXT NOT NULL,"
+                     " original_decision TEXT NOT NULL, original_route TEXT NOT NULL, final_decision TEXT NOT NULL, final_route TEXT NOT NULL,"
+                     " reason TEXT NOT NULL, created_at TEXT NOT NULL)")
+        conn.execute("INSERT INTO reviews VALUES (1,'CLM-SYN-001','approve','reviewer','covered','automatic','covered','automatic','','2026-12-09T10:00:00+00:00')")
+    assert latest_reviews(db)["CLM-SYN-001"].review_seconds is None
+    save_review(db, _decision("CLM-SYN-001", "covered", "automatic"), "approve", review_seconds=12)
+    assert review_metrics(db)["reviews"] == 2 and review_metrics(db)["timed_reviews"] == 1

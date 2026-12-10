@@ -305,3 +305,15 @@ def test_claim_file_shows_the_audit_trail():
         assert "Entry hash" in text and "start of the log" in text
         assert "Intact" in page.inner_text(".audit-dl") and "audit_log verify" in page.inner_text("#screen")
     _run(check)
+
+
+def test_results_page_shows_reviewer_activity_from_the_review_store():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".kpis")
+        text = page.inner_text("#screen")
+        assert "What the human reviewers did" in text
+        assert "Reviews saved" in text or "No review has been saved yet" in text
+        if "Reviews saved" in text:
+            assert "Outcomes changed by a person" in text and "Median review time" in text
+    _run(check)

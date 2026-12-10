@@ -6,6 +6,8 @@ claim is shown with `st.text` / `st.code`, never as HTML.
 """
 from __future__ import annotations
 
+import time
+
 import os
 from pathlib import Path
 from typing import Any, get_args
@@ -19,10 +21,9 @@ from vericlaim.letter import draft_letter, draft_letter_fr
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
 from vericlaim.network import ring_dot
 from vericlaim.pipeline import DISCLAIMER
-from vericlaim.review_store import DEFAULT_DB, latest_reviews, reviews_for, save_review
+from vericlaim.review_store import DB_ENV, DEFAULT_DB, latest_reviews, reviews_for, save_review
 
 SELECTED = "selected_claim"
-DB_ENV = "VERICLAIM_REVIEW_DB"
 
 
 def review_db_path() -> Path:
@@ -134,6 +135,7 @@ def _review_panel(case: dict[str, Any]) -> None:
     claim_id = case["claim_id"]
     decision = Decision.model_validate(case["decision"])
     st.subheader("Reviewer")
+    opened = st.session_state.setdefault(f"opened-{claim_id}", time.time())  # review time starts when the claim is first shown
     with st.form(f"review-{claim_id}"):
         reviewer = st.text_input("Reviewer id (no personal data)", value="reviewer")
         action = st.radio("Action", ["approve", "override"], horizontal=True)
@@ -144,7 +146,9 @@ def _review_panel(case: dict[str, Any]) -> None:
         submitted = st.form_submit_button("Save review")
     if submitted:
         try:
-            review = save_review(review_db_path(), decision, action, reviewer, final_decision, final_route, reason)
+            review = save_review(review_db_path(), decision, action, reviewer, final_decision, final_route, reason,
+                                 review_seconds=time.time() - opened)
+            st.session_state[f"opened-{claim_id}"] = time.time()
             st.success(f"Review saved: {review.action}, final {review.final_decision} / {review.final_route}.")
         except ValueError as exc:
             st.error(f"Not saved: {exc}")

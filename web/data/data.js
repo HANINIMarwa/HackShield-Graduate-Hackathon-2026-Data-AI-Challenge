@@ -3778,24 +3778,24 @@ window.VERICLAIM_DATA = {
     }
    },
    "timings_ms": {
-    "validation": 0.533,
-    "form": 0.073,
-    "estimate": 0.611,
-    "vision": 1.0,
-    "rag": 0.094,
-    "consistency": 0.104,
-    "fraud": 0.091,
-    "store": 0.058,
-    "arbiter": 0.092,
-    "citation_check": 0.052,
-    "rag_check": 0.5,
-    "total": 3.826
+    "validation": 0.546,
+    "form": 0.127,
+    "estimate": 1.125,
+    "vision": 1.474,
+    "rag": 0.119,
+    "consistency": 0.122,
+    "fraud": 0.105,
+    "store": 0.066,
+    "arbiter": 0.103,
+    "citation_check": 0.053,
+    "rag_check": 0.527,
+    "total": 4.113
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.533,
+     "duration_ms": 0.546,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -3805,7 +3805,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.073,
+     "duration_ms": 0.127,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -3817,7 +3817,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 0.611,
+     "duration_ms": 1.125,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -3829,7 +3829,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.745,
+     "duration_ms": 0.834,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -3839,7 +3839,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.717,
+     "duration_ms": 1.248,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -3849,7 +3849,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.0,
+     "duration_ms": 1.474,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -3859,7 +3859,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.094,
+     "duration_ms": 0.119,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -3867,7 +3867,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.104,
+     "duration_ms": 0.122,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -3875,7 +3875,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.091,
+     "duration_ms": 0.105,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -3883,7 +3883,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 0.058,
+     "duration_ms": 0.066,
      "output_ids": [],
      "summary": "15 evidences",
      "error": null
@@ -3891,7 +3891,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.092,
+     "duration_ms": 0.103,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -3902,7 +3902,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.052,
+     "duration_ms": 0.053,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -3910,7 +3910,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 0.5,
+     "duration_ms": 0.527,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -12764,5 +12764,21 @@ window.VERICLAIM_DATA = {
   "verified": true,
   "why": "",
   "command": "python -m vericlaim.audit_log verify local/audit-log.jsonl"
+ },
+ "review_metrics": {
+  "reviews": 1,
+  "claims_reviewed": 1,
+  "approved": 1,
+  "overridden": 0,
+  "override_rate": 0.0,
+  "timed_reviews": 0,
+  "median_review_seconds": null,
+  "mean_review_seconds": null,
+  "by_route": {
+   "automatic": {
+    "reviews": 1,
+    "overrides": 0
+   }
+  }
  }
 };

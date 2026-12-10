@@ -16,6 +16,7 @@ from typing import Optional, get_args
 from vericlaim.models import Decision, DecisionLabel, Route
 
 DEFAULT_DB = Path("local") / "reviews.sqlite"
+DB_ENV = "VERICLAIM_REVIEW_DB"
 ACTIONS = ("approve", "override")
 DEFAULT_REVIEWER = "reviewer"
 MAX_REVIEWER = 60
@@ -31,10 +32,11 @@ CREATE TABLE IF NOT EXISTS reviews (
     final_decision TEXT NOT NULL,
     final_route TEXT NOT NULL,
     reason TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    review_seconds REAL
 )"""
 _COLUMNS = ("id", "claim_id", "action", "reviewer", "original_decision", "original_route", "final_decision",
-            "final_route", "reason", "created_at")
+            "final_route", "reason", "created_at", "review_seconds")
 
 
 @dataclass(frozen=True)
@@ -51,17 +53,21 @@ class Review:
     final_route: str
     reason: str
     created_at: str
+    review_seconds: Optional[float] = None  # seconds between opening the claim and saving the review, when the portal measured it
 
 
 def _write_connection(db_path: Path) -> sqlite3.Connection:
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.execute(_SCHEMA)
+    if "review_seconds" not in {row[1] for row in conn.execute("PRAGMA table_info(reviews)")}:  # file made before D53
+        conn.execute("ALTER TABLE reviews ADD COLUMN review_seconds REAL")
     return conn
 
 
 def save_review(db_path: Path, original: Decision, action: str, reviewer: str = DEFAULT_REVIEWER,
-                final_decision: Optional[str] = None, final_route: Optional[str] = None, reason: str = "") -> Review:
+                final_decision: Optional[str] = None, final_route: Optional[str] = None, reason: str = "",
+                review_seconds: Optional[float] = None) -> Review:
     """Record a review and return it. Raises ValueError for anything that is not a valid review."""
     reason = (reason or "").strip()[:MAX_REASON]
     reviewer = (reviewer or "").strip()[:MAX_REVIEWER] or DEFAULT_REVIEWER
@@ -79,15 +85,16 @@ def save_review(db_path: Path, original: Decision, action: str, reviewer: str = 
         if not reason:
             raise ValueError("an override needs a reason")
     created = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    seconds = round(float(review_seconds), 1) if review_seconds is not None and review_seconds >= 0 else None
     with closing(_write_connection(db_path)) as conn, conn:
         cursor = conn.execute(
             "INSERT INTO reviews (claim_id, action, reviewer, original_decision, original_route, final_decision,"
-            " final_route, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " final_route, reason, created_at, review_seconds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (original.claim_id, action, reviewer, original.decision, original.route, final_decision, final_route,
-             reason, created))
+             reason, created, seconds))
         review_id = cursor.lastrowid
     return Review(review_id, original.claim_id, action, reviewer, original.decision, original.route,
-                  final_decision, final_route, reason, created)
+                  final_decision, final_route, reason, created, seconds)
 
 
 def _select(db_path: Path, where: str = "", params: tuple = ()) -> list[Review]:
@@ -95,10 +102,11 @@ def _select(db_path: Path, where: str = "", params: tuple = ()) -> list[Review]:
     if not Path(db_path).is_file():
         return []
     with closing(sqlite3.connect(db_path)) as conn:
-        try:
-            rows = conn.execute(f"SELECT {', '.join(_COLUMNS)} FROM reviews {where} ORDER BY id DESC", params).fetchall()
-        except sqlite3.OperationalError:  # file exists but has no table yet
+        have = {row[1] for row in conn.execute("PRAGMA table_info(reviews)")}
+        if not have:  # file exists but has no table yet
             return []
+        columns = ", ".join(c if c in have else "NULL" for c in _COLUMNS)  # an older file has no review_seconds
+        rows = conn.execute(f"SELECT {columns} FROM reviews {where} ORDER BY id DESC", params).fetchall()
     return [Review(*row) for row in rows]
 
 
@@ -119,3 +127,23 @@ def latest_reviews(db_path: Path) -> dict[str, Review]:
     for review in _select(db_path):
         latest.setdefault(review.claim_id, review)
     return latest
+
+
+def review_metrics(db_path: Path) -> dict:
+    """What the reviewers did, for the results page: counts, override rate, and the time they took when measured.
+
+    The override rate is overrides / reviews: it is the share of system outcomes a human changed (a high rate means
+    the system is not trusted or not right). Review time is only counted for reviews saved with a measured duration."""
+    reviews = _select(db_path)
+    n, overrides = len(reviews), sum(1 for r in reviews if r.action == "override")
+    seconds = sorted(r.review_seconds for r in reviews if r.review_seconds is not None)
+    by_route: dict[str, dict[str, int]] = {}
+    for r in reviews:
+        slot = by_route.setdefault(r.original_route, {"reviews": 0, "overrides": 0})
+        slot["reviews"] += 1
+        slot["overrides"] += r.action == "override"
+    median = None if not seconds else (seconds[len(seconds) // 2] if len(seconds) % 2 else (seconds[len(seconds) // 2 - 1] + seconds[len(seconds) // 2]) / 2)
+    return {"reviews": n, "claims_reviewed": len({r.claim_id for r in reviews}), "approved": n - overrides, "overridden": overrides,
+            "override_rate": round(overrides / n, 4) if n else None, "timed_reviews": len(seconds),
+            "median_review_seconds": None if median is None else round(median, 1),
+            "mean_review_seconds": round(sum(seconds) / len(seconds), 1) if seconds else None, "by_route": by_route}

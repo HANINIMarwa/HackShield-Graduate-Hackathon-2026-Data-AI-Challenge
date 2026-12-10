@@ -19,6 +19,15 @@ function safety(g, R, kpi) {
     kpi("Attacks handled", `${R.handled} of ${R.n_attacks}`, "dev claims, stored run")];
 }
 
+/* Reviewer activity from the review store (local SQLite file of the Streamlit portal), not from the evaluation sets. */
+function reviewers(R, kpi) {
+  if (!R || !R.reviews) return h("p", { class: "muted" }, "No review has been saved yet. Reviews made in the Streamlit portal (python -m streamlit run app/streamlit_app.py) show here after python scripts/export_web_data.py.");
+  const time = (s) => (s === null || s === undefined ? "not recorded" : s < 90 ? `${s.toFixed(0)} s` : `${(s / 60).toFixed(1)} min`);
+  return h("div", {}, h("dl", { class: "kpis" }, kpi("Reviews saved", String(R.reviews), `${R.claims_reviewed} ${R.claims_reviewed === 1 ? "claim" : "claims"}`), kpi("Outcomes changed by a person", pct(R.override_rate), `${R.overridden} overrides, ${R.approved} approvals`),
+    kpi("Median review time", time(R.median_review_seconds), R.timed_reviews ? `${R.timed_reviews} timed reviews` : "the portal times reviews saved from now on")),
+    h("p", { class: "muted" }, "From the review store on the machine that exported this page: a handful of demo reviews, not an evaluation. An override is a person changing the system's decision or route."));
+}
+
 export function renderResults(root) {
   pageTitle([{ text: "Results" }]);
   const M = DATA.metrics; let key = "held_out_all", threshold = 0.5;
@@ -42,6 +51,7 @@ export function renderResults(root) {
       h("p", { class: "set-note" }, held ? "Held-out: these claims were never used to write or tune a rule." : "Dev: used while building the rules. Do not read these as independent results.", " ", GROUPS.find((x) => x[0] === key)[2], "."),
       h("dl", { class: "kpis" }, kpi(held ? "Held-out claims" : "Dev claims", g.n), kpi("Decisions correct", pct(g.decision_accuracy), "covered, not covered or undetermined"), kpi("Routes correct", pct(g.route_accuracy), "automatic, human review or fraud review"), kpi("Required clauses cited", pct(g.required_citation_recall)), kpi("Mean time per claim", `${lat.mean.toFixed(1)} ms`, `95th percentile ${lat.p95.toFixed(1)} ms`), kpi("API cost per claim", "0 EUR", "no API, local CPU")),
       h("section", { class: "sec tight" }, h("h2", {}, "Multimodal checks and safety"), h("dl", { class: "kpis" }, ...safety(g, DATA.robustness, kpi))),
+      h("section", { class: "sec tight" }, h("h2", {}, "What the human reviewers did"), reviewers(DATA.review_metrics, kpi)),
       h("section", { class: "sec" }, h("h2", {}, "What it decided, against what it should have"), h("div", { class: "pair" }, h("figure", {}, matrix(g.decision_confusion, "Decision confusion"), h("figcaption", {}, "Decision")), h("figure", {}, matrix(g.route_confusion, "Route confusion"), h("figcaption", {}, "Route")))),
       h("section", { class: "sec" }, h("h2", {}, "Fraud score against the claims handler's label"),
         h("p", { class: "lead" }, `At the official threshold 0.5 the score alone catches ${pct(official.recall)} of the fraud-labelled claims with ${official.fp} false alarms. Routing catches more: ${pct(route.recall)} of them reach fraud review, because one contradiction is enough to send a claim to a person (rule 4).`),

@@ -18,6 +18,7 @@ Usage (from the repository root):  python scripts/export_web_data.py
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -29,6 +30,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vericlaim.cases import known_limits, load_cases, photo_files, source_roots, voice_statement  # noqa: E402
 from vericlaim.evidence_graph import build_graph  # noqa: E402
 from vericlaim.audit_log import GENESIS, make_entry, verify_entries  # noqa: E402
+from vericlaim.review_store import DEFAULT_DB, DB_ENV, review_metrics  # noqa: E402
 from vericlaim.letter import draft_letter, draft_letter_fr  # noqa: E402
 from vericlaim.models import Decision, EvidenceStore  # noqa: E402
 from vericlaim.network import ring_graph  # noqa: E402
@@ -176,6 +178,7 @@ def export(out: Path = OUT) -> dict[str, Any]:
         "known_limits": known_limits(),
     }
     data["audit"] = audit_chain(data["claims"])
+    data["review_metrics"] = review_metrics(Path(os.environ.get(DB_ENV, DEFAULT_DB)))  # the reviews saved on this machine
     text = json.dumps(data, ensure_ascii=False, indent=1)
     (out / "vericlaim.json").write_text(text + "\n", encoding="utf-8")
     (out / "data.js").write_text(f"window.VERICLAIM_DATA = {text};\n", encoding="utf-8")
