@@ -1,4 +1,4 @@
-"""Markdown report drafts -> PDF (used by scripts/build_report.py).
+"""Markdown report sections -> PDF (used by scripts/build_report.py).
 
 Only the markdown subset used in `docs/report/` is supported: headings, paragraphs, bullet and numbered lists,
 tables, block quotes, code blocks, `inline code`, **bold**, *italic*, links, and mermaid flowcharts. A mermaid block is
@@ -385,7 +385,8 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
         Paragraph("Traceable triage of auto insurance claims", styles["h2"]),
         Paragraph("Team Copy Paste FC · AXA HackShield Graduate Hackathon 2026 · Data &amp; AI challenge", base), Spacer(1, 1 * cm),
         Paragraph("<b>Prototype, not a real insurance decision.</b> All data is synthetic.", base),
-        Paragraph("DRAFT built from <font face='Mono'>docs/report/</font>. Numbers come from <font face='Mono'>results/</font>, "
+        Paragraph("<b>Final report</b>, held-out baseline v1 (149bd21).", base),
+        Paragraph("Built from <font face='Mono'>docs/report/</font>. Numbers come from <font face='Mono'>results/</font>, "
                   "<font face='Mono'>reports/</font> and <font face='Mono'>docs/decisions.md</font>; they are development numbers "
                   "unless a section says otherwise.", base),
     ]
@@ -413,5 +414,5 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
 
     out.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(str(out), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm, bottomMargin=1.8 * cm,
-                      title="VeriClaim report (draft)", author="Copy Paste FC").build(story, onFirstPage=footer, onLaterPages=footer)
+                      title="VeriClaim report", author="Copy Paste FC").build(story, onFirstPage=footer, onLaterPages=footer)
     return todos

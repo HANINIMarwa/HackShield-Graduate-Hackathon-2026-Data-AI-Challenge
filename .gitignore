@@ -34,8 +34,9 @@ venv/
 # Copy Paste FC - report not committed until AXA says how to submit it
 reports/*.pdf
 
-# Copy Paste FC - Claude instruction files stay on our PCs
+# local assistant files
 CLAUDE.md
+.claude/
 
 # Copy Paste FC - build artefacts of "pip install -e ."
 *.egg-info/
@@ -46,9 +47,8 @@ local/
 *.sqlite
 *.sqlite3
 
-# Copy Paste FC - agent skill links created by Streamlit inside the venv
+# Copy Paste FC - links created by Streamlit inside the venv, local notes
 .agents/
-.claude/skills/
 VeriClaim_task_order.md
 VeriClaim_task_order.pdf
 demo/live-degraded.json

@@ -16,9 +16,9 @@ after its single run.
 | A fraud false positive we keep | CLM-SYN-004 shares its repair estimate with CLM-SYN-001, so its amount and date contradict the form: fraud score 0.80, label `high`, while the challenge labels it `low`. The decision stays `not_covered` because the exclusion rule runs first. | We keep the honest score and document it (D10) instead of tuning the rules on one case. |
 | Retrieval measured against the rules | Plain BM25 on the claim text cited the rules' clauses in only 1 of the 4 dev cases. | A second query built from EvidenceStore facts (type, consistency issues, validation states) raised the mean clause recall from 0.50 to 0.875 on the dev cases (agreement 1/4 to 3/4). Dev numbers, optimistic by construction (D38). |
 | Speech recognition errors | faster-whisper "base" misheard the year (2026 read as 2020) in 6 of 6 dev statements and one amount in 6; the mean word error rate is 0.123. With the first rule, an honest claim became a fraud review. | A statement conflict is only `ambiguous` (human review) and never adds to the fraud score; with a recognition engine only day and month are compared. A domain-vocabulary prompt was tried and dropped (mean WER 0.123 to 0.146) (D42). |
-| Library compatibility | faster-whisper 1.2.1 fails with `av` 19. | `av` is pinned to 16.1.0 in `requirements.txt`. The Windows install is not verified. |
+| Library compatibility | faster-whisper 1.2.1 fails with `av` 19. | `av` is pinned to 16.1.0 in `requirements.txt`. The Windows install is verified (fresh clone, `py -3.11`, 2026-12-10). |
 | Photos are synthetic | A flat SVG has no left or right in its geometry. | Damage and severity come from the geometry; the side comes from the SVG text. This is stated as a limit (D41). |
-| A fixed, small time budget | Two people, two days. | A task order ranked by jury points; optional items (hybrid retrieval, API, local LLM) were dropped. |
+| A fixed, small time budget | Two people, two days. | Work was ordered by the evaluation criteria; optional items (hybrid retrieval, API, local LLM) were dropped. |
 
 ## Future improvements (not implemented)
 
@@ -26,11 +26,11 @@ after its single run.
 | --- | --- | --- |
 | Real-photo vision on VehiDE | SVG drawings are a stand-in; a detector on real damage photos would replace the geometry rules. Needs `ultralytics` and the dataset, which is never committed. | not started (D20) |
 | Speech recognition accuracy | A larger Whisper model, or a post-check of the year, could remove the year errors; compare WER on a held-out audio set and on real recordings, in several languages. | measured on 6 dev statements only |
-| Hybrid retrieval | BM25 plus embeddings and a reranker, scored on clause recall against the rules. Needs `sentence-transformers`, not approved yet. | not started (D27) |
+| Hybrid retrieval | BM25 plus embeddings and a reranker, scored on clause recall against the rules. | BM25 plus embeddings measured on the dev claims and not kept (D47); no reranker built (D27) |
 | Retries | Steps have timeouts and error states but no retry. | not built (D24) |
 | Calibration | Fraud weights (0.4, 0.4, 0.2, photo 0.4), thresholds (0.5 review, 15% amount gap, 0.03 and 0.20 photo severity) and confidence values (form 1.0, estimate 0.99, photo 0.90 and 0.86, audio 0.8) are documented heuristics, fixed before any held-out run, not fitted. They should be calibrated on a larger labelled set. | open |
 | Cross-modal sources of truth | The side of a photo and a statement is read from words; a real photo would need a model that localises damage. | open |
 | Counterfactual coverage | No fix is proposed for an out-of-period incident date or for a missing document. | open (Known limits) |
 | Evaluation at scale | A frozen held-out set, an attack benchmark and a dashboard. | done: frozen 56-claim held-out set, 230-attack benchmark, dashboard page; protocol in section 7, numbers in sections 8 and 10 to 12 (held-out numbers filled after the single run) |
 | Settlement letter | A local language model could rewrite the template letter, with the template as fallback. | optional (D34), not built |
-| Windows verification | Run the README install and run commands on Windows, not only on Linux. | done: verified on Windows 10 with Python 3.11 (`py -3.11 -m venv venv`, install, `pytest`, CLI and portal) |
+| Windows verification | Run the README install and run commands on Windows, not only on Linux. | done on 2026-12-10: verified on Windows 10 from a fresh clone with Python 3.11 (`py -3.11 -m venv venv`, install, `pytest`, CLI and portal) |

@@ -131,10 +131,10 @@ audit uses the same 15% tolerance and marks an estimate more than 60 days late a
 Each step takes well under a millisecond to a few milliseconds. The four development claims took **6.2, 7.2, 12.5 and
 10.5 ms in total** (CLM-SYN-001 to 004), from one run of `python -m vericlaim.cli --all` on a laptop CPU (the
 `timings_ms.total` field of `results/CLM-SYN-00X.json`). These are single runs, not an average; the mean and p95
-over the held-out set will come from the evaluation script.
+over the held-out set are in section 12.
 
-## Planned extensions (not implemented)
+## Extensions on the same store
 
-Photo and voice evidence, hybrid retrieval (BM25 plus embeddings and a reranker), a settlement letter and an
-evaluation dashboard are specified in `docs/decisions.md` (D20, D25, D27, D9, D29). They would add evidences to the
-same store and would not change the arbiter's blindness.
+Photo evidence (D41), voice evidence (D42), the fraud-ring check (D44), the settlement letter (D39) and the evaluation
+dashboard (D29) are built. The photo, voice and ring steps add evidences to the same store and do not change the
+arbiter's blindness. Hybrid retrieval (BM25 plus embeddings) was measured on the development claims and not kept (D47).

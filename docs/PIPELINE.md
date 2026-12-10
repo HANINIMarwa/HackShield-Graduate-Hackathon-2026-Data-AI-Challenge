@@ -1,4 +1,4 @@
-# VeriClaim – Copy Paste FC · System plan (full Advanced level)
+# VeriClaim – Copy Paste FC · System description (full Advanced level)
 
 > **"VeriClaim never says *fraud*, never cites what it cannot show, tells you what would change its mind, and was stress-tested with hundreds of attacks."**
 
@@ -6,7 +6,7 @@
 `decision` (`covered` / `not_covered` / `undetermined`) + `route` (`automatic` / `human_review` / `fraud_review`),
 cited evidence, an explained fraud score, a counterfactual explanation, a settlement letter, and measured results.
 
-**Level:** the full **Advanced** level of `BRIEF.md` (multimodal chain, parallel orchestration, blind arbiter, review portal, evaluation dashboard), built so that a complete, working version exists at every moment.
+**Level:** the full **Advanced** level of `BRIEF.md` (multimodal chain, parallel orchestration, blind arbiter, review portal, evaluation dashboard).
 **Technical rules, weights, thresholds:** [decisions.md](decisions.md). **This file describes the system: what it does, how it is built and how it is measured.**
 
 ---
@@ -17,7 +17,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 
 | Rule | Source | How we enforce it |
 | --- | --- | --- |
-| Synthetic data only, no real personal data | README, DATASETS | generated data only; scan before every push |
+| Synthetic data only, no real personal data | README, DATASETS | generated data only; scan before publishing |
 | No API key, everything runs locally on a laptop CPU | AXA email | open-source models only; no cloud service required |
 | The arbiter reads ONLY the EvidenceStore | README, ARCHITECTURE | `test_arbiter_isolation.py` + `test_arbiter_runs_without_raw_files` |
 | Every decision cites an existing `evidence_id` / clause | README | citation validator → `citation_invalid` |
@@ -108,7 +108,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 
 ---
 
-## 2. Libraries (each one needs an "ok" before install, then goes in `requirements.txt`)
+## 2. Libraries (listed in `requirements.txt` when used)
 
 | Library | For | Size / note |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 | `pyttsx3` | generate synthetic voice statements (data generation only) | uses the OS voice |
 | `fastapi`, `uvicorn` | API | small |
 | `ollama` (client) | letter rewrite | needs the Ollama app + a small model |
-| `ultralytics` | VehiDE detector | large; only if time is left |
+| `ultralytics` | VehiDE detector | large; optional, not built |
 
 
 ---
@@ -137,7 +137,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 
 ---
 
-## 4. Demo script (5–8 min, `SUBMISSION.md` order)
+## 4. Demo outline (`SUBMISSION.md` order)
 
 1. **Submit** CLM-SYN-001 in the portal (form + estimate PDF + photo + voice).
 2. **Specialists run in parallel** (trace view) → **EvidenceStore** → `covered`, 1550 EUR, C-01 + C-05.

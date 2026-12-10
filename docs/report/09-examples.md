@@ -60,7 +60,7 @@ Examples:
 | Expected | the recording is unusable, so a human looks (`human_review`) |
 | Obtained before the fix | CLM-SYN-001 `covered`, `automatic`, 1550 EUR; CLM-SYN-004 `not_covered`, `automatic`; no error state recorded |
 | Why | The default speech engine (`transcript`, D42) reads the text file next to the audio. The audio check trusted the frame count written in the WAV header, and a header cut from a real file still declares its frames although none follow. A WAV of random bytes or of 0 bytes was already caught (`audio:low_quality`). |
-| Fix | Commit `3d0f701` (`extractors/audio.py`, agreed with the step's author; decision logic unchanged): the check now reads the audio data, and a WAV with no frames present is `low_quality`, like an unreadable estimate. Test: `tests/test_audio.py::test_empty_wav_is_low_quality`. |
+| Fix | Commit `3d0f701` (`extractors/audio.py`; decision logic unchanged): the check now reads the audio data, and a WAV with no frames present is `low_quality`, like an unreadable estimate. Test: `tests/test_audio.py::test_empty_wav_is_low_quality`. |
 | After the fix | Benchmark re-run: `corrupt_wav` 16 of 16 handled (was 14 of 16, 87.5%), all to `human_review`; overall 230 of 230 (was 228 of 230, 99.1%). The 4 header-only files are now `audio:low_quality` (2 of them already reached a human before, for other reasons). |
 
 ## Held-out examples (baseline v1)

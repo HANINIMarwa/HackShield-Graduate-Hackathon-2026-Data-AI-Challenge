@@ -127,11 +127,10 @@ faster-whisper (the model is downloaded once, then it runs offline on the CPU). 
 the word error rate: `python scripts/generate_statements.py` then `python scripts/audio_wer.py`
 (needs the OS speech voice: `espeak-ng` on Linux, built in on Windows).
 
-### Report PDF (draft)
+### Report PDF
 
 `python scripts/build_report.py` assembles `docs/report/*.md` in section order into `reports/VeriClaim_report.pdf`
-(mermaid diagrams are drawn as images; sections not written yet are highlighted TODO placeholders; measured tables are
-read from `reports/`). The PDF is git-ignored until the organizers say how to submit it.
+(mermaid diagrams are drawn as images; measured tables are read from `reports/`). The PDF is git-ignored until the organizers say how to submit it.
 
 ## Fraud-ring check
 
@@ -139,7 +138,7 @@ A claim can carry optional identifiers (`phone`, `plate`, `witness`, `bank_accou
 hashed as soon as the claim is read, then compared with the insurer's 200 synthetic past claims in `data/history/`
 (pseudonyms only). A **ring** is a cluster of at least 3 claims, every pair sharing at least 2 identifier types including a strong one (bank account, witness or plate): it adds
 a fraud *indicator* of 0.5 (`ev-network-ring`, "indicator, not proof") and the claim goes to `fraud_review`. A shared
-garage, a single shared identifier, or an address and a phone alone (a household) is context only. The pitch claim `CLM-DEMO-RING` (declared right side, photo
+garage, a single shared identifier, or an address and a phone alone (a household) is context only. The demo claim `CLM-DEMO-RING` (declared right side, photo
 left, voice with another day, same phone and bank account as 3 past claims):
 
 ```bash

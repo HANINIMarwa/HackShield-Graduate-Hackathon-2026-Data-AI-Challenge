@@ -33,24 +33,29 @@ Four design rules shape the whole system (`docs/decisions.md`, D5, D11, D23):
    claim goes to a human (`citation_invalid`).
 3. **Doubt goes to a human.** Missing or unreadable documents, contradictions, low confidence and any failing
    step lead to `human_review` or `fraud_review`; the system never guesses.
-4. **Local and key-free.** No API key, no cloud service, no neural model: everything runs on a laptop CPU.
+4. **Local and key-free.** No API key, no cloud service: everything runs on a laptop CPU. The decision is taken by
+   rules. The only neural model is Whisper (optional, for speech): it transcribes the voice statement and only produces
+   evidence, it never decides.
 
 ## What was built (state of the prototype)
 
-Implemented and covered by tests (273 tests in 20 files pass):
+Implemented and covered by tests (569 tests in 42 files: 567 pass, 2 are skipped):
 
 - claim validation (domain, policy, file types, repair estimate present);
 - extraction from the claim form, the policy and the repair estimate (`.txt` or text-based `.pdf`);
 - contract clause retrieval with BM25 over the five clauses of the synthetic contract;
-- consistency audit between the form and the estimate, and fraud indicators;
+- damage photo analysis on the synthetic SVG photos, and voice statements (transcript file, or Whisper as an option);
+- consistency audit between the form, the estimate, the photo and the voice, fraud indicators, and a fraud-ring check;
 - the blind arbiter with five rules, a citation validator, and a counterfactual explanation;
-- a sequential pipeline with per-step timeouts, two extractors running in parallel, and per-step traces;
+- a fixed pipeline with per-step timeouts, extractors running in parallel, and per-step traces;
 - a command line interface and a Streamlit review portal with a claim page (evidence graph, counterfactual,
-  reviewer approve / override with a mandatory reason).
+  reviewer approve / override with a mandatory reason), an evaluation dashboard and a web front-end;
+- a settlement letter from a template, in English and French;
+- a frozen held-out evaluation set, the evaluation script and an attack benchmark (sections 7 to 12).
 
-Planned in `docs/decisions.md` but **not implemented at the time of writing** (so not part of any result below):
-damage photo analysis (D20), voice statements (D25), settlement letter (D9), hybrid retrieval with embeddings (D27),
-the held-out evaluation set, the attack benchmark and the evaluation dashboard.
+Specified in `docs/decisions.md` but **not built** (so not part of any result below): the claim-type router (D26), a photo
+detector on real photos (D20), the HTTP API and the local-model rewrite of the letter (D32, D34). Hybrid retrieval with
+embeddings was tried on the development claims and not kept (D47).
 
 ## Results on the four development cases
 
