@@ -140,8 +140,10 @@ Scanned (image-only) PDF estimates are read by OCR only on request. To enable it
 
 ### Report PDF
 
-`python scripts/build_report.py` assembles `docs/report/*.md` in section order into `reports/VeriClaim_report.pdf`
-(mermaid diagrams are drawn as images; measured tables are read from `reports/`). The submitted PDF is committed in this repository.
+The submitted PDF, `reports/VeriClaim_report.pdf`, is committed in this repository. It is built with LaTeX from `docs/report/*.md`, in section order:
+`python scripts/build_report_latex.py --out reports/VeriClaim_report.pdf` (needs [pandoc](https://pandoc.org) 3 and [tectonic](https://tectonic-typesetting.github.io)).
+Without LaTeX, `python scripts/build_report.py` writes the same content to the same file with a simpler layout (only `requirements.txt` needed).
+In both, mermaid diagrams are drawn as images and measured tables are read from `reports/`.
 
 ## Fraud-ring check
 
