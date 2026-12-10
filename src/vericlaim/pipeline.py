@@ -25,7 +25,7 @@ from vericlaim.extractors.estimate import extract_estimate
 from vericlaim.extractors.form import extract_form
 from vericlaim.extractors.vision import extract_photo
 from vericlaim.fraud import score_fraud
-from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, Evidence, EvidenceStore, Fraud, Policy
+from vericlaim.models import Consistency, Decision, ErrorRecord, ErrorState, EvidenceStore, Fraud, Policy
 from vericlaim.validation import ValidationResult, validate_claim
 
 DEFAULT_HISTORY = network.DEFAULT_HISTORY

@@ -174,7 +174,7 @@ def _conflicts(rows: list[dict[str, Any]]) -> dict[str, Any]:
     "damage declared but no photo shows any" issue is counted on its own (`no_damage_shown`)."""
     out = {}
     for modality, (scenario, prefix) in CONFLICTS.items():
-        flagged = lambda r: any(_is_conflict(i, prefix) for i in r["consistency_issues"])  # noqa: E731
+        flagged = lambda r: any(_is_conflict(i, prefix) for i in r["consistency_issues"])  # noqa: E731,B023  (used inside this iteration only)
         conflicts = [r for r in rows if r["scenario"] == scenario]
         others = [r for r in rows if r["scenario"] != scenario and r["modalities"][modality]]
         detected = sum(1 for r in conflicts if flagged(r))

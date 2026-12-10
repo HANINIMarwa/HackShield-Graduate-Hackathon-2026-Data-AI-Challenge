@@ -13,7 +13,7 @@ import re
 import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # ----------------------------------------------------------------------------- markdown blocks
 
@@ -311,7 +311,7 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
     from reportlab.lib.units import cm
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.platypus import (Image, KeepTogether, ListFlowable, ListItem, PageBreak, Paragraph,
+    from reportlab.platypus import (Image, ListFlowable, ListItem, PageBreak, Paragraph,
                                     Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle)
     import matplotlib
 

@@ -14,3 +14,16 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["web", "venv", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]   # pycodestyle, pyflakes, warnings, bugbear: real bugs, not taste
+ignore = ["B905", "B007", "E501", "E701", "E702", "E731", "E741", "B008", "B904"]
+
+[tool.coverage.run]
+source = ["src/vericlaim"]
+omit = ["src/vericlaim/portal_ui.py", "src/vericlaim/dashboard_ui.py"]   # Streamlit screens: covered by the portal tests, not by line coverage

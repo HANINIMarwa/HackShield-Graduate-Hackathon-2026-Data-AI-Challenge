@@ -9,7 +9,6 @@ runs locally on CPU; nothing is sent anywhere. Embeddings are mean-pooled and L2
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Optional
 
 import numpy as np
 

@@ -3,7 +3,6 @@ import json
 import tempfile
 from pathlib import Path
 
-import pytest
 
 from vericlaim.models import Claim, ErrorState
 from vericlaim.network import (GARAGE_CONTEXT_MIN, STRONG_TYPES, HistoryClaim, extract_network, find_ring, link_graph, load_history,
