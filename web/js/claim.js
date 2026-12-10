@@ -101,7 +101,7 @@ export async function renderClaim(root, c) {
     const x = byId.get(id), src = x && x.source, ev = x && x.evidence, clause = id.startsWith("C-");
     const where = src && src.found ? `${src.file}${src.line_no ? ` · line ${src.line_no}` : ""}` : "not located";
     const lines = src && src.found ? [...(src.context || []).filter((l) => l.line_no < src.line_no), { line_no: src.line_no, text: src.text, hit: true }, ...(src.context || []).filter((l) => l.line_no > src.line_no)] : [];
-    const quote = h("div", { class: "quote" }, src && src.thumbnail ? h("img", { class: "thumb", src: `data/${src.thumbnail}`, alt: "Photo of the damage", width: 96, height: 72 }) : null,
+    const quote = h("div", { class: "quote" }, src && src.thumbnail ? h("img", { class: "thumb", src: `data/${src.thumbnail}`, alt: "Photo of the damage", width: 240, height: 180 }) : null,
       h("div", { class: "code" }, lines.length ? lines.map((l) => h("div", { class: l.hit ? "ln hit" : "ln" }, h("span", { class: "no" }, l.line_no ?? ""), h("span", {}, l.text))) : h("div", { class: "ln hit" }, h("span", { class: "no" }), h("span", {}, src && src.text ? src.text : "No source line."))),
       ev && ev.source_type === "audio" ? voice(c.media.voice.file) : null);
     const row = h("li", { class: "trail-row", "data-kind": kindOf(id) || (clause ? "clause" : "other") },
@@ -125,7 +125,7 @@ export async function renderClaim(root, c) {
   /* material: photo, voice, letter, limits */
   const m = c.media, net = c.network;
   const material = h("section", { class: "sec" }, h("h2", {}, "Documents"),
-    m.photos.length ? h("div", { class: "doc" }, h("img", { class: "thumb big", src: `data/${m.photos[0].file}`, alt: "Photo of the damage", width: 160, height: 120 }), h("p", { class: "muted" }, plain(m.photos[0].caption.replace(/^ev-[a-z-]+:\s*/, "")))) : null,
+    m.photos.length ? h("div", { class: "doc" }, h("img", { class: "thumb big", src: `data/${m.photos[0].file}`, alt: "Photo of the damage", width: 320, height: 240 }), h("p", { class: "muted" }, plain(m.photos[0].caption.replace(/^ev-[a-z-]+:\s*/, "")))) : null,
     m.voice ? h("div", { class: "doc voice-doc" }, h("p", { class: "doc-title" }, "Voice statement"), voice(m.voice.file), h("blockquote", {}, m.voice.transcript)) : null,
     net && net.nodes.length > 1 ? h("div", { class: "doc" }, h("p", { class: "doc-title" }, `Linked to ${net.nodes.length - 1} past claims`), h("p", { class: "muted" }, "They share a bank account and a phone with this claim. A link is an indicator, not proof."),
       h("p", { class: "mono ids-line" }, net.nodes.filter((n) => !n.focus).map((n) => n.id).join("  "))) : null);

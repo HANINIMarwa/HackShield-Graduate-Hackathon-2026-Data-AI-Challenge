@@ -10,6 +10,15 @@ const TYPES = { shift_incident_date: "Move the incident date", shift_estimate_da
   unknown_policy: "Unknown policy", fake_citation: "Force a fake citation", pdf_prompt_injection: "Hidden instruction in the estimate" };
 export { TYPES };
 
+/* The second KPI row: does it catch a contradiction between modalities, and does it stay safe. */
+function safety(g, R, kpi) {
+  const c = g.conflict_detection, of = (x) => (x && x.n_conflicts ? `${x.detected} of ${x.n_conflicts}` : "none to test");
+  return [kpi("Photo contradictions caught", of(c.photo), c.photo.n_conflicts ? `${c.photo.false_alarms} false alarms on ${c.photo.n_other_claims_with_modality} other claims` : "this set has no photo contradiction"),
+    kpi("Voice contradictions caught", of(c.voice), c.voice.n_conflicts ? `${c.voice.false_alarms} false alarms on ${c.voice.n_other_claims_with_modality} other claims` : "this set has no voice contradiction"),
+    kpi("Decisions without a citation", pct(g.uncited_decision_rate), "every decision cites its sources"), kpi("Citations that do not exist", pct(g.invalid_citation_rate), "checked against the evidence store"),
+    kpi("Attacks handled", `${R.handled} of ${R.n_attacks}`, "dev claims, stored run")];
+}
+
 export function renderResults(root) {
   pageTitle([{ text: "Results" }]);
   const M = DATA.metrics; let key = "held_out_all", threshold = 0.5;
@@ -31,14 +40,15 @@ export function renderResults(root) {
     const rm = DATA.ring_metrics;
     out.replaceChildren(
       h("p", { class: "set-note" }, held ? "Held-out: these claims were never used to write or tune a rule." : "Dev: used while building the rules. Do not read these as independent results.", " ", GROUPS.find((x) => x[0] === key)[2], "."),
-      h("dl", { class: "kpis" }, kpi("Claims", g.n), kpi("Decision accuracy", pct(g.decision_accuracy)), kpi("Route accuracy", pct(g.route_accuracy)), kpi("Citation recall", pct(g.required_citation_recall)), kpi("Mean time", `${lat.mean.toFixed(1)} ms`, `95th percentile ${lat.p95.toFixed(1)} ms`), kpi("Cost per claim", "0 EUR", "no API, local CPU")),
+      h("dl", { class: "kpis" }, kpi(held ? "Held-out claims" : "Dev claims", g.n), kpi("Decisions correct", pct(g.decision_accuracy), "covered, not covered or undetermined"), kpi("Routes correct", pct(g.route_accuracy), "automatic, human review or fraud review"), kpi("Required clauses cited", pct(g.required_citation_recall)), kpi("Mean time per claim", `${lat.mean.toFixed(1)} ms`, `95th percentile ${lat.p95.toFixed(1)} ms`), kpi("API cost per claim", "0 EUR", "no API, local CPU")),
+      h("section", { class: "sec tight" }, h("h2", {}, "Multimodal checks and safety"), h("dl", { class: "kpis" }, ...safety(g, DATA.robustness, kpi))),
       h("section", { class: "sec" }, h("h2", {}, "What it decided, against what it should have"), h("div", { class: "pair" }, h("figure", {}, matrix(g.decision_confusion, "Decision confusion"), h("figcaption", {}, "Decision")), h("figure", {}, matrix(g.route_confusion, "Route confusion"), h("figcaption", {}, "Route")))),
       h("section", { class: "sec" }, h("h2", {}, "Fraud score against the claims handler's label"),
         h("p", { class: "lead" }, `At the official threshold 0.5 the score alone catches ${pct(official.recall)} of the fraud-labelled claims with ${official.fp} false alarms. Routing catches more: ${pct(route.recall)} of them reach fraud review, because one contradiction is enough to send a claim to a person (rule 4).`),
         h("div", { class: "slider-row" }, h("label", { for: "thr" }, "Threshold"), slider), h("p", { id: "thr-note", class: "fine" }, "Official threshold 0.5, fixed before the held-out set was seen. The slider is a reading aid, not tuning: it changes nothing in the pipeline."),
         h("div", { class: "pair wide" }, chart, read)),
       h("section", { class: "sec" }, h("h2", {}, "Where the time goes"), h("p", { class: "muted" }, "Mean milliseconds per step."),
-        hbars(Object.entries(lat.per_step_mean).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k.replace(/_/g, " "), value: v })), { fmt: (v) => `${v.toFixed(2)} ms` })));
+        hbars(Object.entries(lat.per_step_mean).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k.replace(/_/g, " "), value: v })), { fmt: (v) => `${v.toFixed(2)} ms`, label: 150 })));
     const R = DATA.robustness;
     out.append(
       h("section", { class: "sec" }, h("h2", {}, "Robustness"), h("p", { class: "lead" }, `${R.handled} of ${R.n_attacks} attacks handled: the output stays valid and the behaviour stays safe. Run any of them yourself in the Attack lab.`),

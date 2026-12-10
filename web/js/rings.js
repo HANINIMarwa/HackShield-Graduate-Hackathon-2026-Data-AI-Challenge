@@ -11,6 +11,7 @@ const TYPE_NAME = { bank_account: "bank account", phone: "phone", plate: "plate"
 const reduce = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const typesText = (ts) => ts.map((t) => TYPE_NAME[t]).join(" + ");
+const SHORT = { couple: "Couple", household: "Household", single_trio: "Trio", single_pairs: "Pair", busy_garage: "Garage" };
 const ringName = (k) => k.replace("RING-", "Ring ");
 
 /* The identifier types every pair of a group shares. */
@@ -127,8 +128,9 @@ async function mount(container, byId, onPick) {
   const parent = new Map(); const find = (x) => { while ((parent.get(x) ?? x) !== x) x = parent.get(x); return x; };
   decoyEdges.forEach((e) => parent.set(find(e.a), find(e.b)));
   decoyEdges.forEach((e) => { for (const id of [e.a, e.b]) { const r = find(id); (comp.get(r) || comp.set(r, new Set()).get(r)).add(id); } });
+  let n = 0;
   for (const set of comp.values()) { const ids = [...set]; if (ids.length > 3 || byId.get(ids[0]).decoy === "single_pairs") continue;   // the 16 loose pairs are listed in the panel, not labelled
-    pill(`${NET.decoys[byId.get(ids[0]).decoy].title}: not flagged`, "#8a5a00", "decoy", centre(ids).add(new THREE.Vector3(0, 0.55, 0)), 0.38); }
+    pill(`${SHORT[byId.get(ids[0]).decoy] || "Decoy"} · not flagged`, "#8a5a00", "decoy", centre(ids).add(new THREE.Vector3(0, 0.45 + 0.35 * (n++ % 3), 0)), 0.32); }
   const canvas = renderer.domElement; canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab"; container.append(canvas);
   canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", `3D map of ${NET.nodes.length} claims. ${Object.entries(NET.rings).map(([k, v]) => `${ringName(k)}: ${v.length} claims`).join(". ")}. The list beside the map names the same groups.`);
   const tip = h("div", { class: "tip", hidden: true }); container.append(tip);

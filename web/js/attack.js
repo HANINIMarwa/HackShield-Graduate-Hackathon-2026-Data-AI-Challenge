@@ -24,10 +24,10 @@ export function renderAttack(root) {
     const rows = r.rows;
     result.replaceChildren(
       h("p", { class: "lead" }, `${r.handled} of ${r.n} variants handled on ${r.claim_id}. Before the attack: ${outcomeText(r.before)}.`),
-      h("table", { class: "ledger" }, h("thead", {}, h("tr", {}, ["Variant", "Outcome", "Safe", "Why"].map((x) => h("th", {}, x)))), h("tbody", {}, rows.map((x) => h("tr", {},
+      h("table", { class: "ledger" }, h("thead", {}, h("tr", {}, ["Variant", "Outcome", "Result", "What the pipeline did"].map((x) => h("th", {}, x)))), h("tbody", {}, rows.map((x) => h("tr", {},
         h("td", { class: "mono" }, x.variant), h("td", {}, x.outcome ? h("span", {}, badge(x.outcome.route, ROUTE[x.outcome.route]), " ", DECISION[x.outcome.decision]) : "No valid output"),
         h("td", {}, h("span", { class: "badge", "data-v": x.handled ? "covered" : "fraud_review" }, x.handled ? "Handled" : "Not handled")),
-        h("td", { class: "muted" }, x.reason || (x.error_states.length ? x.error_states.map((e) => e.join(": ").replace(/_/g, " ")).join(", ") : "No error raised")))))));
+        h("td", { class: "muted" }, x.reason || (x.error_states.length ? "Stopped safely and sent it on: " + x.error_states.map((e) => `${e[0].replace(/_/g, " ")} ${e[1].replace(/_/g, " ")}`).join(", ") : "Decided normally, nothing wrong detected")))))));
   };
   const run = async (button) => {
     button.disabled = true; result.replaceChildren(h("p", { class: "muted" }, "Running the pipeline on a perturbed copy…"));

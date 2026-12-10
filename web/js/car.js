@@ -101,7 +101,7 @@ export async function mountCar(container, sources, onPick) {
   }
   sources.filter((x) => x.sides.some((y) => SIDES.includes(y))).forEach((x, i) => {   // pills float above the car, stacked, each toward its side
     const side = x.sides.find((y) => SIDES.includes(y)), n = new THREE.Vector3(...NORMAL[side]);
-    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.6).setY(2.0 + i * 0.4);
+    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.6).setY(2.0 + i * 0.55); label.position.x += (i % 2 ? 0.5 : -0.5); label.position.z += (i % 2 ? 0.3 : -0.3);
     fade.push([label.material, 1]); label.userData.evidence = x.evidence; hit.push(label); scene.add(label);
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

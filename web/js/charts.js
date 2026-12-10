@@ -2,7 +2,7 @@
 import { s, h } from "./ui.js";
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-export function hbars(rows, { max, width = 560, row = 30, label = 190, fmt = (v) => v, color = "--azure" }) {
+export function hbars(rows, { max, width = 620, row = 30, label = 250, fmt = (v) => v, color = "--azure" }) {
   const top = max ?? Math.max(...rows.map((r) => r.value), 1), w = width - label - 70;
   const svg = s("svg", { viewBox: `0 0 ${width} ${rows.length * row + 4}`, class: "chart", role: "img", "aria-label": rows.map((r) => `${r.label} ${fmt(r.value)}`).join(", ") });
   rows.forEach((r, i) => {

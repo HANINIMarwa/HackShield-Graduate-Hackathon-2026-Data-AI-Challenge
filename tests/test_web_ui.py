@@ -207,3 +207,23 @@ def test_impact_page_shows_measured_numbers_and_the_switch_changes_the_hours():
         assert "77 hours" in page.inner_text(".impact-out")
         assert page.locator("a[href^='https://gennexa.ai']").count() == 1
     _run(check)
+
+
+def test_polish_results_rows_wording_and_thumbnails():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".kpis")
+        text = page.inner_text("#screen")
+        for label in ("Decisions correct", "Routes correct", "Required clauses cited", "Multimodal checks and safety", "Photo contradictions caught", "Voice contradictions caught", "Attacks handled"):
+            assert label in text, label
+        page.goto(f"{base}/index.html#/claim/CLM-DEMO-RING")
+        page.wait_for_selector(".trail-list")
+        body = page.inner_text("#screen")
+        assert "names the left side" in body and "side: left, side" not in body and "(front/left/side)" not in body
+        page.get_by_role("button", name=re.compile("ev-photo-left-side")).first.click()
+        assert page.locator(".trail-row[data-open] img.thumb").evaluate("i => i.getBoundingClientRect().width") >= 200
+        page.goto(f"{base}/index.html#/attack")
+        page.wait_for_selector(".attack-result .ledger", timeout=60000)
+        head = page.inner_text(".attack-result thead")
+        assert "What the pipeline did" in head and "Why" not in head
+    _run(check)

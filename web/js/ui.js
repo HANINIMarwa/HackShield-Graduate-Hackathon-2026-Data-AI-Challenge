@@ -22,6 +22,8 @@ export const badge = (v, text) => h("span", { class: "badge", "data-v": v }, s("
 /* Prose never shows codes: route and decision names become words, and evidence ids inside sentences are dropped. */
 export function plain(text) {
   return String(text || "")
+    .replace(/names the side: ([a-z]+), side\b/g, "names the $1 side").replace(/\((front|rear)\/(left|right)\/side\)/g, "($1-$2)").replace(/\((front|rear)\/(left|right)\)/g, "($1-$2)")
+    .replace(/\((left|right|front|rear)\/side\)/g, "($1 side)").replace(/\b(front|rear), (left|right), side\b/g, "$1-$2").replace(/\b(left|right|front|rear), side\b/g, "$1 side")
     .replace(/\bfraud_review\b/g, "fraud review").replace(/\bhuman_review\b/g, "human review").replace(/\bnot_covered\b/g, "not covered")
     .replace(/,\s*ev-[a-z-]+(?=\))/g, "").replace(/\s*\((?:ev-[a-z0-9-]+(?::[^)]*)?)\)/g, "").replace(/\bbank_account\b/g, "bank account")
     .replace(/\s{2,}/g, " ").replace(/\s+([.,])/g, "$1");

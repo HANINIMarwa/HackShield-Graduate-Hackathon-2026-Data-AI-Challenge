@@ -51,3 +51,5 @@
 .origin[data-kind="measured"] { background: var(--ok-soft); color: var(--ok); } .origin[data-kind="assumption"] { background: var(--wait-soft); color: var(--wait); } .origin[data-kind="vendor"] { background: var(--neutral-soft); color: var(--neutral); }
 .figure { margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid var(--line-2); font-size: var(--t2); color: var(--ink-2); max-width: 65ch; }
 .impact-out .kpi dd { font-size: var(--t4); }
+.sec.tight { margin-top: 0.5rem; padding-top: 0.75rem; border-top: 0; } .sec.tight h2 { font-size: var(--t2); }
+.kpi { min-width: 0; } .kpi dd { overflow-wrap: anywhere; } .kpis { grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); }

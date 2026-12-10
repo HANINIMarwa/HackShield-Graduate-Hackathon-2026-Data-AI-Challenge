@@ -71,7 +71,7 @@
 .code { flex: 1; min-width: 18rem; max-width: 52rem; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font: var(--t-1)/1.7 var(--mono); overflow: hidden; }
 .ln { display: flex; gap: 0.9rem; padding: 0 0.8rem; white-space: pre-wrap; color: var(--muted); } .ln .no { width: 2.2rem; text-align: right; flex: none; opacity: 0.7; }
 .ln.hit { background: #fff6dd; color: var(--ink); box-shadow: inset 3px 0 var(--src-estimate); }
-.thumb.big { width: 160px; height: 120px; }
+.thumb { max-width: 100%; height: auto; } .thumb.big { width: min(320px, 100%); height: auto; }
 .doc { margin-top: 1rem; } .doc-title { font-weight: 650; margin-bottom: 0.4rem; } .doc audio { width: 100%; height: 2.4rem; }
 .voice-doc blockquote { margin: 0.6rem 0 0; padding-left: 0.8rem; border-left: 3px solid var(--src-voice); color: var(--ink-2); }
 .ids-line { color: var(--ink-2); font-size: var(--t-1); line-height: 1.8; }
