@@ -35,7 +35,7 @@ Held-out: 56 claims (16 hand-labelled by a claims handler, 40 generated with fix
 
 **Fraud, read carefully.** Of 44 scored held-out claims (12 labelled `unknown` are excluded), 12 are labelled high-risk. With the fixed score threshold 0.5 the score alone finds 2 of them (precision 1.0, recall 0.17); at 0.3 it finds all 12 with 3 false alarms (precision 0.80). The threshold was fixed before the held-out run and not changed after seeing it. What reaches a person is the route `fraud_review`, which catches 9 of 12 with 3 false alarms (precision 0.75, recall 0.75). The fraud-ring check (`reports/ring_metrics.json`) is a dev result on a history written by the rules' author, so it is not independent.
 
-Voice (dev only, 6 statements, one synthetic voice): word error rate 0.009 with "small" (0.123 with "base"); year read correctly in 5 of 6. French (2 statements): 0.293 with the language set to French. Clause retrieval against the rule-cited clauses: 0.75 recall at best (v2) on the dev claims; a dense hybrid did not beat it (D47).
+Voice (dev only, 6 statements, one synthetic voice): word error rate 0.009 with "small" (0.123 with "base"); year read correctly in 5 of 6. French (2 statements): 0.293 with the language set to French; dates, amounts and sides are read in French too (D58): on what "small" heard, 4 of 6 fields right, 2 missing, none wrong. Clause retrieval against the rule-cited clauses: 0.75 recall at best (v2) on the dev claims; a dense hybrid did not beat it (D47).
 
 ## Limits and risks
 - Synthetic data only; photos are SVG drawings and voice is text-to-speech, so real-world noise, accents and dark photos are untested; scanned PDFs are read only by the optional OCR (off by default, D57), measured on 6 synthetic scans.

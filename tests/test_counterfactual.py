@@ -151,6 +151,26 @@ def test_audio_conflicts_have_a_fix(text, fragment, tmp_path):
     assert cf.changed and fragment in cf.sentence and cf.new_decision.route == "automatic"
 
 
+@pytest.mark.parametrize("text, fragment", [
+    ("Le 18 novembre 2026, le côté gauche de ma voiture a été heurté.", "the voice statement gave 2026-11-17 instead of 2026-11-18 (ev-audio-date)"),
+    ("Le 18/11 je me garais et le côté gauche a été heurté. Réparation : 1850 euros.", "the voice statement gave 2026-11-17 instead of 18/11 (ev-audio-date)"),
+    ("Le côté gauche a été heurté et la réparation coûte 3 000 €.", "the voice statement gave 1850 EUR instead of 3000 EUR (ev-audio-amount)"),
+    ("L'arrière droit de ma voiture a été heurté.", "the voice statement named the side the other evidences show (front, left) (ev-audio-side)"),
+])
+def test_french_audio_conflicts_have_a_fix_and_never_raise_the_fraud_score(text, fragment, tmp_path):
+    result = _audio_claim(text, tmp_path)
+    assert result.decision.route == "human_review" and result.decision.fraud_score == 0.0  # ambiguous, not fraud
+    cf = explain(result.store, result.decision)
+    assert cf.changed and fragment in cf.sentence
+
+
+def test_french_statement_that_agrees_is_read_and_changes_nothing(tmp_path):
+    result = _audio_claim("Le 17 novembre 2026, le côté gauche de ma voiture a été heurté. Elle coûte 1 850 €.", tmp_path)
+    ids = {e.evidence_id for e in result.store.evidences}
+    assert {"ev-audio-date", "ev-audio-amount", "ev-audio-side"} <= ids and result.store.consistency.status == "consistent"
+    assert result.decision.route == "automatic"
+
+
 def _demo_ring():
     from pathlib import Path
     from vericlaim.cli import load_dataset

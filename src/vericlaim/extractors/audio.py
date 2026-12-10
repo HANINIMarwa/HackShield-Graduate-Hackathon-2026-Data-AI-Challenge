@@ -2,9 +2,12 @@
 
 Two stages, one interface. A *transcriber* turns the audio file into text; plain rules then read the text:
 - `ev-audio-transcript`: the full text and the engine that produced it;
-- `ev-audio-date`: (year flagged unreliable when the text comes from speech recognition) a date written as 2026-11-17, 17/11/2026, "17th of November 2026" or "November 17, 2026";
+- `ev-audio-date`: (year flagged unreliable when the text comes from speech recognition) a date written as 2026-11-17, 17/11/2026, "17th of November 2026", "November 17, 2026" or, in French, "le 17 novembre 2026", "1er décembre 2026".
+  With no year ("17 novembre", "le 17/11", "on 17/11") the evidence holds the day and month only; consistency then compares day and month (D58);
 - `ev-audio-amount`: a number followed (or preceded) by a euro word or sign;
-- `ev-audio-side`: the sides named (left, right, front, rear), read with `vericlaim.zones`.
+- `ev-audio-side`: the sides named (left, right, front, rear; gauche, droite, avant, arrière, avant-gauche...), read with `vericlaim.zones`.
+English and French share one vocabulary (the month, side and euro words do not collide), so the language needs no setting here;
+the speech engine has its own (`VERICLAIM_ASR_LANGUAGE`, D48).
 Nothing is guessed: two different dates (or amounts) in the same statement give no date (or amount) evidence;
 relative dates ("last Tuesday") and numbers written in words are not parsed (known limits).
 Spoken instructions are plain text: they can only produce these facts, never a decision (D23).
@@ -48,6 +51,12 @@ _DATE_PATTERNS = (
     (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*,?\s+(\d{{4}})\b"),
      lambda m: (m[3], _MONTHS[m[1]], m[2])),
 )
+# no year: "17 novembre", "17th of November", "November 17", or a day/month with a slash only after "le", "on", "the" or "du" ("le 17/11")
+_PARTIAL_PATTERNS = (
+    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th|er)?\s+(?:of\s+|de\s+)?({_MONTH})\b(?!\s*,?\s+\d{{4}})"), lambda m: (m[2], m[1])),
+    (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?!\s*,?\s*\d)"), lambda m: (m[1], m[2])),
+    (re.compile(r"\b(?:le|on|the|du)\s+(\d{1,2})/(\d{1,2})\b(?![/.]\d)"), lambda m: (m[2], m[1])),
+)
 _AMOUNT = re.compile(r"(?:€\s*(?P<a>\d[\d\s.,]*\d|\d)|(?P<b>\d[\d\s.,]*\d|\d)\s*(?:€|eur\b|euros?\b))", re.IGNORECASE)
 
 
@@ -68,6 +77,22 @@ def parse_spoken_dates(text: str) -> list[dt.date]:
             except ValueError:
                 continue
     return list(dict.fromkeys(day for _, day in sorted(found)))
+
+
+def parse_spoken_day_months(text: str) -> list[tuple[int, int]]:
+    """Every `(month, day)` written without a year, in order of appearance, without duplicates."""
+    plain = _plain(text)
+    found: list[tuple[int, tuple[int, int]]] = []
+    for pattern, parts in _PARTIAL_PATTERNS:
+        for m in pattern.finditer(plain):
+            month, day = parts(m)
+            month = _MONTHS.get(month) or int(month)
+            try:
+                dt.date(2000, month, int(day))  # 2000 is a leap year: 29 February is accepted
+            except ValueError:
+                continue
+            found.append((m.start(), (month, int(day))))
+    return list(dict.fromkeys(item for _, item in sorted(found)))
 
 
 def parse_spoken_amounts(text: str) -> list[float]:
@@ -150,6 +175,14 @@ def extract_audio(path: Path, transcriber: Optional[Transcriber] = None,
 
     evidences = [make("ev-audio-transcript", f'The voice statement says: "{text}"', transcript=text, engine=engine)]
     dates, amounts, sides = parse_spoken_dates(text), parse_spoken_amounts(text), sorted(sides_in(text))
+    full = {(d.month, d.day) for d in dates}
+    extra = [dm for dm in parse_spoken_day_months(text) if dm not in full]  # a day and month already given with a year is not another date
+    if not dates and len(extra) == 1:
+        month, day = extra[0]
+        evidences.append(make("ev-audio-date", f"The voice statement gives the day and month {day:02d}/{month:02d} (no year stated).",
+                              statement_day=day, statement_month=month, year_reliable=False))
+    elif extra:
+        dates = dates + [dt.date(1, month, day) for month, day in extra]  # a second, different date: ambiguous, no evidence
     if len(dates) == 1:
         exact = engine == "transcript"  # recognised speech often gets the year wrong (D42): day and month are compared
         note = "" if exact else " (year not reliable: speech recognition)"

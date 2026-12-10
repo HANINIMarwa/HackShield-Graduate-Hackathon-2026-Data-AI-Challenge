@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from vericlaim.arbiter import decide
-from vericlaim.consistency import AMOUNT_TOLERANCE, LATE_ESTIMATE_DAYS, attribute, audit, parse_date
+from vericlaim.consistency import AMOUNT_TOLERANCE, LATE_ESTIMATE_DAYS, _day_month, attribute, audit, parse_date
 from vericlaim.formatting import format_amount
 from vericlaim.zones import conflicts, sides_in
 from vericlaim.fraud import score_fraud
@@ -106,6 +106,9 @@ def _candidates(store: EvidenceStore) -> list[Edit]:
     said_day = parse_date(attribute(evs, "ev-audio-date", "statement_date"))
     if said_day and incident and said_day != incident:
         edits.append(Edit("ev-audio-date", "statement_date", said_day.isoformat(), incident.isoformat()))
+    elif not said_day and incident and _day_month(evs) and _day_month(evs) != (incident.month, incident.day):
+        month, day = _day_month(evs)  # a voice date without a year: the fix gives it the declared date
+        edits.append(Edit("ev-audio-date", "statement_date", f"{day:02d}/{month:02d}", incident.isoformat()))
     said_amount = attribute(evs, "ev-audio-amount", "amount_eur")
     reference = estimated or declared
     if said_amount and reference and abs(said_amount - reference) / reference > AMOUNT_TOLERANCE:

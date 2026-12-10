@@ -45,6 +45,12 @@ def attribute(evidences: list[Evidence], evidence_id: str, key: str):
     return None
 
 
+def _day_month(evidences: list[Evidence]) -> Optional[tuple[int, int]]:
+    """`(month, day)` of a voice date said without a year, or None."""
+    day, month = attribute(evidences, "ev-audio-date", "statement_day"), attribute(evidences, "ev-audio-date", "statement_month")
+    return (month, day) if isinstance(day, int) and isinstance(month, int) else None
+
+
 def parse_date(value) -> Optional[dt.date]:
     try:
         return dt.date.fromisoformat(value) if value else None
@@ -108,9 +114,11 @@ def audio_conflicts(evidences: list[Evidence]) -> list[str]:
     said_day = parse_date(attribute(evidences, "ev-audio-date", "statement_date"))
     incident = parse_date(attribute(evidences, "ev-form-incident-date", "incident_date"))
     year_reliable = attribute(evidences, "ev-audio-date", "year_reliable") is not False
-    if said_day and incident and ((said_day.month, said_day.day) != (incident.month, incident.day)
-                                  or (year_reliable and said_day.year != incident.year)):
-        issues.append(f"The voice statement gives the date {said_day} (ev-audio-date), but the form declares the "
+    day_month = (said_day.month, said_day.day) if said_day else _day_month(evidences)  # no year said: day and month only (D58)
+    if day_month and incident and ((day_month != (incident.month, incident.day))
+                                   or (said_day and year_reliable and said_day.year != incident.year)):
+        shown = said_day if said_day else f"{day_month[1]:02d}/{day_month[0]:02d} (no year stated)"
+        issues.append(f"The voice statement gives the date {shown} (ev-audio-date), but the form declares the "
                       f"incident on {incident} (ev-form-incident-date)"
                       + ("." if year_reliable else "; only the day and month are compared, the year of a recognised "
                                                    "statement is not reliable."))

@@ -1,0 +1,160 @@
+{
+ "exact text": {
+  "statements": 2,
+  "fields": {
+   "date": {
+    "right": 2,
+    "wrong": 0,
+    "missing": 0
+   },
+   "amount": {
+    "right": 2,
+    "wrong": 0,
+    "missing": 0
+   },
+   "side": {
+    "right": 2,
+    "wrong": 0,
+    "missing": 0
+   }
+  },
+  "rows": [
+   {
+    "claim_id": "FR-001",
+    "transcript": "Le 17 novembre 2026, je me garais quand une autre voiture a heurté le côté gauche de ma voiture. La réparation coûte 1850 euros.",
+    "read": {
+     "date": "2026-11-17",
+     "amount": 1850,
+     "sides": [
+      "left"
+     ]
+    },
+    "verdict": {
+     "date": "right",
+     "amount": "right",
+     "side": "right"
+    }
+   },
+   {
+    "claim_id": "FR-002",
+    "transcript": "Le 20 novembre 2026, j'ai percuté un poteau à faible vitesse et l'avant de ma voiture est abîmé. Le devis est de 4200 euros.",
+    "read": {
+     "date": "2026-11-20",
+     "amount": 4200,
+     "sides": [
+      "front"
+     ]
+    },
+    "verdict": {
+     "date": "right",
+     "amount": "right",
+     "side": "right"
+    }
+   }
+  ]
+ },
+ "whisper-small-int8": {
+  "statements": 2,
+  "fields": {
+   "date": {
+    "right": 1,
+    "wrong": 0,
+    "missing": 1
+   },
+   "amount": {
+    "right": 2,
+    "wrong": 0,
+    "missing": 0
+   },
+   "side": {
+    "right": 1,
+    "wrong": 0,
+    "missing": 1
+   }
+  },
+  "rows": [
+   {
+    "claim_id": "FR-001",
+    "transcript": "Le 17 novembre 2026, je me garai quand une autre voiture a heurte et recluté gauche de ma voiture. La réparation coûte 1850 euros.",
+    "read": {
+     "date": "2026-11-17",
+     "amount": 1850,
+     "sides": [
+      "left"
+     ]
+    },
+    "verdict": {
+     "date": "right",
+     "amount": "right",
+     "side": "right"
+    }
+   },
+   {
+    "claim_id": "FR-002",
+    "transcript": "Le main novembre 2006, j'ai percuté un poteau à faim et m'étais sur la main de ma voiture et animé. Le demi est de 4200 euros.",
+    "read": {
+     "date": null,
+     "amount": 4200,
+     "sides": null
+    },
+    "verdict": {
+     "date": "missing",
+     "amount": "right",
+     "side": "missing"
+    }
+   }
+  ]
+ },
+ "whisper-base-int8": {
+  "statements": 2,
+  "fields": {
+   "date": {
+    "right": 1,
+    "wrong": 0,
+    "missing": 1
+   },
+   "amount": {
+    "right": 1,
+    "wrong": 1,
+    "missing": 0
+   },
+   "side": {
+    "right": 1,
+    "wrong": 0,
+    "missing": 1
+   }
+  },
+  "rows": [
+   {
+    "claim_id": "FR-001",
+    "transcript": "17 novembre 2016, je me gare quand tu vois tour à un tère côté gauche de ma voiture. La réparation coûte 1850 euros.",
+    "read": {
+     "date": "2016-11-17",
+     "amount": 1850,
+     "sides": [
+      "left"
+     ]
+    },
+    "verdict": {
+     "date": "right",
+     "amount": "right",
+     "side": "right"
+    }
+   },
+   {
+    "claim_id": "FR-002",
+    "transcript": "Rémonomande 2016, J'ai pencu t'es un photo à famille T'essai la main de ma voiture et ta mime. Rédomé à 2400 euros.",
+    "read": {
+     "date": null,
+     "amount": 2400,
+     "sides": null
+    },
+    "verdict": {
+     "date": "missing",
+     "amount": "wrong",
+     "side": "missing"
+    }
+   }
+  ]
+ }
+}

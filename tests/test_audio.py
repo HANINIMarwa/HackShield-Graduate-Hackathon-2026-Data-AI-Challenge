@@ -132,3 +132,44 @@ def test_empty_wav_is_low_quality(tmp_path, make):
     wav.with_suffix(".txt").write_text(TEXT, encoding="utf-8")  # a normal transcript must not hide the empty audio
     evidences, errors = extract_audio(wav)
     assert evidences == [] and [e.state for e in errors] == [ErrorState.LOW_QUALITY]
+
+
+FRENCH = [
+    ("Le 17 novembre 2026, une voiture a heurté le côté gauche. La réparation coûte 1850 euros.", "2026-11-17", 1850, {"left", "side"}),
+    ("Le 1er décembre 2026, l'avant de ma voiture est abîmé. Le devis est de 1 850,00 €.", "2026-12-01", 1850, {"front"}),
+    ("Le 19/11/2026, l'arrière droit a été touché pour 4.200 euros.", "2026-11-19", 4200, {"rear", "right"}),
+    ("Le 20 novembre 2026, l'avant-gauche est abîmé, 300 euros de franchise.", "2026-11-20", 300, {"front", "left"}),
+]
+
+
+@pytest.mark.parametrize("text, day, amount, sides", FRENCH)
+def test_french_statements_give_date_amount_and_sides(text, day, amount, sides, tmp_path):
+    ev = _by_id(extract_audio(make_wav(tmp_path / "statement.wav"), stub(text))[0])
+    assert ev["ev-audio-date"].attributes["statement_date"] == day
+    assert ev["ev-audio-amount"].attributes["amount_eur"] == amount
+    assert set(ev["ev-audio-side"].attributes["sides"]) == sides
+
+
+@pytest.mark.parametrize("text, day_month", [
+    ("Le 19 novembre, je me garais.", (11, 19)), ("Le 19/11 je roulais.", (11, 19)), ("On 19/11 I was driving.", (11, 19)),
+    ("It was on the 19th of November.", (11, 19)), ("It was November 19.", (11, 19)), ("Le 1er décembre, un choc.", (12, 1))])
+def test_a_date_without_a_year_gives_the_day_and_month_only(text, day_month, tmp_path):
+    evidences, errors = extract_audio(make_wav(tmp_path / "statement.wav"), stub(text))
+    date = _by_id(evidences)["ev-audio-date"].attributes
+    assert not errors and (date["statement_month"], date["statement_day"]) == day_month
+    assert "statement_date" not in date and date["year_reliable"] is False
+
+
+@pytest.mark.parametrize("text", [
+    "Le 19 novembre ou le 20 novembre, je ne sais plus.",       # two days: ambiguous, no date evidence
+    "Le 17 novembre 2026, et aussi le 19/11.",                 # a full date and a different day: ambiguous
+    "The engine is 3.5 litres.",                                # not a date
+    "Le 31/11 je me garais.",                                   # impossible date
+])
+def test_ambiguous_or_impossible_dates_give_no_date_evidence(text, tmp_path):
+    assert "ev-audio-date" not in _by_id(extract_audio(make_wav(tmp_path / "statement.wav"), stub(text))[0])
+
+
+def test_the_same_day_said_twice_is_one_date(tmp_path):
+    text = "Le 17 novembre 2026 je me garais. Donc le 17/11 c'est la date."
+    assert _by_id(extract_audio(make_wav(tmp_path / "statement.wav"), stub(text))[0])["ev-audio-date"].attributes["statement_date"] == "2026-11-17"

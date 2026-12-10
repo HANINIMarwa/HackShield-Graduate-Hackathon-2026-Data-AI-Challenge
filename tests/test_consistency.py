@@ -171,6 +171,13 @@ def test_statement_with_another_date_is_ambiguous(tmp_path):
     assert result.status == "ambiguous" and set(evidence_ids_in(issue)) == {"ev-audio-date", "ev-form-incident-date"}
 
 
+def test_a_date_said_without_a_year_is_compared_on_day_and_month(tmp_path):
+    assert audit(_evidences(0) + _audio("Le 17 novembre, je me garais.", tmp_path)).status == "consistent"
+    result = audit(_evidences(0) + _audio("Le 18/11 je me garais.", tmp_path))
+    (issue,) = result.issues
+    assert result.status == "ambiguous" and "18/11 (no year stated)" in issue and set(evidence_ids_in(issue)) == {"ev-audio-date", "ev-form-incident-date"}
+
+
 def test_statement_with_another_amount_is_ambiguous_only_beyond_15_percent(tmp_path):
     assert audit(_evidences(0) + _audio("It costs 2000 euros.", tmp_path)).status == "consistent"  # 8% away
     result = audit(_evidences(0) + _audio("It costs 3000 euros.", tmp_path))

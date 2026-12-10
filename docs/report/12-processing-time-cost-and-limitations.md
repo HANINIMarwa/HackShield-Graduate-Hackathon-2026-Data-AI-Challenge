@@ -66,7 +66,7 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
   this engine. With Whisper on the 6 dev statements (one synthetic voice), "base" has a word error rate of 0.123
   and hears the year right in 0 of 6 (2026 heard as 2020); "small" has 0.009 and 5 of 6, at about 3 times the time
   (D46). Because one year is still wrong, a voice conflict only sends a claim to a human and the year of a spoken
-  date is not compared. In French (2 statements, D48) "small" reaches 0.293, "base" 0.551.
+  date is not compared. In French (2 statements, D48) "small" reaches 0.293, "base" 0.551. The extractor reads French dates, amounts and sides too (D58, `reports/audio_fields_fr.json`): on the exact text 6 of 6 fields are right; on what "small" heard, date 1 right and 1 missing, amount 2 of 2, side 1 right and 1 missing; "base" heard 2400 for 4200 (a wrong amount, which the amount check sends to a person). A date said without a year is compared on day and month only.
 - **Fraud score:** three date/amount signals and one photo signal with fixed weights; no learning, no history of
   the policyholder, no network of garages. It is an indicator for a human, never a proof.
 - **Clause retrieval:** BM25 alone finds about half of the clauses the rules cite (mean recall 0.500 on dev, 0.562
