@@ -1,0 +1,87 @@
+{
+ "set": "independent (Marwa)",
+ "rule": {
+  "min_claims": 3,
+  "min_shared_types": 2,
+  "strong_types": [
+   "bank_account",
+   "plate",
+   "witness"
+  ],
+  "weight": 0.5
+ },
+ "history_claims": 42,
+ "claim_level": {
+  "positives": 12,
+  "flagged": 14,
+  "tp": 8,
+  "fp": 6,
+  "fn": 4,
+  "tn": 24,
+  "precision": 0.5714,
+  "recall": 0.6667,
+  "f1": 0.6154
+ },
+ "ring_level": {
+  "rings": 3,
+  "fully_found": 2,
+  "recall": 0.6667
+ },
+ "decoys": {
+  "family_household": {
+   "n": 3,
+   "flagged": 0,
+   "hard": false
+  },
+  "couple_joint_account": {
+   "n": 2,
+   "flagged": 0,
+   "hard": false
+  },
+  "busy_garage": {
+   "n": 6,
+   "flagged": 0,
+   "hard": false
+  },
+  "tow_truck_witness": {
+   "n": 3,
+   "flagged": 0,
+   "hard": false
+  },
+  "recycled_phone_pair_1": {
+   "n": 2,
+   "flagged": 0,
+   "hard": false
+  },
+  "recycled_phone_pair_2": {
+   "n": 2,
+   "flagged": 0,
+   "hard": false
+  },
+  "rental_car": {
+   "n": 3,
+   "flagged": 0,
+   "hard": false
+  },
+  "family_with_one_car": {
+   "n": 3,
+   "flagged": 3,
+   "hard": true
+  },
+  "rental_fleet_company_phone": {
+   "n": 3,
+   "flagged": 3,
+   "hard": true
+  }
+ },
+ "false_positive_claims": [
+  "CLM-IR-034",
+  "CLM-IR-035",
+  "CLM-IR-036",
+  "CLM-IR-037",
+  "CLM-IR-038",
+  "CLM-IR-039"
+ ],
+ "protocol": "leave one out: each past claim is checked against all the other past claims",
+ "generated_at": "2026-12-10T05:52:48"
+}
