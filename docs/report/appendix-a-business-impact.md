@@ -1,4 +1,6 @@
-# 14. Business impact
+# Appendix A. Business impact
+
+This appendix follows the 13 sections; it supports section 12 (processing time, cost and limitations).
 
 Every number below says where it comes from. **Measured** numbers come from the held-out run in `reports/metrics.json`
 (56 claims written by us and frozen before the first run). **Assumption** numbers are ours, labelled, and meant to be changed.

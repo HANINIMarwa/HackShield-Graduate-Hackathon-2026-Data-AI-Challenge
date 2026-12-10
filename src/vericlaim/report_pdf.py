@@ -250,6 +250,7 @@ SECTIONS = [  # (number, title, markdown file or None)
     (12, "Processing time, cost and limitations", "12-processing-time-cost-and-limitations.md"),
     (13, "Challenges and future improvements", "13-challenges-and-future-improvements.md"),
 ]
+APPENDIX_A = "appendix-a-business-impact.md"
 PLACEHOLDER = "TODO: this section is not written yet. {hint}"
 HINTS = {
     4: "Describe the synthetic pack, the generated multimodal set (`data/dev-audio`, the held-out `data/eval/`) and say that VehiDE is not used.",
@@ -396,6 +397,11 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
         for block in blocks:
             story += flowables(block)
         story.append(Spacer(1, 10))
+    appendix = report_dir / APPENDIX_A   # after the 13 sections, never among them
+    if appendix.is_file():
+        story.append(Paragraph("Appendix A. Business impact", styles["h1"]))
+        for block in _first_heading_stripped(parse_markdown(appendix.read_text(encoding="utf-8"))):
+            story += flowables(block)
 
     def footer(canvas, doc):
         canvas.saveState()
