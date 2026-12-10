@@ -4,7 +4,7 @@
 name: CI
 on:
   push:
-    branches: [BRANCH_CopyPasteFC]
+    branches: [BRANCH_Copy-Paste-FC]
   pull_request:
 jobs:
   check:

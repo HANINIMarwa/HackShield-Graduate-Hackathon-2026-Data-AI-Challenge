@@ -27,7 +27,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 | Measure on cases not used for tuning | RESULTS_EXPECTATIONS | frozen `data/eval/` |
 | Never commit datasets (VehiDE) or secrets | DATASETS, vehide README | `.gitignore` + scan |
 | No claim of a real insurance decision | DATASETS | disclaimer in README, CLI, portal, letter (D21) |
-| Never push to `main`, no PR to the organizers | AXA email | only `BRANCH_CopyPasteFC` in our fork |
+| Never push to `main`, no PR to the organizers | AXA email | only `BRANCH_Copy-Paste-FC` in our fork |
 
 
 ---
