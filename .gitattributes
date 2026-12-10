@@ -1,2 +1,4 @@
 # Held-out set: bytes are frozen by data/eval/FROZEN.sha256, so Git must never change line endings there.
 data/eval/** -text
+# Independent ring test set: frozen by data/eval-rings/FROZEN.sha256, same rule.
+data/eval-rings/** -text

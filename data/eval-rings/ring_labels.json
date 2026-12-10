@@ -1,0 +1,72 @@
+{
+ "set": "independent ring test set, written and labelled by Marwa on 2026-12-10",
+ "rings": {
+  "ring_A_staged_collisions": [
+   "CLM-IR-001",
+   "CLM-IR-002",
+   "CLM-IR-003",
+   "CLM-IR-004",
+   "CLM-IR-005"
+  ],
+  "ring_B_one_car_three_claimants": [
+   "CLM-IR-006",
+   "CLM-IR-007",
+   "CLM-IR-008"
+  ],
+  "ring_C_star_around_organiser": [
+   "CLM-IR-009",
+   "CLM-IR-010",
+   "CLM-IR-011",
+   "CLM-IR-012"
+  ]
+ },
+ "decoys": {
+  "family_household": [
+   "CLM-IR-013",
+   "CLM-IR-014",
+   "CLM-IR-015"
+  ],
+  "couple_joint_account": [
+   "CLM-IR-016",
+   "CLM-IR-017"
+  ],
+  "busy_garage": [
+   "CLM-IR-018",
+   "CLM-IR-019",
+   "CLM-IR-020",
+   "CLM-IR-021",
+   "CLM-IR-022",
+   "CLM-IR-023"
+  ],
+  "tow_truck_witness": [
+   "CLM-IR-024",
+   "CLM-IR-025",
+   "CLM-IR-026"
+  ],
+  "recycled_phone_pair_1": [
+   "CLM-IR-027",
+   "CLM-IR-028"
+  ],
+  "recycled_phone_pair_2": [
+   "CLM-IR-029",
+   "CLM-IR-030"
+  ],
+  "rental_car": [
+   "CLM-IR-031",
+   "CLM-IR-032",
+   "CLM-IR-033"
+  ]
+ },
+ "hard_decoys": {
+  "family_with_one_car": [
+   "CLM-IR-034",
+   "CLM-IR-035",
+   "CLM-IR-036"
+  ],
+  "rental_fleet_company_phone": [
+   "CLM-IR-037",
+   "CLM-IR-038",
+   "CLM-IR-039"
+  ]
+ }
+}

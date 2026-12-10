@@ -1,0 +1,504 @@
+[
+ {
+  "claim_id": "CLM-IR-001",
+  "date": "2026-03-02",
+  "identifiers": {
+   "phone": "pid:263ef3b4328d71a2",
+   "plate": "pid:e303ab3357821121",
+   "witness": "pid:cde893a3636b0560",
+   "bank_account": "pid:ea22134fc9848700",
+   "address": "pid:d61c513989108eca",
+   "garage": "pid:a1cd493dec5f9e4f"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-002",
+  "date": "2026-03-09",
+  "identifiers": {
+   "phone": "pid:42e47722f2bf21c1",
+   "plate": "pid:e48a35dc801e8044",
+   "witness": "pid:cde893a3636b0560",
+   "bank_account": "pid:ea22134fc9848700",
+   "address": "pid:bfcd90a3b0b0daef",
+   "garage": "pid:3fce946c59cca9e9"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-003",
+  "date": "2026-03-20",
+  "identifiers": {
+   "phone": "pid:f1759c59d822f981",
+   "plate": "pid:0dbf5cef3b89a6c9",
+   "witness": "pid:cde893a3636b0560",
+   "bank_account": "pid:ea22134fc9848700",
+   "address": "pid:d505fc2e6f41c945",
+   "garage": "pid:322d7cf4548cc8d1"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-004",
+  "date": "2026-04-01",
+  "identifiers": {
+   "phone": "pid:266e85aeb22ec356",
+   "plate": "pid:a38ef58db49ea62e",
+   "witness": "pid:cde893a3636b0560",
+   "bank_account": "pid:ea22134fc9848700",
+   "address": "pid:4d6af406bfcd2df1",
+   "garage": "pid:9f2275e5cc3d28fb"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-005",
+  "date": "2026-04-10",
+  "identifiers": {
+   "phone": "pid:f55af919f085e5d7",
+   "plate": "pid:398cf170b4e304e4",
+   "witness": "pid:cde893a3636b0560",
+   "bank_account": "pid:ea22134fc9848700",
+   "address": "pid:ca3c3d9a314fd010",
+   "garage": "pid:77a93ff95c109d97"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-006",
+  "date": "2026-05-04",
+  "identifiers": {
+   "phone": "pid:2aa22e5fe0bc84e5",
+   "plate": "pid:63e7c299bf235e12",
+   "witness": "pid:8c6f39a4926f0cfb",
+   "bank_account": "pid:59f7b504f8ffc896",
+   "address": "pid:f840fe89f8939059",
+   "garage": "pid:234e616b86d19919"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-007",
+  "date": "2026-05-18",
+  "identifiers": {
+   "phone": "pid:2aa22e5fe0bc84e5",
+   "plate": "pid:63e7c299bf235e12",
+   "witness": "pid:a9da640227c89ed1",
+   "bank_account": "pid:d31766ac002e09ac",
+   "address": "pid:07f40b49b74ebcbc",
+   "garage": "pid:a8ee74284376878a"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-008",
+  "date": "2026-06-02",
+  "identifiers": {
+   "phone": "pid:2aa22e5fe0bc84e5",
+   "plate": "pid:63e7c299bf235e12",
+   "witness": "pid:0c7d9c14f2ee8255",
+   "bank_account": "pid:d42625ffaa23581a",
+   "address": "pid:31e29c6ef4b98d07",
+   "garage": "pid:31e93d7414d03b78"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-009",
+  "date": "2026-07-01",
+  "identifiers": {
+   "phone": "pid:5b4c0d1681ebf1a2",
+   "plate": "pid:34a815cc2e4eeef1",
+   "witness": "pid:e4080fdb75513277",
+   "bank_account": "pid:8b323014dc7f7f33",
+   "address": "pid:c44df491e99cdda2",
+   "garage": "pid:42070f24e729129d"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-010",
+  "date": "2026-07-08",
+  "identifiers": {
+   "phone": "pid:5b4c0d1681ebf1a2",
+   "plate": "pid:aa0dbab06fd6e69d",
+   "witness": "pid:2521a0ba09dd8269",
+   "bank_account": "pid:8b323014dc7f7f33",
+   "address": "pid:d4e719dc4c2aa821",
+   "garage": "pid:3cf7c732405aeed4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-011",
+  "date": "2026-07-15",
+  "identifiers": {
+   "phone": "pid:5421f21aab8c4dcf",
+   "plate": "pid:34a815cc2e4eeef1",
+   "witness": "pid:694d2d380fa2db71",
+   "bank_account": "pid:080995a1e36e877c",
+   "address": "pid:c44df491e99cdda2",
+   "garage": "pid:7b05b5dddf4e350f"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-012",
+  "date": "2026-07-22",
+  "identifiers": {
+   "phone": "pid:5b4c0d1681ebf1a2",
+   "plate": "pid:9b54ab8797f41f67",
+   "witness": "pid:e4080fdb75513277",
+   "bank_account": "pid:3768034a31c67a22",
+   "address": "pid:1e7b2e4862158c2f",
+   "garage": "pid:6e59f16b5cd295b7"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-013",
+  "date": "2025-02-11",
+  "identifiers": {
+   "phone": "pid:0a24fb163477e40b",
+   "plate": "pid:58c31b2a24fad1a9",
+   "witness": "pid:1d667447c879915c",
+   "bank_account": "pid:6cac8d9ca4c8d689",
+   "address": "pid:6063836f66a1aedc",
+   "garage": "pid:4ad6001e89530228"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-014",
+  "date": "2025-09-30",
+  "identifiers": {
+   "phone": "pid:0a24fb163477e40b",
+   "plate": "pid:94e8d159f982b527",
+   "witness": "pid:97c6e0f66255f66b",
+   "bank_account": "pid:c2fe001f5e152770",
+   "address": "pid:6063836f66a1aedc",
+   "garage": "pid:a0727efc46d776c1"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-015",
+  "date": "2026-08-14",
+  "identifiers": {
+   "phone": "pid:0a24fb163477e40b",
+   "plate": "pid:e6468f956547f8b9",
+   "witness": "pid:4a4e19dbab000a6e",
+   "bank_account": "pid:589de6b9f235fc1f",
+   "address": "pid:6063836f66a1aedc",
+   "garage": "pid:3ff390f965891388"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-016",
+  "date": "2025-04-03",
+  "identifiers": {
+   "phone": "pid:d02aab68ba443082",
+   "plate": "pid:527cf96c1a56237f",
+   "witness": "pid:a9ebca3d5f4060fa",
+   "bank_account": "pid:ad122877d39bbb14",
+   "address": "pid:4f5f23301736dc66",
+   "garage": "pid:4b2ab7c96e8d80fc"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-017",
+  "date": "2026-01-19",
+  "identifiers": {
+   "phone": "pid:4eaa8a817b572b2e",
+   "plate": "pid:e785dabcea5ca02a",
+   "witness": "pid:cf5dc1b968106072",
+   "bank_account": "pid:ad122877d39bbb14",
+   "address": "pid:4f5f23301736dc66",
+   "garage": "pid:4837439b1424dcf4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-018",
+  "date": "2025-01-07",
+  "identifiers": {
+   "phone": "pid:0f3b98d44a255fd4",
+   "plate": "pid:00451c0fc5d581aa",
+   "witness": "pid:ac818c8e66477157",
+   "bank_account": "pid:b9629ada27f3faf7",
+   "address": "pid:2a999a10d2b50c46",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-019",
+  "date": "2025-03-15",
+  "identifiers": {
+   "phone": "pid:12630da0f5f31b6e",
+   "plate": "pid:b36fcffe8162ce40",
+   "witness": "pid:df8854e60e622d4b",
+   "bank_account": "pid:36efc8958ed1f61e",
+   "address": "pid:d44b3b0e33e08272",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-020",
+  "date": "2025-06-21",
+  "identifiers": {
+   "phone": "pid:032ad158ad8f29b8",
+   "plate": "pid:c31d1e86290768ff",
+   "witness": "pid:cc3bec2bc0d31482",
+   "bank_account": "pid:d936123f419a35e3",
+   "address": "pid:c5f8a6661ef26a98",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-021",
+  "date": "2025-10-02",
+  "identifiers": {
+   "phone": "pid:427fbb52cee491e3",
+   "plate": "pid:d18f188dc86c017a",
+   "witness": "pid:59127ae21873e43a",
+   "bank_account": "pid:d7c4c5b64ff1d734",
+   "address": "pid:8ceb8d7c792353eb",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-022",
+  "date": "2026-02-27",
+  "identifiers": {
+   "phone": "pid:fe3bc7190c92bf94",
+   "plate": "pid:ac0f5de745df8ae0",
+   "witness": "pid:b237badf66fe3336",
+   "bank_account": "pid:779178415a754f1a",
+   "address": "pid:1324c9303a93bd21",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-023",
+  "date": "2026-06-11",
+  "identifiers": {
+   "phone": "pid:cb868ed9938a3b5f",
+   "plate": "pid:0839c950276758db",
+   "witness": "pid:5062f6a162f2bc72",
+   "bank_account": "pid:268162b5841b8bef",
+   "address": "pid:520a36c138615933",
+   "garage": "pid:ead741337e97c776"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-024",
+  "date": "2025-05-05",
+  "identifiers": {
+   "phone": "pid:57d1587c660ed47a",
+   "plate": "pid:ff6560201f948aa5",
+   "witness": "pid:f7c914a76c7bd440",
+   "bank_account": "pid:fe9f295f641c5511",
+   "address": "pid:bc94cff19fb97a0f",
+   "garage": "pid:31fe1fdcadcee0b3"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-025",
+  "date": "2025-11-23",
+  "identifiers": {
+   "phone": "pid:84c93222c8951f77",
+   "plate": "pid:e85d09df58ebebac",
+   "witness": "pid:f7c914a76c7bd440",
+   "bank_account": "pid:d591f3f50d77704c",
+   "address": "pid:4ac7823568b64db6",
+   "garage": "pid:2f2188f8deab1c52"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-026",
+  "date": "2026-04-17",
+  "identifiers": {
+   "phone": "pid:ca20b53c91c58e99",
+   "plate": "pid:b099c965918b63d0",
+   "witness": "pid:f7c914a76c7bd440",
+   "bank_account": "pid:be7b1ac67227acfe",
+   "address": "pid:ab34107cac5232dc",
+   "garage": "pid:10bdb219b1b418ff"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-027",
+  "date": "2025-03-01",
+  "identifiers": {
+   "phone": "pid:19ba5675ea0a4c6e",
+   "plate": "pid:28e0683ce9211b49",
+   "witness": "pid:948e5c722fedb445",
+   "bank_account": "pid:32b83828865338bd",
+   "address": "pid:e3ece03a7d55675c",
+   "garage": "pid:e6aed0826e3a055e"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-028",
+  "date": "2026-03-28",
+  "identifiers": {
+   "phone": "pid:19ba5675ea0a4c6e",
+   "plate": "pid:b87e356457ef94ca",
+   "witness": "pid:b5a45d52a9e6d947",
+   "bank_account": "pid:9c48bfca8e105196",
+   "address": "pid:a9cefcda235e11c9",
+   "garage": "pid:d8851e8fe52b60d2"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-029",
+  "date": "2025-07-12",
+  "identifiers": {
+   "phone": "pid:a013c34975caf275",
+   "plate": "pid:0d6b65bf5d54ec1e",
+   "witness": "pid:7a8c23a1d9428167",
+   "bank_account": "pid:0c892a2163dda981",
+   "address": "pid:8c9fae35e8c24f70",
+   "garage": "pid:d1d31875bf0f8635"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-030",
+  "date": "2026-05-30",
+  "identifiers": {
+   "phone": "pid:a013c34975caf275",
+   "plate": "pid:68d53efedc903f72",
+   "witness": "pid:25821145a5eb0ae9",
+   "bank_account": "pid:42b813a8484a3403",
+   "address": "pid:3a6ef00c8ce08c07",
+   "garage": "pid:e5398fecbc31b8df"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-031",
+  "date": "2025-06-06",
+  "identifiers": {
+   "phone": "pid:8c3a9eb660f1d68f",
+   "plate": "pid:f136814622f6780a",
+   "witness": "pid:f2f950c0586fdad8",
+   "bank_account": "pid:99d6deb09480f7b1",
+   "address": "pid:a12eb2880ba97027",
+   "garage": "pid:4f7b06a44da898a4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-032",
+  "date": "2025-12-12",
+  "identifiers": {
+   "phone": "pid:242b74c5d63485bf",
+   "plate": "pid:f136814622f6780a",
+   "witness": "pid:2bda93d7100b781f",
+   "bank_account": "pid:aacb578440fe49ec",
+   "address": "pid:d7760a0f568894b3",
+   "garage": "pid:4f7b06a44da898a4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-033",
+  "date": "2026-07-07",
+  "identifiers": {
+   "phone": "pid:78060903745dcb83",
+   "plate": "pid:f136814622f6780a",
+   "witness": "pid:94a97422928720fe",
+   "bank_account": "pid:1d3f029cfbdefba5",
+   "address": "pid:79e02220a7d74e59",
+   "garage": "pid:4f7b06a44da898a4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-034",
+  "date": "2025-01-25",
+  "identifiers": {
+   "phone": "pid:81f851c359c57a34",
+   "plate": "pid:df87a714c43a0ba5",
+   "witness": "pid:8d4bde3f09a1b381",
+   "bank_account": "pid:3cc2b112c527d7b5",
+   "address": "pid:72dae459379d5a2d",
+   "garage": "pid:573dba01d77d1379"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-035",
+  "date": "2025-11-08",
+  "identifiers": {
+   "phone": "pid:0629bbd83ca6f0a9",
+   "plate": "pid:df87a714c43a0ba5",
+   "witness": "pid:8e251c3d7f0d1aaa",
+   "bank_account": "pid:41d8cc070b9a0c18",
+   "address": "pid:72dae459379d5a2d",
+   "garage": "pid:2818ff3dc8829b46"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-036",
+  "date": "2026-09-03",
+  "identifiers": {
+   "phone": "pid:52f2b48c4369f8cd",
+   "plate": "pid:df87a714c43a0ba5",
+   "witness": "pid:0f847393a7acca32",
+   "bank_account": "pid:e5860d9af6cdbec0",
+   "address": "pid:72dae459379d5a2d",
+   "garage": "pid:8f2032acab92b293"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-037",
+  "date": "2025-08-19",
+  "identifiers": {
+   "phone": "pid:aea6b5a2f4879678",
+   "plate": "pid:84335828b3b292d4",
+   "witness": "pid:2ba07f44351549fb",
+   "bank_account": "pid:5ed176fd51ca1329",
+   "address": "pid:e7a91fee4c8f29bc",
+   "garage": "pid:e5f1f7adc2142642"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-038",
+  "date": "2026-02-06",
+  "identifiers": {
+   "phone": "pid:aea6b5a2f4879678",
+   "plate": "pid:84335828b3b292d4",
+   "witness": "pid:9d12bc57015cf290",
+   "bank_account": "pid:7286c0b59f5cd969",
+   "address": "pid:1412d169a0713a57",
+   "garage": "pid:f736dd3c512e3ee4"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-039",
+  "date": "2026-08-21",
+  "identifiers": {
+   "phone": "pid:aea6b5a2f4879678",
+   "plate": "pid:84335828b3b292d4",
+   "witness": "pid:539e8efc113d1c98",
+   "bank_account": "pid:e20c67039817d8e1",
+   "address": "pid:7d20779be3928d1b",
+   "garage": "pid:a152c2ec9a8a521b"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-040",
+  "date": "2025-09-09",
+  "identifiers": {
+   "phone": "pid:ebfc5cfe62b8325a",
+   "plate": "pid:1f7a28d6939cb941",
+   "witness": "pid:e9973e03574c7f94",
+   "bank_account": "pid:5901b6270e575856",
+   "address": "pid:3823e2299e5c6ea0",
+   "garage": "pid:52951998cfabd0bf"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-041",
+  "date": "2026-01-31",
+  "identifiers": {
+   "phone": "pid:3fd90c0a99f38cef",
+   "plate": "pid:4edee47e9d0d6dfa",
+   "address": "pid:67062761ff6d812e",
+   "garage": "pid:09e5b37f5fb52b36"
+  }
+ },
+ {
+  "claim_id": "CLM-IR-042",
+  "date": "2026-10-05",
+  "identifiers": {
+   "phone": "pid:e3db621fb5f8ec72",
+   "plate": "pid:768064776ea727a4",
+   "witness": "pid:311d601e7cdec83d",
+   "bank_account": "pid:4b9974ffc3f4f3b3",
+   "address": "pid:28751595624ba774",
+   "garage": "pid:10db87c9d6121016"
+  }
+ }
+]
