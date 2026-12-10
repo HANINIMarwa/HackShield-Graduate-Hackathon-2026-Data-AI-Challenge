@@ -72,6 +72,16 @@ def facts() -> list[tuple[str, list[str], list[Path]]]:
         ("OCR clean scan amount", [f"2 of {ocr['scan-clean']['files']}"], [r("08-results-and-metrics.md")]),
         ("Whisper base WER", [f"{whisper['base']['mean_wer']}", f"{_pct(whisper['base']['mean_wer'])} %"], [ROOT / "docs" / "MODEL_CARD.md", r("12-processing-time-cost-and-limitations.md")]),
         ("Whisper small year correct", [f"{whisper['small']['year_correct']} of {whisper['small']['statements']}"], [ROOT / "docs" / "MODEL_CARD.md"]),
+        ("appendix latency", [f"{held['latency_ms']['mean']:.1f} ms (95th percentile {held['latency_ms']['p95']:.1f} ms)"], [r("appendix-a-business-impact.md")]),
+        ("appendix automatic share", [f"{held['route_counts']['automatic']} of {held['n']} = {_pct(held['route_counts']['automatic'] / held['n'], 0)}%"], [r("appendix-a-business-impact.md")]),
+        ("appendix routed to a person", [f"{held['route_counts']['human_review'] + held['route_counts']['fraud_review']} of {held['n']} = {_pct((held['route_counts']['human_review'] + held['route_counts']['fraud_review']) / held['n'], 0)}% ({held['route_counts']['human_review']} human review, {held['route_counts']['fraud_review']} fraud review)"], [r("appendix-a-business-impact.md")]),
+        ("appendix route accuracy", [f"{_pct(held['route_accuracy'])}%"], [r("appendix-a-business-impact.md")]),
+        ("held-out size", [f"{held['n']} claims"], [r("04-datasets-and-sources.md"), r("13-challenges-and-future-improvements.md")]),
+        ("attack count", [f"{robust['n_attacks']}"], [r("04-datasets-and-sources.md"), r("09-examples.md")]),
+        ("attack types", [f"{len(robust['by_type'])} attack types", f"{len(robust['by_type'])} kinds"], [r("09-examples.md")]),
+        ("attacks handled", [f"{robust['handled']}/{robust['n_attacks']}", f"{robust['handled']} of {robust['n_attacks']}"], [r("09-examples.md")]),
+        ("dev decisions", [f"{dev['n']} of {dev['n']}"], [r("09-examples.md")]),
+        ("Whisper base WER in the challenges", [f"{whisper['base']['mean_wer']}"], [r("13-challenges-and-future-improvements.md")]),
         ("Whisper small WER", [f"{whisper['small']['mean_wer']}", f"{_pct(whisper['small']['mean_wer'])} %"], [ROOT / "docs" / "MODEL_CARD.md", r("12-processing-time-cost-and-limitations.md")]),
     ]
 

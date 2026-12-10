@@ -19,6 +19,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 OUT = ROOT / "build" / "pages"
+VIDEO = ROOT / "build" / "demo" / "vericlaim-demo.mp4"   # made by `scripts/record_demo_video.py`; never committed to the working branch
+VIDEO_LINK = ('<a class="demo-video" href="media/vericlaim-demo.mp4">Watch the 2-min demo</a>\n'
+              '<style>.demo-video{display:none;position:fixed;z-index:60;top:1.15rem;left:50%;transform:translateX(-50%);padding:.45rem .9rem;'
+              'border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(10,12,18,.7);color:#f3f4f6;font:500 .85rem/1 Geist,system-ui,sans-serif;'
+              'text-decoration:none;backdrop-filter:blur(6px)}.on-landing .demo-video{display:block}.demo-video:hover{background:#f3f4f6;color:#0b0d12}</style>')
 MARKER = '<meta name="vericlaim-mode" content="static">'
 BANNER = re.compile(r"<script>\s*if \(location\.protocol === \"file:\"\).*?</script>\s*", re.DOTALL)
 TEXT = {".html", ".js", ".css", ".json", ".mjs"}
@@ -36,6 +41,11 @@ def build(out: Path = OUT) -> Path:
     html = BANNER.sub("", index.read_text(encoding="utf-8"), count=1)
     index.write_text(html.replace("<head>", f"<head>\n{MARKER}", 1), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    if VIDEO.is_file():   # the walkthrough ships with the site only: a link on the landing, the file under media/
+        (out / "media").mkdir()
+        shutil.copy2(VIDEO, out / "media" / VIDEO.name)
+        html = index.read_text(encoding="utf-8")
+        index.write_text(html.replace("<body>", "<body>\n" + VIDEO_LINK, 1), encoding="utf-8")
     problems = check(out)
     if problems:
         raise SystemExit("static site check failed:\n  " + "\n  ".join(problems))
