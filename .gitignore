@@ -53,3 +53,9 @@ VeriClaim_task_order.md
 VeriClaim_task_order.pdf
 demo/live-degraded.json
 results/CLM-DEMO-*.json
+
+# reproduce.sh / reproduce.ps1 output
+reports/reproduced/
+NIGHT_REPORT.md
+.coverage
+htmlcov/

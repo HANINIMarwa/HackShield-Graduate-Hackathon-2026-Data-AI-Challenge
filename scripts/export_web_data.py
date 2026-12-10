@@ -183,7 +183,10 @@ def export(out: Path = OUT) -> dict[str, Any]:
 
 
 def main() -> None:
-    data = export()
+    import argparse
+    parser = argparse.ArgumentParser(description="Export the data of the static web demo.")
+    parser.add_argument("--out", type=Path, default=OUT, help="output folder (default web/data/)")
+    data = export(parser.parse_args().out)
     print(f"web/data: {len(data['claims'])} claims, {len(data['figures'])} figures, "
           f"metrics groups {data['metrics']['groups_run'] if data['metrics'] else 'none'}, "
           f"robustness {'yes' if data['robustness'] else 'no'}")
