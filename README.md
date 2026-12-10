@@ -10,6 +10,8 @@ Every decision cites the evidences it rests on. No API key and no cloud: everyth
 
 **Live demo (static replay):** https://haninimarwa.github.io/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/ (the Attack lab replays stored results of the real pipeline; run the repository locally for live attacks).
 
+**Video:** [Watch the 2-min demo](https://haninimarwa.github.io/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/media/vericlaim-demo.mp4) (recorded on the live demo, no sound).
+
 ![Demo: the landing story, the fraud-ring claim CLM-DEMO-RING, the Attack lab](docs/demo.gif)
 
 *A 20-second tour of the web demo (screen recording of `scripts/serve_web.py`; regenerate with `python scripts/record_demo_gif.py`).*
