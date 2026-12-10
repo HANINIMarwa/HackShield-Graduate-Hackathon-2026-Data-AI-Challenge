@@ -16,6 +16,7 @@ import argparse
 import functools
 import http.server
 import json
+import socket
 import sys
 import tempfile
 import threading
@@ -72,10 +73,21 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             return self._reply(400, {"error": str(exc)})
 
 
+class LocalServer(http.server.ThreadingHTTPServer):
+    """A busy port is refused, never shared: on Windows, SO_REUSEADDR lets two servers listen on one port."""
+
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self) -> None:
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def make_server(port: int = 8000, directory: Path = WEB) -> http.server.ThreadingHTTPServer:
     """A server on 127.0.0.1 for `directory` (port 0 picks a free port)."""
     handler = functools.partial(QuietHandler, directory=str(directory))
-    return http.server.ThreadingHTTPServer((HOST, port), handler)
+    return LocalServer((HOST, port), handler)
 
 
 def main(argv: Optional[list[str]] = None) -> int:

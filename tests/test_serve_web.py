@@ -53,11 +53,28 @@ def test_refuses_to_leave_the_web_folder(base):
             _get(base + path)
 
 
-def test_busy_port_is_reported_not_raised(capsys):
+def test_second_server_on_a_busy_port_is_refused():
+    # Windows lets SO_REUSEADDR share a listening port; the server must refuse it, not share it
     module = _module()
     server = module.make_server(0)
     try:
-        assert module.main(["--port", str(server.server_address[1])]) == 2
+        with pytest.raises(OSError):
+            module.make_server(server.server_address[1]).server_close()
+    finally:
+        server.server_close()
+
+
+def test_busy_port_is_reported_not_raised(capsys):
+    module = _module()
+    server = module.make_server(0)
+    result = []
+    # run main in a thread: if the port were shared, main would serve forever instead of returning
+    runner = threading.Thread(target=lambda: result.append(module.main(["--port", str(server.server_address[1])])),
+                              daemon=True)
+    try:
+        runner.start()
+        runner.join(timeout=10)
+        assert result == [2], "main did not report the busy port (it is serving on a shared port)"
         assert "cannot listen" in capsys.readouterr().err
     finally:
         server.server_close()

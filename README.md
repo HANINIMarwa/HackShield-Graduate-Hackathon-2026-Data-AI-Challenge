@@ -98,15 +98,16 @@ approve, or override with a mandatory reason. Reviews are saved in `local/review
 ## Web demo (static page)
 
 A read-only presentation of the same results: claim list, claim file with the evidence trail (decision, rule,
-evidence, source line), results (dev vs held-out, fraud, time and cost, robustness). No server and no extra
-dependency; it shows only what `results/` and `reports/` contain.
+evidence, source line), results (dev vs held-out, fraud, time and cost, robustness). No extra dependency; it shows
+only what `results/` and `reports/` contain.
 
 ```bash
 python scripts/export_web_data.py
-python -m http.server 8000 --directory web
+python scripts/serve_web.py
 ```
 
-Then open http://localhost:8000 (the first demo: `/legacy.html`, which also opens from disk). To approve or override a
+Then open http://localhost:8000. `web/index.html` needs this local server (opened from disk it only shows a banner
+with the command); only the first demo, `web/legacy.html`, also opens directly from disk. To approve or override a
 decision, use the Streamlit portal above.
 
 ## Test
