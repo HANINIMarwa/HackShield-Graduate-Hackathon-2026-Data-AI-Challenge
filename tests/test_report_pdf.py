@@ -101,3 +101,14 @@ def test_metrics_json_is_never_dumped_as_held_out(tmp_path):
                                            encoding="utf-8")
     blocks = measured_tables(tmp_path).get(8, [])
     assert not any(b.kind == "heading" and "Held-out" in b.text for b in blocks)
+
+
+def test_report_has_exactly_the_13_axa_sections_and_the_business_case_is_an_appendix(tmp_path):
+    from vericlaim.report_pdf import SECTIONS
+    assert [n for n, _, _ in SECTIONS] == list(range(1, 14))
+    assert not list((ROOT / "docs" / "report").glob("14-*"))
+    out = tmp_path / "r.pdf"
+    build_pdf(ROOT / "docs" / "report", ROOT / "reports", out)
+    text = "\n".join(page.extract_text() for page in PdfReader(str(out)).pages)
+    assert text.index("13. Challenges and future improvements") < text.index("Appendix A. Business impact")
+    assert "14. Business impact" not in text
