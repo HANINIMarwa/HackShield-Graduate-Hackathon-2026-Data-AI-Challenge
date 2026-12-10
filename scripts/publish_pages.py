@@ -1,0 +1,59 @@
+"""Publish the static site to the `gh-pages` branch of `origin` (D59). Only that branch is written.
+
+Builds `build/pages/` (see `build_pages.py`), puts it in a fresh one-commit repository and force-pushes it to
+`gh-pages`; your working branch and `main` are never touched. Needs push rights on the remote (the same login as for
+`git push`). Then, once, in the GitHub repository: Settings > Pages > Deploy from a branch > `gh-pages` / `(root)` > Save
+(see docs/GITHUB_PAGES.md).
+
+    python scripts/publish_pages.py            # build, commit, push
+    python scripts/publish_pages.py --dry-run  # build and commit in a temporary folder, push nothing
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+BRANCH = "gh-pages"
+
+
+def git(*args: str, cwd: Path) -> str:
+    """Run git, return its output, raise with git's message on failure."""
+    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+    if done.returncode:
+        raise SystemExit(f"git {' '.join(args)} failed: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--dry-run", action="store_true", help="commit in a temporary folder and push nothing")
+    parser.add_argument("--remote", default="origin")
+    args = parser.parse_args(argv)
+    from build_pages import build
+
+    site = build()
+    remote = git("remote", "get-url", args.remote, cwd=ROOT)
+    head = git("rev-parse", "--short", "HEAD", cwd=ROOT)
+    with tempfile.TemporaryDirectory(prefix="vericlaim-pages-") as tmp:
+        work = Path(tmp) / "site"
+        shutil.copytree(site, work)
+        git("init", "-q", "-b", BRANCH, cwd=work)
+        git("-c", "user.name=VeriClaim build", "-c", "user.email=build@users.noreply.github.com", "add", "-A", cwd=work)
+        git("-c", "user.name=VeriClaim build", "-c", "user.email=build@users.noreply.github.com",
+            "commit", "-q", "-m", f"Static site built from {head}", cwd=work)
+        if args.dry_run:
+            print(f"dry run: {git('rev-list', '--count', 'HEAD', cwd=work)} commit, {len(git('ls-files', cwd=work).splitlines())} files, nothing pushed")
+            return 0
+        git("push", "--force", remote, f"HEAD:{BRANCH}", cwd=work)
+    print(f"pushed {BRANCH} to {remote}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

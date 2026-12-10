@@ -12,6 +12,7 @@ Every decision cites the evidences it rests on. No API key and no cloud: everyth
 
 ```bash
 python scripts/serve_web.py      # then open http://localhost:8000
+# no install: the static demo can be published on GitHub Pages (docs/GITHUB_PAGES.md); its Attack lab replays stored results
 ```
 
 It opens on a **scroll story** (landing page, 3D car): scroll down to follow one claim from four contradicting
