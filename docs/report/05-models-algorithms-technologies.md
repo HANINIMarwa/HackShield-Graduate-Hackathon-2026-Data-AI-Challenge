@@ -43,7 +43,8 @@ file next to the audio. This fits the constraints of the challenge: no API key, 
 | rapidocr-onnxruntime | 1.2.3 (pinned), optional, off by default | OCR of scanned PDF estimates (D57) |
 | faster-whisper | 1.2.1 (pinned) | optional speech recognition |
 | networkx | 3.6.1 (pinned) | fraud-ring graph |
-| reportlab | 5.1.3 installed (`>=4,<6`) | this PDF report |
+| reportlab | 5.1.3 installed (`>=4,<6`) | PDF report without LaTeX (fallback) |
+| pandoc, tectonic (LaTeX) | 3.14, 0.17.0 (programs, not Python packages) | this PDF report |
 | SQLite (`sqlite3`, standard library) | - | reviewer decisions of the portal |
 | Streamlit | 1.68.0 (pinned) | review portal and claim page |
 | pandas | 3.1.2, installed with Streamlit | tables in the portal |
