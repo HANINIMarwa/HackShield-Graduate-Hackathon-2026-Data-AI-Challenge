@@ -21,6 +21,7 @@ async function route() {
   screen.replaceChildren();
   document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (name === "claim" ? "claims" : name); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   const done = await PAGES[name](id);
+  screen.classList.remove("enter"); void screen.offsetWidth; screen.classList.add("enter");   // fade the new page in
   if (typeof done === "function") leave = done;
   window.scrollTo(0, 0);
 }

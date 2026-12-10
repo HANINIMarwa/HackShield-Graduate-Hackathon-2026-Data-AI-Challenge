@@ -54,3 +54,21 @@ export const shortSides = (sides) => (hasSide(sides) ? sideWords(sides).replace(
 export function pageTitle(crumbs) {
   document.getElementById("crumbs").replaceChildren(...crumbs.flatMap((c, i) => [i ? h("span", {}, "/") : null, c.href ? h("a", { href: c.href }, c.text) : h("span", {}, c.text)]).filter(Boolean));
 }
+
+/* Headline numbers count up once. The real value stays in the text (read by tests and screen readers); the counting
+   number is drawn by `.kpi dd.counting::after`. Nothing moves with reduced motion. */
+export function countUp(root, ms = 700) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll(".kpi dd").forEach((dd) => {
+    const m = dd.textContent.match(/^(\d+(?:\.\d+)?)([\s\S]*)$/);
+    if (!m) return;
+    const end = parseFloat(m[1]), dec = (m[1].split(".")[1] || "").length, rest = m[2], t0 = performance.now();
+    dd.classList.add("counting");
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / ms), eased = 1 - (1 - k) ** 3;
+      dd.dataset.n = (end * eased).toFixed(dec) + rest;
+      if (k < 1 && dd.isConnected) requestAnimationFrame(tick); else { dd.classList.remove("counting"); delete dd.dataset.n; }
+    };
+    requestAnimationFrame(tick);
+  });
+}

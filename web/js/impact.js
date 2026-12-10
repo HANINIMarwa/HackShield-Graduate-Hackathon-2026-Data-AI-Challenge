@@ -32,7 +32,7 @@ export function renderImpact(root) {
   const f = I.public_figure;
   root.append(h("header", { class: "page-head" }, h("div", {}, h("h1", {}, "Business impact"), h("p", { class: "muted" }, "Measured numbers come from the held-out run. Time a person spends is an assumption you can change. Every number says which it is.")), seg), out,
     h("section", { class: "sec" }, h("h2", {}, "Where the 10, 30 and 60 minutes come from"),
-      h("blockquote", { class: "figure" }, `“${f.quote}”`), h("p", { class: "muted" }, f.source, " · ", h("a", { href: f.url, rel: "noopener noreferrer", target: "_blank" }, "open source")),
+      h("blockquote", { class: "figure" }, `“${f.quote}”`), h("p", { class: "muted" }, f.source, ", ", h("a", { href: f.url, rel: "noopener noreferrer", target: "_blank" }, "open source")),
       h("p", { class: "fine" }, f.caveat), I.other_figures.map((o) => h("p", { class: "fine" }, o.text, " ", tag(o.kind), " ", h("span", { class: "muted" }, `(${o.source})`)))));
   return null;
 }

@@ -66,7 +66,7 @@ export async function renderClaim(root, c) {
   const path = h("ol", { class: "path", "aria-label": "Path from the decision to the source line" });
   const drawPath = (id) => {
     const x = byId.get(id || (chains.find((k) => !k.citation.startsWith("C-")) || chains[0]).citation), src = x.source;
-    const nodes = [["Decision", `${DECISION[d.decision]}, ${ROUTE[d.route].toLowerCase()}`], ["Rule", `Rule ${c.rule.id}`], ["Evidence", x.citation], ["Source", src.found ? `${src.file}${src.line_no ? ` · line ${src.line_no}` : ""}` : "not located"]];
+    const nodes = [["Decision", `${DECISION[d.decision]}, ${ROUTE[d.route].toLowerCase()}`], ["Rule", `Rule ${c.rule.id}`], ["Evidence", x.citation], ["Source", src.found ? `${src.file}${src.line_no ? `, line ${src.line_no}` : ""}` : "not located"]];
     path.replaceChildren(...nodes.map(([k, v], i) => h("li", {}, h("span", { class: "k" }, k), h("span", { class: "v" + (i === 2 || i === 3 ? " mono" : "") }, v))));
   };
   const select = (id) => {
@@ -80,7 +80,7 @@ export async function renderClaim(root, c) {
 
   /* header + hero */
   const head = h("header", { class: "claim-head" },
-    h("div", {}, h("h1", {}, c.claim_id), h("p", { class: "muted" }, "Auto policy · collision damage")),
+    h("div", {}, h("h1", {}, c.claim_id), h("p", { class: "muted" }, "Auto policy, collision damage")),
     h("div", { class: "head-status" }, badge(d.decision, DECISION[d.decision]), badge(d.route, ROUTE[d.route]), meter(d.fraud_score)));
   const facts = [["Confidence", `${Math.round(d.confidence * 100)}%`], ["Eligible amount", money(d.eligible_amount_eur)], ["Processing time", `${Math.round(c.timings_ms.total)} ms`], ["Needs a person", d.needs_human_review ? "Yes" : "No"]];
   const summary = h("section", { class: "panel summary" },
@@ -99,7 +99,7 @@ export async function renderClaim(root, c) {
   /* traceability */
   const trailRows = d.citations.map((id) => {
     const x = byId.get(id), src = x && x.source, ev = x && x.evidence, clause = id.startsWith("C-");
-    const where = src && src.found ? `${src.file}${src.line_no ? ` · line ${src.line_no}` : ""}` : "not located";
+    const where = src && src.found ? `${src.file}${src.line_no ? `, line ${src.line_no}` : ""}` : "not located";
     const lines = src && src.found ? [...(src.context || []).filter((l) => l.line_no < src.line_no), { line_no: src.line_no, text: src.text, hit: true }, ...(src.context || []).filter((l) => l.line_no > src.line_no)] : [];
     const quote = h("div", { class: "quote" }, src && src.thumbnail ? h("img", { class: "thumb", src: `data/${src.thumbnail}`, alt: "Photo of the damage", width: 240, height: 180 }) : null,
       h("div", { class: "code" }, lines.length ? lines.map((l) => h("div", { class: l.hit ? "ln hit" : "ln" }, h("span", { class: "no" }, l.line_no ?? ""), h("span", {}, l.text))) : h("div", { class: "ln hit" }, h("span", { class: "no" }), h("span", {}, src && src.text ? src.text : "No source line."))),
@@ -130,7 +130,7 @@ export async function renderClaim(root, c) {
     net && net.nodes.length > 1 ? h("div", { class: "doc" }, h("p", { class: "doc-title" }, `Linked to ${net.nodes.length - 1} past claims`), h("p", { class: "muted" }, "They share a bank account and a phone with this claim. A link is an indicator, not proof."),
       h("p", { class: "mono ids-line" }, net.nodes.filter((n) => !n.focus).map((n) => n.id).join("  "))) : null);
   const A = DATA.audit, short = (x) => `${x.slice(0, 10)}…${x.slice(-6)}`;
-  const audit = c.audit ? h("details", { class: "sec fold" }, h("summary", {}, "Audit trail", h("span", { class: "muted" }, ` · entry ${c.audit.seq} of ${A.entries}, hash-chained`)),
+  const audit = c.audit ? h("details", { class: "sec fold" }, h("summary", {}, "Audit trail", h("span", { class: "muted" }, `: entry ${c.audit.seq} of ${A.entries}, hash-chained`)),
     h("dl", { class: "audit-dl" }, h("dt", {}, "Entry hash"), h("dd", { class: "mono" }, short(c.audit.hash)), h("dt", {}, "Follows"), h("dd", { class: "mono" }, c.audit.prev_hash.replace(/^0+$/, "") ? short(c.audit.prev_hash) : "start of the log"),
       h("dt", {}, "Decision digest"), h("dd", { class: "mono" }, short(c.audit.decision_digest)), h("dt", {}, "Chain"), h("dd", {}, A.verified ? `Intact: ${A.entries} entries, head ${short(A.head)}` : `Broken: ${A.why}`)),
     h("p", { class: "muted" }, "Every decision is appended with a SHA-256 that covers the previous entry. Editing or removing a line breaks the chain from there. Check a real log with ", h("code", {}, A.command), ".")) : null;
@@ -139,7 +139,7 @@ export async function renderClaim(root, c) {
     pre.textContent = code === "fr" && c.letter_fr ? c.letter_fr : c.letter; pre.lang = code;
     ev.currentTarget.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === ev.currentTarget)));
   } }, label);
-  const letter = h("details", { class: "sec fold" }, h("summary", {}, "Letter draft", h("span", { class: "muted" }, " · customer-safe, for a person to review")),
+  const letter = h("details", { class: "sec fold" }, h("summary", {}, "Letter draft", h("span", { class: "muted" }, ": customer-safe, for a person to review")),
     h("div", { class: "langs", role: "group", "aria-label": "Letter language" }, langBtn("en", "English"), langBtn("fr", "Français")), pre);
   const limits = h("details", { class: "sec fold" }, h("summary", {}, "Known limits"), h("ul", { class: "limits" }, DATA.known_limits.map((x) => h("li", {}, x.replace(/`/g, "")))));
 

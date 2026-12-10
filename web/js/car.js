@@ -1,12 +1,12 @@
 /* Premium 3D constat car (three.js, vendored): lit body with a soft contact shadow, clean materials and smooth camera
-   moves. Each source paints the sides it names, in its fixed colour: form = navy arrow, photo = red, voice = azure
+   moves. Each source paints the sides it names, in its fixed colour: form = light navy arrow, photo = rose, voice = teal
    dashed outline, estimate = amber. Only sides are drawn: the evidence holds only sides. Returns null without WebGL. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
 
 export const SIDES = ["left", "right", "front", "rear"];
-export const COLORS = { declared: "#0b1b33", photo: "#e5484d", voice: "#0f9d9a", estimate: "#f2a93b" };
+export const COLORS = { declared: "#8fb0ff", photo: "#ff8fa3", voice: "#2dd4bf", estimate: "#f5b94a" };
 const W = 1.9, L = 4.4, Y0 = 0.3, Y1 = 0.92;
 const NORMAL = { left: [0, 0, -1], right: [0, 0, 1], front: [1, 0, 0], rear: [-1, 0, 0] };
 const TARGET = new THREE.Vector3(0, 0.95, 0);
@@ -42,9 +42,9 @@ const patch = (color, kind) => tex((g, w, h) => {
 function pill(text, color) {
   const t = tex((g, w, h) => {
     g.font = '600 46px Geist, system-ui, sans-serif'; const tw = g.measureText(text).width, pw = tw + 70;
-    rr(g, (w - pw) / 2, 22, pw, h - 44, 36); g.fillStyle = "#ffffff"; g.shadowColor = "rgba(11,27,51,.28)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fill();
+    rr(g, (w - pw) / 2, 22, pw, h - 44, 36); g.fillStyle = "#151924"; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fill();
     g.shadowColor = "transparent"; g.fillStyle = color; g.beginPath(); g.arc((w - pw) / 2 + 36, h / 2, 11, 0, 7); g.fill();
-    g.fillStyle = "#0b1b33"; g.textBaseline = "middle"; g.fillText(text, (w - pw) / 2 + 58, h / 2 + 2);
+    g.fillStyle = "#f3f4f6"; g.textBaseline = "middle"; g.fillText(text, (w - pw) / 2 + 58, h / 2 + 2);
   }, 512, 128);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(1.7, 0.425, 1); s.renderOrder = 20; return s;
 }
@@ -64,13 +64,13 @@ export async function mountCar(container, sources, onPick) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3, 7, 4); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 }); sun.shadow.radius = 6;
   scene.add(sun);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.ShadowMaterial({ opacity: 0.5 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const rings = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.33, 96), new THREE.MeshBasicMaterial({ color: 0xc5d0e0, transparent: true, opacity: 0.8 }));
+  const rings = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.33, 96), new THREE.MeshBasicMaterial({ color: 0x2c3446, transparent: true, opacity: 0.9 }));
   rings.rotation.x = -Math.PI / 2; rings.position.y = 0.002; scene.add(rings);
 
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0xcfdcf0, metalness: 0.1, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide });
-  const tyre = new THREE.MeshStandardMaterial({ color: 0x1b2435, roughness: 0.7 }), rim = new THREE.MeshStandardMaterial({ color: 0xb7c2d3, metalness: 0.9, roughness: 0.25 });
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0x9fb3d6, metalness: 0.1, roughness: 0.15, clearcoat: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
+  const tyre = new THREE.MeshStandardMaterial({ color: 0x2a3142, roughness: 0.7 }), rim = new THREE.MeshStandardMaterial({ color: 0xb7c2d3, metalness: 0.9, roughness: 0.25 });
   const lamp = (c) => new THREE.MeshBasicMaterial({ color: c });
   const s = new THREE.Shape();   // one silhouette: bumper, boot, cabin, bonnet
   s.moveTo(-2.2, 0.3); s.lineTo(-2.2, 0.72); s.quadraticCurveTo(-2.15, 0.94, -1.75, 0.97); s.lineTo(-1.25, 1.0);
@@ -80,7 +80,7 @@ export async function mountCar(container, sources, onPick) {
   bodyGeo.translate(0, 0, -(W - 0.3) / 2);
   const car = new THREE.Group();
   const bodyMesh = new THREE.Mesh(bodyGeo, shell); bodyMesh.renderOrder = 1; car.add(bodyMesh);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 28), new THREE.LineBasicMaterial({ color: 0x6f86a8, transparent: true, opacity: 0.8 })); car.add(edges);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 28), new THREE.LineBasicMaterial({ color: 0x9fb6da, transparent: true, opacity: 0.75 })); car.add(edges);
   const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 40), rimGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.32, 24);
   for (const x of [-1.38, 1.38]) for (const z of [-1, 1]) {
     const grp = new THREE.Group(); grp.rotation.x = Math.PI / 2; grp.position.set(x, 0.4, z * (W / 2 - 0.12));

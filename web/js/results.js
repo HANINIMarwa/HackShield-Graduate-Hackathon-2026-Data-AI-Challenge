@@ -1,5 +1,5 @@
 /* Results dashboard: held-out numbers first, dev kept apart, every chart from reports/metrics.json. */
-import { DATA, h, pageTitle } from "./ui.js";
+import { DATA, countUp, h, pageTitle } from "./ui.js";
 import { hbars, matrix, strip } from "./charts.js";
 
 const GROUPS = [["held_out_all", "Held-out, all", "56 claims the rules never saw"], ["held_out_hand_labelled", "Held-out, hand-labelled", "written by hand, labels by a claims handler"],
@@ -65,7 +65,8 @@ export function renderResults(root) {
         hbars(Object.entries(R.by_type).map(([k, v]) => ({ label: TYPES[k] || k, value: v.handled / v.n })), { max: 1, fmt: (v) => pct(v), color: "--ok" })),
       rm ? h("section", { class: "sec" }, h("h2", {}, "Fraud rings"), h("p", { class: "lead" }, "These numbers come from a synthetic history written by the rules author. They are dev numbers, not independent, until a separate set is tested."),
         h("dl", { class: "kpis" }, kpi("Precision", pct(rm.claim_level.precision)), kpi("Recall", pct(rm.claim_level.recall)), kpi("Rings found", `${rm.ring_level.fully_found} of ${rm.ring_level.rings}`), kpi("Past claims", rm.history_claims)),
-        h("p", { class: "muted" }, "Decoys flagged: ", Object.entries(rm.decoys).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.flagged} of ${v.n}`).join(" · "))) : null);
+        h("p", { class: "muted" }, "Decoys flagged: ", Object.entries(rm.decoys).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.flagged} of ${v.n}`).join("; "))) : null);
+    countUp(out);
   };
   draw();
   root.append(h("header", { class: "page-head" }, h("div", {}, h("h1", {}, "Results"), h("p", { class: "muted" }, "Held-out and dev numbers are kept apart. Nothing was tuned after seeing the held-out set.")), tabs), out);
