@@ -253,7 +253,7 @@ SECTIONS = [  # (number, title, markdown file or None)
 APPENDIX_A = "appendix-a-business-impact.md"
 PLACEHOLDER = "TODO: this section is not written yet. {hint}"
 HINTS = {
-    4: "Describe the synthetic pack, the generated multimodal set (`data/dev-audio`, the held-out `data/eval/`) and say that VehiDE is not used.",
+    4: "Describe the synthetic pack, the generated multimodal set (`data/dev-audio`, the held-out `data/eval/`) and say that VehiDE is used only for the optional photo experiment (D60).",
     7: "Dev set versus the frozen held-out set, the protocol of `docs/decisions.md`, the perturbation and attack tests.",
     8: "Held-out metrics from `reports/metrics.json` (not produced yet).",
     9: "Correct predictions, errors and false positives (including CLM-SYN-004) with file ids.",
@@ -412,7 +412,7 @@ def build_pdf(report_dir: Path, reports_dir: Path, out: Path) -> list[str]:
         Spacer(1, 5 * cm), Paragraph("VeriClaim", ParagraphStyle("t", parent=styles["h1"], fontSize=30, leading=36)),
         Paragraph("Traceable triage of auto insurance claims", styles["h2"]),
         Paragraph("Team Copy Paste FC · AXA HackShield Graduate Hackathon 2026 · Data &amp; AI challenge", base), Spacer(1, 1 * cm),
-        Paragraph("<b>Prototype, not a real insurance decision.</b> All data is synthetic.", base),
+        Paragraph("<b>Prototype, not a real insurance decision.</b> All claim data is synthetic.", base),
         Paragraph("<b>Final report</b>, held-out baseline v1 (149bd21).", base),
         Paragraph("Built from <font face='Mono'>docs/report/</font>. Numbers come from <font face='Mono'>results/</font>, "
                   "<font face='Mono'>reports/</font> and <font face='Mono'>docs/decisions.md</font>; they are development numbers "

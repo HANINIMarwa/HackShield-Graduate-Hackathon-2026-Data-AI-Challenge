@@ -78,7 +78,8 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
 
 **Of the system** (full list in `docs/decisions.md`, "Known limits")
 - **Photos are SVG drawings**, not real photos. The damage side is read from the drawing's text, the damage size
-  from its red shapes; thresholds are set on 3 sample drawings. VehiDE and real photos are not used (section 4).
+  from its red shapes; thresholds are set on 3 sample drawings. Real photos (VehiDE)
+  are used only by an optional, weak detector that no rule reads (D60, section 8).
 - **Voice:** the default engine reads the transcript file and does not listen to the audio; it only checks that the
   WAV is readable and holds audio frames. A WAV with a valid header and no sound was the only weakness found by the
   attack benchmark (228 of 230 handled), fixed in commit `3d0f701` (230 of 230 after the re-run, section 8). A
@@ -91,7 +92,7 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
   the policyholder, no network of garages. It is an indicator for a human, never a proof.
 - **Clause retrieval:** BM25 alone finds about half of the clauses the rules cite (mean recall 0.500 on dev, 0.562
   on the 56 held-out claims); the clauses come from the rules, BM25 is only measured next to them. A hybrid
-  retriever (embeddings + reranker) was tried and **not kept**: on 6 dev claims its recall was 0.583, below BM25 v2
+  retriever (BM25 + embeddings) was tried and **not kept**: on 6 dev claims its recall was 0.583, below BM25 v2
   (0.750), at about 10 ms per query instead of 0.25 ms (`reports/rag_compare.json`, D47).
 - **Fraud score calibration:** at the official threshold 0.5 the score finds 2 of 12 held-out high-risk claims
   (recall 16.7 %), because one indicator weighs 0.4 (section 10). The threshold was not changed after the run;
@@ -99,7 +100,7 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
 - **Fraud rings:** the ring check needs every pair in a ring to be linked, so it misses a star-shaped ring and flags
   honest groups that share a car or a company phone (independent set: precision 57.1 %, recall 66.7 %, section 10).
 - **Estimates:** labelled lines only (`Montant total TTC:`, `Date du devis:`, English equivalents); PDFs need a
-  text layer (no OCR); a UTF-16 text file is reported as `extraction_failed` instead of `low_quality`.
+  text layer unless the optional OCR is switched on (D57, section 8); a UTF-16 text file is reported as `extraction_failed` instead of `low_quality`.
 - **Starter data:** `CLM-SYN-004` shares its estimate with `CLM-SYN-001`, which makes it a fraud false positive
   (section 9).
 - **Prototype only:** every decision is a recommendation; nothing is paid or refused without a person.

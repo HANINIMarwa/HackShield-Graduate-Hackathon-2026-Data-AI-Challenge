@@ -1,6 +1,6 @@
 # VeriClaim: executive summary
 
-**Team Copy Paste FC · AXA HackShield Graduate Hackathon 2026, Data & AI challenge.** Prototype, not a real insurance decision; all data is synthetic.
+**Team Copy Paste FC · AXA HackShield Graduate Hackathon 2026, Data & AI challenge.** Prototype, not a real insurance decision; all claim data is synthetic.
 
 **The problem.** A claims handler gets a car claim made of a form, a repair estimate, a photo and sometimes a voice statement. Reading them all takes time, and the contradictions between them are what matter most.
 

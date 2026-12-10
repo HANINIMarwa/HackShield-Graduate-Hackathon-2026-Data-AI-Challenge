@@ -1,6 +1,6 @@
 # VeriClaim - team Copy Paste FC
 
-> **Prototype, not a real insurance decision.** All data is synthetic.
+> **Prototype, not a real insurance decision.** All claim data is synthetic.
 
 VeriClaim turns an auto insurance claim file into a verifiable decision: it validates the claim, reads the
 claim form and the repair estimate, retrieves the contract clauses, computes explainable fraud indicators and
@@ -139,7 +139,7 @@ Scanned (image-only) PDF estimates are read by OCR only on request. To enable it
 ### Report PDF
 
 `python scripts/build_report.py` assembles `docs/report/*.md` in section order into `reports/VeriClaim_report.pdf`
-(mermaid diagrams are drawn as images; measured tables are read from `reports/`). The PDF is git-ignored until the organizers say how to submit it.
+(mermaid diagrams are drawn as images; measured tables are read from `reports/`). The submitted PDF is committed in this repository.
 
 ## Fraud-ring check
 

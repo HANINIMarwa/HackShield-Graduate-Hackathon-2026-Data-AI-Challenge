@@ -3,7 +3,7 @@
 A section whose file is missing becomes a highlighted placeholder; measured tables (audio WER, and the held-out
 metrics once reports/metrics.json exists) are added from the files in reports/. Mermaid diagrams are drawn as images.
 Run from the repository root:  python scripts/build_report.py [--out PATH]
-Needs reportlab and matplotlib (requirements.txt). The PDF is git-ignored until the organizers say how to submit it.
+Needs reportlab and matplotlib (requirements.txt). The submitted PDF is committed.
 """
 from __future__ import annotations
 

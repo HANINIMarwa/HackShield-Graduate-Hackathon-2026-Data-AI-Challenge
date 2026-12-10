@@ -2,10 +2,11 @@
 
 ## Rules decide, models only produce evidence
 
-Every decision comes from explicit rules and simple statistics that can be read, tested and explained. The pipeline has
-**one neural model, and it is optional: Whisper** (`faster-whisper`, speech recognition). It transcribes a voice statement
-and only *produces evidence with a confidence*; it never decides (decision D23). By default it is off: the pipeline reads
-the transcript file next to the audio. This fits the constraints of the challenge: no API key, no cloud, a laptop CPU.
+Every decision comes from explicit rules and simple statistics that can be read, tested and explained. By default
+the pipeline runs **no neural model**. Three are optional and off by default: **Whisper** (`faster-whisper`, speech
+recognition), **RapidOCR** (scanned PDF estimates, D57) and an experimental **YOLOv8n** (real photos, D60). They only
+*produce evidence with a confidence*; they never decide (decision D23). Without Whisper, the pipeline reads the transcript
+file next to the audio. This fits the constraints of the challenge: no API key, no cloud, a laptop CPU.
 
 ## Algorithms
 
@@ -62,7 +63,7 @@ pins the libraries marked "pinned" above and gives ranges for the others.
 
 - Hybrid retrieval (BM25 plus a small embedding model) was measured on the development claims and **not kept**, because it
   did not beat the BM25 query (D47, section 8). The code stays as an experiment, outside the pipeline.
-- A photo detector on a VehiDE subset (D20), a zero-shot claim-type router (D26) and a local-model rewrite of the letter
-  (D34) are not built.
+- The photo detector trained on a VehiDE sample (D60) is an experiment, off by default; no decision rule reads its output.
+- A zero-shot claim-type router (D26) and a local-model rewrite of the letter (D34) are not built.
 
 Such components would only add evidences with a confidence; the arbiter would stay rule-based.

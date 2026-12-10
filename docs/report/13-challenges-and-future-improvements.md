@@ -24,7 +24,7 @@ after its single run.
 
 | Improvement | Why | Status |
 | --- | --- | --- |
-| Real-photo vision on VehiDE | SVG drawings are a stand-in; a detector on real damage photos would replace the geometry rules. Needs `ultralytics` and the dataset, which is never committed. | not started (D20) |
+| Real-photo vision on VehiDE | SVG drawings are a stand-in; a good detector on real damage photos could replace the geometry rules. It needs the full training set and a GPU. | first experiment done (D60): 300 training photos, mAP50 0.268, too weak to use; off by default |
 | Speech recognition accuracy | A larger Whisper model, or a post-check of the year, could remove the year errors; compare WER on a held-out audio set and on real recordings, in several languages. | measured on 6 dev statements only |
 | Hybrid retrieval | BM25 plus embeddings and a reranker, scored on clause recall against the rules. | BM25 plus embeddings measured on the dev claims and not kept (D47); no reranker built (D27) |
 | Retries | Steps have timeouts and error states but no retry. | not built (D24) |

@@ -7,7 +7,7 @@ estimate and, later, photos or a voice statement. The goal of the challenge is t
 the ability to check every conclusion**. VeriClaim is our prototype: it turns a claim file into a *decision file*
 that a human can audit.
 
-> **Prototype, not a real insurance decision.** All data is synthetic.
+> **Prototype, not a real insurance decision.** All claim data is synthetic.
 
 ## What VeriClaim does
 
@@ -34,8 +34,8 @@ Four design rules shape the whole system (`docs/decisions.md`, D5, D11, D23):
 3. **Doubt goes to a human.** Missing or unreadable documents, contradictions, low confidence and any failing
    step lead to `human_review` or `fraud_review`; the system never guesses.
 4. **Local and key-free.** No API key, no cloud service: everything runs on a laptop CPU. The decision is taken by
-   rules. The only neural model is Whisper (optional, for speech): it transcribes the voice statement and only produces
-   evidence, it never decides.
+   rules. Neural models are optional and off by default (Whisper for speech, RapidOCR for scanned
+   estimates, an experimental YOLOv8n for real photos): they only produce evidence, they never decide.
 
 ## What was built (state of the prototype)
 
@@ -53,8 +53,9 @@ Implemented and covered by tests (671 tests in 49 files: all pass on the develop
 - a settlement letter from a template, in English and French;
 - a frozen held-out evaluation set, the evaluation script and an attack benchmark (sections 7 to 12).
 
-Specified in `docs/decisions.md` but **not built** (so not part of any result below): the claim-type router (D26), a photo
-detector on real photos (D20), the HTTP API and the local-model rewrite of the letter (D32, D34). Hybrid retrieval with
+Specified in `docs/decisions.md` but **not built** (so not part of any result below): the claim-type router (D26), the HTTP
+API and the local-model rewrite of the letter (D32, D34). A detector on real photos exists only as an experiment, off by
+default, and no decision rule reads its output (D60, section 8). Hybrid retrieval with
 embeddings was tried on the development claims and not kept (D47).
 
 ## Results on the four development cases

@@ -31,9 +31,6 @@ venv/
 .vscode/
 .idea/
 
-# Copy Paste FC - report not committed until AXA says how to submit it
-reports/*.pdf
-
 # local assistant files
 CLAUDE.md
 .claude/

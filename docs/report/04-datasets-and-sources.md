@@ -1,7 +1,8 @@
 # 4. Datasets used and their sources
 
-All data used by VeriClaim is **synthetic**. No real customer, no real claim, no personal data. Every file listed
-here is in the repository except VehiDE, which we did not use (see the end of this section).
+All claim data used by VeriClaim is **synthetic**: no real customer, no real claim, no personal data. Every file listed
+here is in the repository except VehiDE, a public photo dataset used only for one optional experiment (see the end of
+this section).
 
 ## Overview
 
@@ -61,11 +62,11 @@ SHA-256 hashes before the pipeline was ever run on it (section 7).
 | Fraud low / high / unknown | 9 / 3 / 4 | 23 / 9 / 8 | 32 / 12 / 12 |
 | Claims with a `notes` field | 3 | 6 | 9 |
 
-## VehiDE: not used
+## VehiDE: one optional experiment only
 
 VehiDE (Kaggle, about 13,945 photos of damaged vehicles with annotated regions, licence Apache 2.0 according to
-the dataset page, see `data/vehide/README.md`) is the vehicle-damage dataset recommended by the challenge. **We did
-not download or use it.** Our photo step reads the synthetic SVG drawings of the claim files (D41): the damage side
-comes from the drawing's text and the damage size from its geometry. A detector trained or measured on VehiDE was
-planned as an extra (gate G3) and was not built; it is listed in section 13. No image dataset is committed in the
-repository.
+the dataset page, see `data/vehide/README.md`) is the vehicle-damage dataset recommended by the challenge. We used a
+sample of 400 photos to train and test an experimental detector (D60, results in section 8). It is **off by default, no
+decision rule reads its output, and no result on claims depends on it**. The photo step of the pipeline reads the
+synthetic SVG drawings of the claim files (D41): the damage side comes from the drawing's text and the damage size from
+its geometry. No image dataset is committed in the repository.

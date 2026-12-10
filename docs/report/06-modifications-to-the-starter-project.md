@@ -4,17 +4,18 @@ The starter project is the organizers' repository at its last official commit (`
 logged, one line per change, in `docs/MODIFICATIONS.md`. The comparison below comes from
 `git diff --name-status 0209b9e HEAD`.
 
-## Starter files that were modified (2)
+## Starter files that were modified (3)
 
 | File | Change |
 | --- | --- |
 | `README.md` | An English section was added on top (summary, disclaimer, install and run for Linux and Windows, demo, test, results table of the four development claims, architecture, folder map). The organizers' text is kept below it, unchanged except that its title line became "Starter kit (AXA): VeriClaim Hackathon". |
-| `.gitignore` | Rules added: `.venv/`, `venv/`, `data/vehide/*` (the VehiDE dataset is never committed; its README stays), `results/*.tmp`, `traces/`, model weights (`*.pt`, `*.pth`, `*.safetensors`, `*.onnx`, `*.bin`), notebook checkpoints, editor folders, `reports/*.pdf`, build artefacts of `pip install -e .`, the local review database (`local/`, `*.sqlite`, `*.sqlite3`), and local assistant files. |
+| `.gitignore` | Rules added: `.venv/`, `venv/`, `data/vehide/*` (the VehiDE dataset is never committed; its README stays), `results/*.tmp`, `traces/`, model weights (`*.pt`, `*.pth`, `*.safetensors`, `*.onnx`, `*.bin`), notebook checkpoints, editor folders, build artefacts of `pip install -e .`, the local review database (`local/`, `*.sqlite`, `*.sqlite3`), and local assistant files. |
+| `SUBMISSION.md` | The organizers' checklist, ticked for our submission, with a short note where an item needs one. |
 
 ## Starter files left untouched
 
-All organizer documents (`BRIEF.md`, `ARCHITECTURE.md`, `DATASETS.md`, `EVALUATION.md`, `EVALUATOR_GUIDE.md`,
-`SUBMISSION.md`, `COLLABORATION.md`, `RESULTS_EXPECTATIONS.md`, `.env.example`), the JSON contract
+The other organizer documents (`BRIEF.md`, `ARCHITECTURE.md`, `DATASETS.md`, `EVALUATION.md`, `EVALUATOR_GUIDE.md`,
+`COLLABORATION.md`, `RESULTS_EXPECTATIONS.md`, `.env.example`), the JSON contract
 `contracts/evidence-store.schema.json`, and everything under `data/` (sample claim, synthetic dataset, VehiDE
 instructions). The code was written to fit the contract, not the other way round.
 
@@ -22,14 +23,14 @@ instructions). The code was written to fit the contract, not the other way round
 
 | Area | Files | Content |
 | --- | --- | --- |
-| `src/vericlaim/` | 24 modules + `extractors/` (5 files) | the pipeline: data contract, validation, extractors (form, estimate, photo, voice), contract retrieval, consistency, fraud, fraud rings, evidence store, arbiter, counterfactual, letter, audit log, pipeline, CLI, portal and report code |
+| `src/vericlaim/` | 24 modules + `extractors/` (7 files) | the pipeline: data contract, validation, extractors (form, estimate, photo, voice), contract retrieval, consistency, fraud, fraud rings, evidence store, arbiter, counterfactual, letter, audit log, pipeline, CLI, portal and report code |
 | `tests/` | 49 test files + `conftest.py` | 671 tests (all pass on the development machine; a few skip without a browser, the speech model or an optional install), including end-to-end tests on the four development claims, perturbation tests and headless tests of the Streamlit pages |
 | `app/` | `streamlit_app.py`, `pages/claim_file.py`, `pages/dashboard.py` | the review portal, the claim page and the evaluation dashboard |
 | `web/` | `index.html`, `js/`, `css/`, `data/`, vendored libraries | the web front-end (landing story, claims, rings, results, Attack lab) |
 | `data/` (new folders) | `eval/`, `eval-rings/`, `history/`, `demo-ring/`, `dev-audio/`, `dev-audio-fr/` | synthetic data we generated: held-out set, ring sets, voice statements |
 | `demo/` | 4 files | small demo claims and a PDF with a hidden instruction |
 | `results/` | 4 result files, `example-decision.json`, `.gitkeep` | decisions written by the CLI for the four development claims, in the format of `RESULTS_EXPECTATIONS.md` |
-| `docs/` | `decisions.md`, `PIPELINE.md`, `MODIFICATIONS.md`, `MODEL_CARD.md`, `DATA_CARD.md`, `THIRD_PARTY.md`, `report/` | technical decisions D1 to D56 with their sources, system description, change log, model and data cards, third-party credits, these report sections |
+| `docs/` | `decisions.md`, `PIPELINE.md`, `MODIFICATIONS.md`, `MODEL_CARD.md`, `DATA_CARD.md`, `THIRD_PARTY.md`, `report/` | technical decisions D1 to D61 with their sources, system description, change log, model and data cards, third-party credits, these report sections |
 | `scripts/`, `reports/` | `evaluate.py`, `attack.py`, `evaluate_rings.py`, data generators, web export, report builder; measured outputs | the evaluation script (metrics on the dev and held-out sets), the attack benchmark, the ring evaluation, and their results (`metrics.json`, `robustness.json`, figures) |
 | root | `requirements.txt`, `requirements-dev.txt`, `pyproject.toml`, `Makefile`, `ci/`, `.gitattributes` | dependencies, package definition (Python 3.11 or newer) and code checks |
 | `.claude/` | not in the repository (git-ignored) | local assistant files; no project code or data |
