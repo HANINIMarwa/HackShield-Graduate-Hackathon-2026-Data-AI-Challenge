@@ -227,3 +227,18 @@ def test_polish_results_rows_wording_and_thumbnails():
         head = page.inner_text(".attack-result thead")
         assert "What the pipeline did" in head and "Why" not in head
     _run(check)
+
+
+def test_letter_can_be_switched_to_french():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/claim/CLM-SYN-001")
+        page.wait_for_selector("details.fold")
+        page.locator("details.fold summary", has_text="Letter draft").click()
+        assert "Dear policyholder" in page.inner_text("pre.letter")
+        page.get_by_role("button", name="Français").click()
+        french = page.inner_text("pre.letter")
+        assert "Madame, Monsieur" in french and "Dear" not in french
+        assert page.locator("pre.letter").get_attribute("lang") == "fr"
+        page.get_by_role("button", name="English").click()
+        assert "Dear policyholder" in page.inner_text("pre.letter")
+    _run(check)

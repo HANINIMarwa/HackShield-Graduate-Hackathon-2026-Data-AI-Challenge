@@ -84,3 +84,34 @@ def test_a_reason_with_internal_wording_is_replaced_by_a_neutral_sentence():
     risky = decision.model_copy(update={"explanation": "Linked to CLM-HIS-0001 by ev-network-ring."})
     letter = draft_letter(risky, store)
     assert "CLM-HIS" not in letter and "ev-network" not in letter and "needs to be checked" in letter
+
+
+FR_LEAKS = re.compile(r"fraude|\banneau|r[ée]seau|CLM-HIS|\bev-|ant[ée]c[ée]dent|li[ée]s? |indice|pseudonym", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("claim_id", IDS)
+def test_french_letter_cites_the_same_clauses_and_amount(claim_id):
+    from vericlaim.letter import DISCLAIMER_FR, draft_letter_fr
+    decision, store = _load(claim_id)
+    letter = draft_letter_fr(decision, store)
+    assert decision.claim_id in letter and letter.count(DISCLAIMER_FR) == 2
+    internal = {"C-03", "C-04"}  # their text mentions fraud: the English letter hides it, so does the French one
+    for citation in (c for c in decision.citations if c.startswith("C-")):
+        if citation in internal:
+            assert f"- {citation} (procédure interne de vérification)" in letter
+        else:
+            assert f"- {citation}: " in letter and "(procédure interne" not in letter.split(f"- {citation}")[1].split("\n")[0]
+    if decision.decision == "covered":
+        assert f"{decision.eligible_amount_eur:g} EUR" in letter
+    assert not re.search(r"\b(covered|claim|Dear)\b", letter)  # no English left over
+
+
+def test_french_letters_are_customer_safe_including_the_ring_claim():
+    from vericlaim.letter import draft_letter_fr
+    letters = {cid: draft_letter_fr(*_load(cid)) for cid in IDS}
+    demo = _demo_ring()
+    letters["CLM-DEMO-RING"] = draft_letter_fr(demo.decision, demo.store)
+    for cid, letter in letters.items():
+        found = FR_LEAKS.search(letter.replace(cid, "CLAIM"))
+        assert not found, f"{cid}: French letter mentions '{found.group(0)}'"
+    assert "vérifications supplémentaires" in letters["CLM-DEMO-RING"]

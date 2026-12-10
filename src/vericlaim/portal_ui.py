@@ -15,7 +15,7 @@ import streamlit as st
 
 from vericlaim.cases import known_limits, load_cases, needs_review, photo_files, source_roots, voice_statement
 from vericlaim.evidence_graph import build_graph, to_dot
-from vericlaim.letter import draft_letter
+from vericlaim.letter import draft_letter, draft_letter_fr
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
 from vericlaim.network import ring_dot
 from vericlaim.pipeline import DISCLAIMER
@@ -223,8 +223,9 @@ def render_claim_file() -> None:
                      hide_index=True, width="stretch")
 
     with st.expander("Settlement letter draft"):
-        st.code(draft_letter(Decision.model_validate(d), EvidenceStore.model_validate(case["evidence_store"])),
-                language=None)
+        french = st.radio("Letter language", ["English", "Français"], horizontal=True, key=f"letter-lang-{d['claim_id']}") == "Français"
+        write = draft_letter_fr if french else draft_letter
+        st.code(write(Decision.model_validate(d), EvidenceStore.model_validate(case["evidence_store"])), language=None)
 
     _review_panel(case)
     show_known_limits()

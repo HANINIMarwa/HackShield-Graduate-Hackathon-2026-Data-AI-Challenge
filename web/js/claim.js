@@ -129,7 +129,13 @@ export async function renderClaim(root, c) {
     m.voice ? h("div", { class: "doc voice-doc" }, h("p", { class: "doc-title" }, "Voice statement"), voice(m.voice.file), h("blockquote", {}, m.voice.transcript)) : null,
     net && net.nodes.length > 1 ? h("div", { class: "doc" }, h("p", { class: "doc-title" }, `Linked to ${net.nodes.length - 1} past claims`), h("p", { class: "muted" }, "They share a bank account and a phone with this claim. A link is an indicator, not proof."),
       h("p", { class: "mono ids-line" }, net.nodes.filter((n) => !n.focus).map((n) => n.id).join("  "))) : null);
-  const letter = h("details", { class: "sec fold" }, h("summary", {}, "Letter draft", h("span", { class: "muted" }, " · customer-safe, for a person to review")), h("pre", { class: "letter" }, c.letter));
+  const pre = h("pre", { class: "letter", lang: "en" }, c.letter);
+  const langBtn = (code, label) => h("button", { type: "button", class: "chip lang", "aria-pressed": code === "en" ? "true" : "false", "data-lang": code, onclick: (ev) => {
+    pre.textContent = code === "fr" && c.letter_fr ? c.letter_fr : c.letter; pre.lang = code;
+    ev.currentTarget.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === ev.currentTarget)));
+  } }, label);
+  const letter = h("details", { class: "sec fold" }, h("summary", {}, "Letter draft", h("span", { class: "muted" }, " · customer-safe, for a person to review")),
+    h("div", { class: "langs", role: "group", "aria-label": "Letter language" }, langBtn("en", "English"), langBtn("fr", "Français")), pre);
   const limits = h("details", { class: "sec fold" }, h("summary", {}, "Known limits"), h("ul", { class: "limits" }, DATA.known_limits.map((x) => h("li", {}, x.replace(/`/g, "")))));
 
   root.append(head, h("div", { class: "hero" }, summary, stagePanel), trail, h("div", { class: "lower" }, h("div", {}, counter, letter, limits), material));

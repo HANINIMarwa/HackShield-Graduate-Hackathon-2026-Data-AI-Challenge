@@ -1,0 +1,76 @@
+{
+  "whisper-base-int8": {
+    "n": 2,
+    "mean_wer": {
+      "fr": 0.551,
+      "en": 0.918
+    },
+    "rows": [
+      {
+        "claim_id": "FR-001",
+        "label": "Le 17 novembre 2026, je me garais quand une autre voiture a heurté le côté gauche de ma voiture. La réparation coûte 1850 euros.",
+        "fr": {
+          "whisper": "17 novembre 2016, je me gare quand tu vois tour à un tère côté gauche de ma voiture. La réparation coûte 1850 euros.",
+          "wer": 0.333,
+          "seconds": 2.57
+        },
+        "en": {
+          "whisper": "In November 2017, in 2016, I was able to get my car to the top of my car. The reparation cost 1850 euros.",
+          "wer": 0.875,
+          "seconds": 0.83
+        }
+      },
+      {
+        "claim_id": "FR-002",
+        "label": "Le 20 novembre 2026, j'ai percuté un poteau à faible vitesse et l'avant de ma voiture est abîmé. Le devis est de 4200 euros.",
+        "fr": {
+          "whisper": "Rémonomande 2016, J'ai pencu t'es un photo à famille T'essai la main de ma voiture et ta mime. Rédomé à 2400 euros.",
+          "wer": 0.769,
+          "seconds": 0.89
+        },
+        "en": {
+          "whisper": "The year 2000, 6, I have been cooking a lot of food and food for my family. The year 2000, 100,000.",
+          "wer": 0.962,
+          "seconds": 0.81
+        }
+      }
+    ]
+  },
+  "whisper-small-int8": {
+    "n": 2,
+    "mean_wer": {
+      "fr": 0.293,
+      "en": 0.88
+    },
+    "rows": [
+      {
+        "claim_id": "FR-001",
+        "label": "Le 17 novembre 2026, je me garais quand une autre voiture a heurté le côté gauche de ma voiture. La réparation coûte 1850 euros.",
+        "fr": {
+          "whisper": "Le 17 novembre 2026, je me garai quand une autre voiture a heurte et recluté gauche de ma voiture. La réparation coûte 1850 euros.",
+          "wer": 0.125,
+          "seconds": 6.28
+        },
+        "en": {
+          "whisper": "On November 17, 2026, I was driving another car on the left side of my car. The cost of the repair was 1,850 euros.",
+          "wer": 0.875,
+          "seconds": 2.45
+        }
+      },
+      {
+        "claim_id": "FR-002",
+        "label": "Le 20 novembre 2026, j'ai percuté un poteau à faible vitesse et l'avant de ma voiture est abîmé. Le devis est de 4200 euros.",
+        "fr": {
+          "whisper": "Le main novembre 2006, j'ai percuté un poteau à faim et m'étais sur la main de ma voiture et animé. Le demi est de 4200 euros.",
+          "wer": 0.462,
+          "seconds": 1.93
+        },
+        "en": {
+          "whisper": "In November 2006, I lost a pot of food and my car was damaged. The price was 4200 euros.",
+          "wer": 0.885,
+          "seconds": 1.9
+        }
+      }
+    ]
+  }
+}

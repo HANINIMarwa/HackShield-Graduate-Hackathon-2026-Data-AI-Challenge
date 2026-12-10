@@ -970,7 +970,8 @@ window.VERICLAIM_DATA = {
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-001\n\nDear policyholder,\n\nBased on the documents received, your claim appears to be covered.\nThe eligible amount is 1550 EUR.\n\nReason: Covered. Eligible amount is the estimate of 1850 EUR minus the deductible of 300 EUR.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-05: Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-SYN-001\n\nMadame, Monsieur,\n\nD'après les documents reçus, votre sinistre semble être couvert.\nLe montant éligible est de 1550 EUR.\n\nMotif: Le montant éligible correspond au devis de réparation (1850 EUR) moins la franchise (300 EUR).\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-01: Dommages de collision: les dommages de collision sont couverts lorsque l'incident survient entre les dates d'effet de la police et que les dommages déclarés sont cohérents avec l'événement déclaré.\n- C-05: Franchise: lorsqu'un sinistre couvert est accepté, la franchise prévue par la police est déduite du montant de réparation admissible.\n\nAucune démarche n'est nécessaire de votre part à ce stade.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   },
   {
    "claim_id": "CLM-SYN-002",
@@ -1601,7 +1602,8 @@ window.VERICLAIM_DATA = {
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-002\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-SYN-002\n\nMadame, Monsieur,\n\nNous n'avons pas pu prendre de décision définitive sur votre sinistre avec les documents reçus.\n\nMotif: Certaines informations de votre dossier doivent être vérifiées.\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-03 (procédure interne de vérification)\n\nUn gestionnaire examinera votre dossier et vous contactera si des informations complémentaires sont nécessaires.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   },
   {
    "claim_id": "CLM-SYN-003",
@@ -2747,7 +2749,8 @@ window.VERICLAIM_DATA = {
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-003\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-SYN-003\n\nMadame, Monsieur,\n\nNous n'avons pas pu prendre de décision définitive sur votre sinistre avec les documents reçus.\n\nMotif: Certaines informations de votre dossier doivent être vérifiées.\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-01: Dommages de collision: les dommages de collision sont couverts lorsque l'incident survient entre les dates d'effet de la police et que les dommages déclarés sont cohérents avec l'événement déclaré.\n- C-04 (procédure interne de vérification)\n\nDes vérifications supplémentaires sont nécessaires sur votre dossier. Un gestionnaire vous contactera si des informations complémentaires sont nécessaires.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   },
   {
    "claim_id": "CLM-SYN-004",
@@ -3525,7 +3528,8 @@ window.VERICLAIM_DATA = {
     "photos": [],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-SYN-004\n\nDear policyholder,\n\nBased on the documents received, your claim does not appear to be covered by your policy.\n\nReason: Incident type 'mechanical_failure' is not covered: the policy covers third_party_liability.\n\nContract clauses applied:\n- C-02: Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\nNo further action is needed from you at this stage.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-SYN-004\n\nMadame, Monsieur,\n\nD'après les documents reçus, votre sinistre ne semble pas couvert par votre contrat.\n\nMotif: Le type d'incident déclaré n'est pas couvert par votre contrat.\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-02: Panne mécanique: une panne mécanique sans collision assurée est exclue de la garantie dommages de collision.\n\nAucune démarche n'est nécessaire de votre part à ce stade.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   },
   {
    "claim_id": "CLM-DEMO-001",
@@ -3750,24 +3754,24 @@ window.VERICLAIM_DATA = {
     }
    },
    "timings_ms": {
-    "validation": 0.466,
-    "form": 0.074,
-    "estimate": 0.36,
-    "vision": 0.902,
-    "rag": 0.106,
-    "consistency": 0.116,
-    "fraud": 0.107,
-    "store": 0.065,
-    "arbiter": 0.102,
-    "citation_check": 0.058,
-    "rag_check": 0.56,
-    "total": 3.866
+    "validation": 0.57,
+    "form": 0.089,
+    "estimate": 1.051,
+    "vision": 1.393,
+    "rag": 0.093,
+    "consistency": 0.11,
+    "fraud": 0.09,
+    "store": 0.083,
+    "arbiter": 0.106,
+    "citation_check": 0.05,
+    "rag_check": 0.539,
+    "total": 3.934
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.466,
+     "duration_ms": 0.57,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -3777,7 +3781,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.074,
+     "duration_ms": 0.089,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -3789,7 +3793,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 0.36,
+     "duration_ms": 1.051,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -3801,7 +3805,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.783,
+     "duration_ms": 1.367,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -3811,7 +3815,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.336,
+     "duration_ms": 0.63,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -3821,7 +3825,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.902,
+     "duration_ms": 1.393,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -3831,7 +3835,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.106,
+     "duration_ms": 0.093,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -3839,7 +3843,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.116,
+     "duration_ms": 0.11,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -3847,7 +3851,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.107,
+     "duration_ms": 0.09,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -3855,7 +3859,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 0.065,
+     "duration_ms": 0.083,
      "output_ids": [],
      "summary": "15 evidences",
      "error": null
@@ -3863,7 +3867,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.102,
+     "duration_ms": 0.106,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -3874,7 +3878,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.058,
+     "duration_ms": 0.05,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -3882,7 +3886,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 0.56,
+     "duration_ms": 0.539,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -4174,7 +4178,8 @@ window.VERICLAIM_DATA = {
     ],
     "voice": null
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-001\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-03 (internal review procedure)\n\nA claims handler will review your file and contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-DEMO-001\n\nMadame, Monsieur,\n\nNous n'avons pas pu prendre de décision définitive sur votre sinistre avec les documents reçus.\n\nMotif: Certaines informations de votre dossier doivent être vérifiées.\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-03 (procédure interne de vérification)\n\nUn gestionnaire examinera votre dossier et vous contactera si des informations complémentaires sont nécessaires.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   },
   {
    "claim_id": "CLM-DEMO-RING",
@@ -5696,7 +5701,8 @@ window.VERICLAIM_DATA = {
      "file": "media/CLM-DEMO-RING/statement.wav"
     }
    },
-   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n"
+   "letter": "[Prototype, not a real insurance decision.]\n[DRAFT for human review, not sent to the customer]\n\nClaim CLM-DEMO-RING\n\nDear policyholder,\n\nWe could not reach a final decision on your claim with the documents received.\n\nReason: Some information in your file needs to be checked.\n\nContract clauses applied:\n- C-01: Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n- C-04 (internal review procedure)\n\nAdditional checks are needed on your file. A claims handler will contact you if more information is needed.\n\nKind regards,\nThe claims team\n\n[Prototype, not a real insurance decision.]\n",
+   "letter_fr": "[Prototype, pas une vraie décision d'assurance.]\n[BROUILLON à relire par une personne, non envoyé au client]\n\nSinistre CLM-DEMO-RING\n\nMadame, Monsieur,\n\nNous n'avons pas pu prendre de décision définitive sur votre sinistre avec les documents reçus.\n\nMotif: Certaines informations de votre dossier doivent être vérifiées.\n\nClauses du contrat appliquées (traduction non contractuelle):\n- C-01: Dommages de collision: les dommages de collision sont couverts lorsque l'incident survient entre les dates d'effet de la police et que les dommages déclarés sont cohérents avec l'événement déclaré.\n- C-04 (procédure interne de vérification)\n\nDes vérifications supplémentaires sont nécessaires sur votre dossier. Un gestionnaire vous contactera si des informations complémentaires sont nécessaires.\n\nCordialement,\nL'équipe sinistres\n\n[Prototype, pas une vraie décision d'assurance.]\n"
   }
  ],
  "metrics": {
@@ -12714,6 +12720,6 @@ window.VERICLAIM_DATA = {
   "Degraded demo case: `data/sample-claim/claim.json` has no incident type and its policy `POL-SYN-001` is not in `policies.json`, so the system sends it to `human_review` (`invalid_input` / `extraction_failed`). This is the intended behaviour for an incomplete claim, and we show it in the demo as our degraded case; the 4 synthetic cases are the main demo.",
   "Estimate amounts must be a positive number: `-500`, `0`, `1e3` or free text around the number are rejected as `extraction_failed` (no guessing). Dates are day-first (`18/11/2026`) or ISO; US dates and month names are refused.",
   "Photos (D41): the SVG is a synthetic stand-in for a photo. The damage side (left, right, front, rear) comes from the TEXT of the SVG (title, description, captions), not from the drawing, so a mislabelled SVG gives a wrong side. Damage and severity come from the geometry (red shape area over vehicle area); the thresholds 0.03 and 0.20 are set on three sample drawings and are not calibrated. Only `.svg` files are analysed; `.jpg` and `.png` are ignored. Vision on real photos (the VehiDE detector) is future work and is not built.",
-  "Voice (D42): the default engine (`transcript`) reads the transcript text file and does not listen to the audio. With the real engine (`--asr whisper`, faster-whisper base, int8) the mean word error rate on the 6 dev statements is 0.123 (`reports/audio_wer.json`; dev only, one synthetic voice, short English sentences), the year was misheard in 6 of 6 (2026 read as 2020), day and month were right in 6 of 6, one amount was wrong in 6 (1800 for 9800), the sides were right in 6 of 6. For that reason a conflict between the statement and the other evidences only sends a claim to human review, it never adds to the fraud score, and the year of a recognised date is not compared. Relative dates, numbers written in words and several different dates or amounts in one statement are not understood (no evidence, no guess). The Whisper model is downloaded on first use (needs internet once)."
+  "Voice (D42): the default engine (`transcript`) reads the transcript text file and does not listen to the audio. With the real engine (`--asr whisper`, faster-whisper, int8) the mean word error rate on the 6 dev statements was 0.123 with \"base\" and is 0.009 with \"small\", the default since D46 (`reports/audio_wer.json`, `reports/whisper_compare.json`; the next sentence describes \"base\"; dev only, one synthetic voice, short English sentences), the year was misheard in 6 of 6 (2026 read as 2020), day and month were right in 6 of 6, one amount was wrong in 6 (1800 for 9800), the sides were right in 6 of 6. For that reason a conflict between the statement and the other evidences only sends a claim to human review, it never adds to the fraud score, and the year of a recognised date is not compared. Relative dates, numbers written in words and several different dates or amounts in one statement are not understood (no evidence, no guess). The Whisper model is downloaded on first use (needs internet once)."
  ]
 };

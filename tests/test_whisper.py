@@ -52,3 +52,12 @@ def test_pipeline_with_the_whisper_engine_never_crashes_and_cites_valid_evidence
         assert any(e.evidence_id == "ev-audio-transcript" and e.attributes["engine"] == "whisper-small-int8"
                    for e in r.store.evidences)
         assert r.decision.fraud_score == 0.0 or claim["claim_id"] in {"CLM-SYN-003", "CLM-SYN-004"}  # audio never adds fraud score
+
+
+def test_french_dev_statements_have_labels_and_a_measured_report():
+    fr = DATA.parent / "dev-audio-fr"
+    for claim_id in ("FR-001", "FR-002"):
+        assert (fr / claim_id / "statement.wav").is_file() and "novembre 2026" in (fr / claim_id / "statement.txt").read_text(encoding="utf-8")
+    report = json.loads((DATA.parents[1] / "reports" / "audio_wer_fr.json").read_text(encoding="utf-8"))
+    assert {"whisper-base-int8", "whisper-small-int8"} <= set(report)
+    assert report["whisper-small-int8"]["mean_wer"]["fr"] < report["whisper-small-int8"]["mean_wer"]["en"]  # French setting helps

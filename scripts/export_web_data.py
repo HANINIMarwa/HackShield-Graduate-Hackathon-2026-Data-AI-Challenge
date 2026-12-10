@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vericlaim.cases import known_limits, load_cases, photo_files, source_roots, voice_statement  # noqa: E402
 from vericlaim.evidence_graph import build_graph  # noqa: E402
-from vericlaim.letter import draft_letter  # noqa: E402
+from vericlaim.letter import draft_letter, draft_letter_fr  # noqa: E402
 from vericlaim.models import Decision, EvidenceStore  # noqa: E402
 from vericlaim.network import ring_graph  # noqa: E402
 from vericlaim.pipeline import DISCLAIMER  # noqa: E402
@@ -135,6 +135,8 @@ def claim_entry(case: dict[str, Any], roots: Optional[list[Path]] = None, out: P
     tidy_photo_sources(entry)
     entry["letter"] = draft_letter(Decision.model_validate(entry["decision"]),
                                    EvidenceStore.model_validate(entry["evidence_store"]))
+    entry["letter_fr"] = draft_letter_fr(Decision.model_validate(entry["decision"]),
+                                         EvidenceStore.model_validate(entry["evidence_store"]))
     return entry
 
 
