@@ -29,6 +29,9 @@ function reviewers(R, kpi) {
 }
 
 /* Fraud rings: the dev history and the independent set side by side, never mixed. */
+const scaleSection = (m) => h("section", { class: "sec" }, h("h2", {}, "Throughput on 1,000 claims"),
+  h("p", { class: "lead" }, `${m.claims.toLocaleString("en")} generated claims, one process, no OCR and no vision model: ${m.claims_per_minute.toLocaleString("en")} claims per minute (mean ${m.latency_ms.mean} ms, 95th percentile ${m.latency_ms.p95} ms, slowest ${m.latency_ms.max} ms), peak memory ${m.peak_memory_mb} MB, ${m.crashes} crashes.`),
+  h("p", { class: "muted" }, `${m.setup.machine.cpu_count} logical CPUs, ${m.setup.machine.platform}. ${m.setup.note || ""} Synthetic claims from our own generator: a speed check, not a forecast for real files.`));
 const ocrSection = (m) => { const t = m.summary.text, c = m.summary["scan-clean"], n = m.summary["scan-noisy"], of = (x, k) => `${Math.round(x[k] * x.files)} of ${x.files}`;
   return h("section", { class: "sec" }, h("h2", {}, "Scanned estimates (OCR, optional)"),
     h("p", { class: "lead" }, `Off by default. On 3 dev estimates written as scans, OCR read the amount ${of(c, "amount_eur_accuracy")} times on the clean scan and ${of(n, "amount_eur_accuracy")} on the noisy one, against ${of(t, "amount_eur_accuracy")} for the text PDF, with no wrong amount or date, and the zone read exactly on every scan once its spaces are restored. A field it cannot read is refused and a person looks. Confidence is capped at ${m.summary["scan-clean"].min_confidence}, text is ${t.min_confidence}.`),
@@ -75,6 +78,7 @@ export function renderResults(root) {
       rm ? h("section", { class: "sec" }, h("h2", {}, "Fraud rings"), h("p", { class: "lead" }, `Two synthetic sets, kept apart. The dev history (${rm.history_claims} past claims) was written by the rules author. The independent set was written and labelled by another team member, then run once; no rule was changed after it.`),
         h("dl", { class: "kpis" }, ringCard(rm, "Dev (rule author's history)", kpi), ri ? ringCard(ri, `Independent (${ri.history_claims} claims, labelled by Marwa)`, kpi) : null),
         h("p", { class: "muted" }, "Decoys flagged, dev: ", decoys(rm)), ri ? h("p", { class: "muted" }, "Decoys flagged, independent: ", decoys(ri)) : null) : null,
+      DATA.scale ? scaleSection(DATA.scale) : null,
       DATA.ocr_metrics ? ocrSection(DATA.ocr_metrics) : null);
     countUp(out);
   };

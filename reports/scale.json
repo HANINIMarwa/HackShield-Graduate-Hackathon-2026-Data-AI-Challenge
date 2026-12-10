@@ -1,0 +1,36 @@
+{
+ "claims": 1000,
+ "crashes": 0,
+ "seconds_total": 3.49,
+ "claims_per_minute": 17187.5,
+ "latency_ms": {
+  "mean": 3.49,
+  "p50": 3.05,
+  "p95": 5.27,
+  "max": 76.29
+ },
+ "peak_memory_mb": 71.6,
+ "decisions": {
+  "undetermined": 525,
+  "covered": 375,
+  "not_covered": 100
+ },
+ "routes": {
+  "human_review": 300,
+  "automatic": 475,
+  "fraud_review": 225
+ },
+ "setup": {
+  "voice_engine": "transcript",
+  "ocr": "off",
+  "vision_model": "none",
+  "processes": 1,
+  "seed": 2026,
+  "machine": {
+   "cpu_count": 16,
+   "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+   "python": "3.13.3"
+  },
+  "note": "Run alone on the CPU: the YOLO training had ended."
+ }
+}

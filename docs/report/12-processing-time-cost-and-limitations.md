@@ -35,6 +35,26 @@ average (max 2.72 s) and 6.57 s to load once; "base" takes 0.79 s (load 3.14 s) 
 limits). So a claim with a voice file takes about 2 to 3 seconds with Whisper small. The default engine reads the
 transcript text instead.
 
+## Throughput on 1,000 claims
+
+Source: `reports/scale.json` (`python scripts/scale_test.py --generate`, then `--run`). 1,000 synthetic
+claims from the dev generator (the 40-claim scenario mix repeated 25 times, seed 2026, in `data/scale-test/`, not in
+`data/eval/`), run one after the other in one process on the same laptop (16 logical CPUs, Linux), with the `transcript`
+voice engine, OCR off and no vision model. The YOLO training had ended, so the CPU was free.
+
+| Measure | Value |
+| --- | --- |
+| Claims run, crashes | 1,000, 0 |
+| Total time | 3.5 s |
+| Throughput | about 17,000 claims per minute |
+| Latency per claim | mean 3.5 ms, median 3.1 ms, 95th percentile 5.3 ms, slowest 76.3 ms |
+| Peak memory of the process | 71.6 MB |
+| Outcomes | 475 automatic, 300 human review, 225 fraud review (525 undetermined, 375 covered, 100 not covered) |
+
+These are speed numbers for small synthetic files, not a forecast for real ones: real PDFs, photos and audio are larger,
+Whisper (not used here) takes about 2 seconds per statement, hundreds of times longer than a whole claim here, and OCR takes about 5 to 7 seconds per scanned page.
+The outcome mix is the generator's scenario mix, so it says nothing about real portfolios.
+
 ## Estimated cost per claim
 
 | Item | Value |
