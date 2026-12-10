@@ -94,7 +94,7 @@ export async function renderClaim(root, c) {
   const tourBtn = h("button", { type: "button", class: "btn", onclick: () => car && car.tour((id) => chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)))) }, "Compare sources");
   const resetBtn = h("button", { type: "button", class: "btn ghost", onclick: () => { if (selected) select(selected); car && car.reset(); } }, "Reset view");
   const stagePanel = h("section", { class: "stage" }, stage, h("div", { class: "stage-bar" },
-    h("p", { class: "muted" }, "X-ray view: drag to turn, click a mark for its evidence. Only sides are drawn, the evidence holds no exact spot."), h("div", { class: "stage-actions" }, tourBtn, resetBtn)));
+    h("p", { class: "muted" }, "Drag to turn the car, click a coloured zone for its evidence. Zones mark a side only: the evidence holds no exact spot."), h("div", { class: "stage-actions" }, tourBtn, resetBtn)));
 
   /* traceability */
   const trailRows = d.citations.map((id) => {
