@@ -19,7 +19,7 @@
 | Time per claim, API cost per claim | 4.2 ms mean on a laptop CPU, 0 EUR |
 | Claims that reach a person on the fraud route | 9 of the 12 labelled high-risk, 3 false alarms |
 | Robustness: 12 kinds of attack, 230 variants | 230 of 230 handled, no crash |
-| Tests | 564 passing, 96% line coverage of the pipeline code |
+| Tests | 565 passing, 96% line coverage of the pipeline code |
 
 **What it does not do well.** The fraud score alone, at its fixed threshold of 0.5, finds only 2 of the 12 high-risk held-out claims (it is precise but misses most); the route to a person is what catches 9. The data is synthetic and the sets are small (4 dev, 56 held-out), the fraud-ring check is a development result on a history written by the rules' author, photos are drawings and the voice is text-to-speech. Whisper "small" hears the year wrongly in some statements, so a voice conflict only sends a claim to a person. We say these limits in the report and in the demo.
 
