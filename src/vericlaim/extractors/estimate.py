@@ -2,11 +2,14 @@
 
 Reads labelled lines only ("Montant total TTC: 1850 EUR", "Total amount: ...", "Date du devis: ...",
 "Estimate date: ...", "Zone: ...", "Damaged area: ..."). Any other text in the document, including
-instructions written into it, is ignored. No OCR (D15).
+instructions written into it, is ignored. No OCR unless switched on (D15, D57).
+
+A scanned PDF (no text layer) is read by OCR only when OCR is switched on (`VERICLAIM_OCR=1`, D57); the same
+strict parser then applies and the evidences get a lower confidence than a text PDF.
 
 Errors (recorded, never fatal):
 - invalid_input: unsupported file type;
-- low_quality: empty file, PDF without a text layer, unreadable PDF;
+- low_quality: empty file, PDF without a text layer (OCR off), unreadable PDF, scan that OCR cannot read;
 - extraction_failed: file not found, amount or date missing, unparsable or conflicting.
 The damaged zone is optional: no error when it is absent.
 """
@@ -18,6 +21,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from vericlaim.extractors import ocr
 from vericlaim.formatting import format_amount
 from vericlaim.models import ErrorRecord, ErrorState, Evidence
 
@@ -32,6 +36,8 @@ _PATTERNS = {
     "date": re.compile(_LINE.format(labels=r"date\s+du\s+devis|estimate\s+date"), re.IGNORECASE | re.MULTILINE),
     "zone": re.compile(_LINE.format(labels=r"zone|damaged\s+area"), re.IGNORECASE | re.MULTILINE),
 }
+# OCR often drops the spaces between words ("Montanttotal TTC"): the labels of OCR text accept zero spaces, nothing else changes
+_OCR_PATTERNS = {name: re.compile(pattern.pattern.replace(r"\s+", r"\s*"), pattern.flags) for name, pattern in _PATTERNS.items()}
 _CURRENCY = re.compile(r"\b(?:eur|euros?|ttc)\b|€", re.IGNORECASE)
 _NUMBER = re.compile(r"[0-9][0-9\s\u00a0.,]*")  # ASCII digits only; no sign, no exponent
 
@@ -75,14 +81,28 @@ def parse_date(text: str) -> Optional[dt.date]:
     return None
 
 
-def _read_text(path: Path) -> tuple[Optional[str], Optional[ErrorRecord]]:
-    """Return the document text, or an error record."""
+def _read_scan(path: Path) -> tuple[Optional[str], Optional[ErrorRecord], Optional[float]]:
+    """OCR a PDF without a text layer: `(text, error, mean score)`. Unreadable output is low_quality (human review)."""
+    try:
+        text, score = ocr.ocr_pdf(path)
+    except ImportError:
+        return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP,
+                                 detail="PDF has no text layer and OCR is on but rapidocr-onnxruntime is not installed"), None
+    except Exception as exc:  # broken image, model failure: never fatal
+        return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP, detail=f"OCR failed: {type(exc).__name__}"), None
+    if not text.strip() or score is None or score < ocr.MIN_OCR_SCORE:
+        return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP, detail="scanned PDF is unreadable by OCR"), None
+    return text.replace("\r\n", "\n").replace("\r", "\n"), None, score
+
+
+def _read_text(path: Path, use_ocr: bool = False) -> tuple[Optional[str], Optional[ErrorRecord], Optional[float]]:
+    """Return `(text, error, OCR score)`: the document text and None for the score, or an error record."""
     if not path.is_file():
-        return None, ErrorRecord(state=ErrorState.EXTRACTION_FAILED, step=STEP, detail=f"file not found: {path.name}")
+        return None, ErrorRecord(state=ErrorState.EXTRACTION_FAILED, step=STEP, detail=f"file not found: {path.name}"), None
     suffix = path.suffix.lower()
     if suffix not in SUPPORTED:
         return None, ErrorRecord(state=ErrorState.INVALID_INPUT, step=STEP,
-                                 detail=f"unsupported estimate type '{suffix}' (expected .txt or .pdf)")
+                                 detail=f"unsupported estimate type '{suffix}' (expected .txt or .pdf)"), None
     if suffix == ".txt":
         raw = path.read_bytes()
         try:
@@ -97,17 +117,19 @@ def _read_text(path: Path) -> tuple[Optional[str], Optional[ErrorRecord]]:
             text = "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
         except Exception as exc:  # pypdf raises many error types on broken files
             return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP,
-                                     detail=f"unreadable PDF: {type(exc).__name__}")
+                                     detail=f"unreadable PDF: {type(exc).__name__}"), None
     text = text.replace("\r\n", "\n").replace("\r", "\n")  # Windows / old Mac line endings
     if not text.strip():
+        if suffix == ".pdf" and use_ocr:
+            return _read_scan(path)
         what = "PDF has no text layer (no OCR)" if suffix == ".pdf" else "empty file"
-        return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP, detail=what)
-    return text, None
+        return None, ErrorRecord(state=ErrorState.LOW_QUALITY, step=STEP, detail=what), None
+    return text, None, None
 
 
-def _find(field: str, text: str, parse) -> tuple[Optional[tuple[str, object]], Optional[str]]:
+def _find(field: str, text: str, parse, patterns=_PATTERNS) -> tuple[Optional[tuple[str, object]], Optional[str]]:
     """Return ((label, parsed value), None) or (None, reason) for one labelled field."""
-    matches = list(_PATTERNS[field].finditer(text))
+    matches = list(patterns[field].finditer(text))
     if not matches:
         return None, f"{field} not found"
     values = {}
@@ -122,47 +144,54 @@ def _find(field: str, text: str, parse) -> tuple[Optional[tuple[str, object]], O
     return (label, value), None
 
 
-def extract_estimate(path: Path) -> tuple[list[Evidence], list[ErrorRecord]]:
+def extract_estimate(path: Path, ocr_on: Optional[bool] = None) -> tuple[list[Evidence], list[ErrorRecord]]:
     """Read a repair estimate and return (evidences, errors).
 
-    Evidence ids: ev-pdf-estimate-amount, ev-pdf-estimate-date, ev-pdf-estimate-zone.
+    Evidence ids: ev-pdf-estimate-amount, ev-pdf-estimate-date, ev-pdf-estimate-zone. `ocr_on=None` follows the
+    `VERICLAIM_OCR` setting (off by default); a scan read by OCR gets a lower confidence and says so in its claim.
     """
     path = Path(path)
-    text, error = _read_text(path)
+    text, error, score = _read_text(path, ocr.ocr_enabled() if ocr_on is None else ocr_on)
     if error:
         return [], [error]
+    confidence = CONFIDENCE if score is None else round(min(ocr.OCR_CONFIDENCE, score), 2)
+    suffix = "" if score is None else " (read by OCR)"
+    patterns = _PATTERNS if score is None else _OCR_PATTERNS
+    # OCR may glue the currency to the number ("2000EUR"): separate them, the number rules stay strict
+    amount_parser = parse_amount if score is None else (lambda v: parse_amount(re.sub(r"(?<=\d)(?=[^\W\d_])", " ", v)))
+    extra = {} if score is None else {"ocr": True, "ocr_score": round(score, 3)}
 
     evidences: list[Evidence] = []
     errors: list[ErrorRecord] = []
 
-    found, reason = _find("amount", text, parse_amount)
+    found, reason = _find("amount", text, amount_parser, patterns)
     if found:
         label, amount = found
         evidences.append(Evidence(
             evidence_id="ev-pdf-estimate-amount", source_type="pdf", source_ref=f"{path.name}#{label}",
-            claim=f"The repair estimate states a total amount of {format_amount(amount)} EUR.",
-            confidence=CONFIDENCE, attributes={"amount_eur": amount},
+            claim=f"The repair estimate states a total amount of {format_amount(amount)} EUR{suffix}.",
+            confidence=confidence, attributes={"amount_eur": amount, **extra},
         ))
     else:
         errors.append(ErrorRecord(state=ErrorState.EXTRACTION_FAILED, step=STEP, detail=reason))
 
-    found, reason = _find("date", text, parse_date)
+    found, reason = _find("date", text, parse_date, patterns)
     if found:
         label, day = found
         evidences.append(Evidence(
             evidence_id="ev-pdf-estimate-date", source_type="pdf", source_ref=f"{path.name}#{label}",
-            claim=f"The repair estimate is dated {day.isoformat()}.",
-            confidence=CONFIDENCE, attributes={"estimate_date": day.isoformat()},
+            claim=f"The repair estimate is dated {day.isoformat()}{suffix}.",
+            confidence=confidence, attributes={"estimate_date": day.isoformat(), **extra},
         ))
     else:
         errors.append(ErrorRecord(state=ErrorState.EXTRACTION_FAILED, step=STEP, detail=reason))
 
-    found, _ = _find("zone", text, lambda v: v.strip() or None)
+    found, _ = _find("zone", text, lambda v: v.strip() or None, patterns)
     if found:
         label, zone = found
         evidences.append(Evidence(
             evidence_id="ev-pdf-estimate-zone", source_type="pdf", source_ref=f"{path.name}#{label}",
-            claim=f"The repair estimate covers: {zone}.",
-            confidence=CONFIDENCE, attributes={"zone": zone},
+            claim=f"The repair estimate covers: {zone}{suffix}.",
+            confidence=confidence, attributes={"zone": zone, **extra},
         ))
     return evidences, errors

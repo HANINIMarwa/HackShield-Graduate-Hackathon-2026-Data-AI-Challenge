@@ -127,6 +127,8 @@ faster-whisper (the model is downloaded once, then it runs offline on the CPU). 
 the word error rate: `python scripts/generate_statements.py` then `python scripts/audio_wer.py`
 (needs the OS speech voice: `espeak-ng` on Linux, built in on Windows).
 
+Scanned (image-only) PDF estimates are read by OCR only on request: `python -m vericlaim.cli --all --ocr` (or `VERICLAIM_OCR=1`). It uses `rapidocr-onnxruntime` (pinned in `requirements.txt`), lowers the confidence of what it reads (at most 0.85) and refuses what it cannot read; see D57 and `reports/ocr_metrics.json`.
+
 ### Report PDF
 
 `python scripts/build_report.py` assembles `docs/report/*.md` in section order into `reports/VeriClaim_report.pdf`

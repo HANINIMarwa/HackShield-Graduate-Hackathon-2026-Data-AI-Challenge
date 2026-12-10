@@ -82,3 +82,25 @@ measure robustness to broken and hostile inputs, not accuracy on new claims.
 Error states raised during the benchmark, per step: validation `needs_human_review` 35 and `invalid_input` 12;
 estimate `extraction_failed` 24 and `low_quality` 12; citation validator `citation_invalid` 16; photo
 `low_quality` 12; voice `low_quality` 12 and `extraction_failed` 4 (re-run after the fix).
+
+## OCR on scanned estimates (optional, off by default)
+
+Source: `reports/ocr_metrics.json` (`python scripts/evaluate_ocr.py`), dev set `data/dev-ocr/`, decision D57. These
+numbers are separate from the held-out baseline above: OCR is off in the baseline, and the held-out set was not run again.
+
+Three dev estimates were written three ways: a text PDF, a clean scan (image only, 200 dpi) and a noisy scan (slight
+rotation, blur, grain). The scans are rendered from our own text, so this is a best case, not real paper.
+
+| Version | Files | Amount right | Date right | Zone right (exact) | Zone right (spaces ignored) | Wrong amount or date | Mean time per file |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Text PDF | 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 | 0.04 s |
+| Clean scan, OCR | 3 | 2 of 3 | 3 of 3 | 0 of 3 | 3 of 3 | 0 | 5.3 s |
+| Noisy scan, OCR | 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 | 0 | 5.0 s |
+
+- A field that OCR cannot read is refused and recorded (`extraction_failed`), so a person looks: the clean scan of the
+  first estimate read "20o0EUR" and was refused.
+- OCR drops the spaces between words, so the zone reads "aile avantgauche" instead of "aile avant gauche".
+- Evidences read by OCR have a confidence of at most 0.85 (text: 0.99); a scan that OCR cannot read at all stays
+  `low_quality` and goes to human review, as before.
+- With 3 estimates and 6 scans these are indications, not a measure of real scans (the noisy scan beat the clean one on
+  the amount by chance). The time includes loading the model and ran while another job used the CPU.

@@ -1,0 +1,65 @@
+[
+ {
+  "file": "est-1-text.pdf",
+  "kind": "text",
+  "amount_eur": 2000,
+  "estimate_date": "2026-11-08",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-1-scan-clean.pdf",
+  "kind": "scan-clean",
+  "amount_eur": 2000,
+  "estimate_date": "2026-11-08",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-1-scan-noisy.pdf",
+  "kind": "scan-noisy",
+  "amount_eur": 2000,
+  "estimate_date": "2026-11-08",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-2-text.pdf",
+  "kind": "text",
+  "amount_eur": 3620,
+  "estimate_date": "2026-11-14",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-2-scan-clean.pdf",
+  "kind": "scan-clean",
+  "amount_eur": 3620,
+  "estimate_date": "2026-11-14",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-2-scan-noisy.pdf",
+  "kind": "scan-noisy",
+  "amount_eur": 3620,
+  "estimate_date": "2026-11-14",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-3-text.pdf",
+  "kind": "text",
+  "amount_eur": 1790,
+  "estimate_date": "2026-11-17",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-3-scan-clean.pdf",
+  "kind": "scan-clean",
+  "amount_eur": 1790,
+  "estimate_date": "2026-11-17",
+  "zone": "aile avant gauche"
+ },
+ {
+  "file": "est-3-scan-noisy.pdf",
+  "kind": "scan-noisy",
+  "amount_eur": 1790,
+  "estimate_date": "2026-11-17",
+  "zone": "aile avant gauche"
+ }
+]

@@ -38,7 +38,7 @@ Held-out: 56 claims (16 hand-labelled by a claims handler, 40 generated with fix
 Voice (dev only, 6 statements, one synthetic voice): word error rate 0.009 with "small" (0.123 with "base"); year read correctly in 5 of 6. French (2 statements): 0.293 with the language set to French. Clause retrieval against the rule-cited clauses: 0.75 recall at best (v2) on the dev claims; a dense hybrid did not beat it (D47).
 
 ## Limits and risks
-- Synthetic data only; photos are SVG drawings and voice is text-to-speech, so real-world noise, accents, dark photos and scanned PDFs are untested.
+- Synthetic data only; photos are SVG drawings and voice is text-to-speech, so real-world noise, accents and dark photos are untested; scanned PDFs are read only by the optional OCR (off by default, D57), measured on 6 synthetic scans.
 - The rules were written by the team and are tuned for these claim types: collision and mechanical failure, 5 clauses. Other incident types go to a person.
 - The fraud score misses most high-risk claims on its own at 0.5; the system relies on the route and on a person.
 - Exact matching of identifiers (phone, bank account, plate) in the ring check: a typo is not matched.

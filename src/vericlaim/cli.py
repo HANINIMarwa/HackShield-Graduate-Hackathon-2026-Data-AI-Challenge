@@ -141,9 +141,13 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="tamper-evident decision log (hash chain, D50); verify with: python -m vericlaim.audit_log verify")
     parser.add_argument("--asr", choices=("transcript", "whisper"),
                         help="speech engine for voice statements (default: VERICLAIM_ASR or transcript)")
+    parser.add_argument("--ocr", action="store_true",
+                        help="read scanned (image-only) PDF estimates with OCR; off by default (D57, needs rapidocr-onnxruntime)")
     args = parser.parse_args(argv)
     if args.asr:
         os.environ["VERICLAIM_ASR"] = args.asr
+    if args.ocr:
+        os.environ["VERICLAIM_OCR"] = "1"
 
     try:
         claims, policies = load_dataset(args.data)

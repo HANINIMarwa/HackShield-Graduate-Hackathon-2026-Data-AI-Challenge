@@ -360,3 +360,12 @@ def test_a_slow_page_never_draws_over_a_newer_navigation():
         assert page.locator(".verdict").count() == 0
         assert "CLM-SYN-002" not in page.inner_text("#crumbs")
     _run(check)
+
+
+def test_results_page_shows_the_optional_ocr_measurement():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".kpis")
+        text = page.inner_text("#screen")
+        assert "Scanned estimates (OCR, optional)" in text and "Off by default" in text and "Tiny synthetic sample" in text
+    _run(check)
