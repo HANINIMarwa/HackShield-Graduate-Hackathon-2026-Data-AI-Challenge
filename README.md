@@ -8,6 +8,8 @@ lets a **blind arbiter** (deterministic rules that only see the EvidenceStore, n
 `covered`, `not_covered` or `undetermined`, routed to `automatic`, `human_review` or `fraud_review`.
 Every decision cites the evidences it rests on. No API key and no cloud: everything runs locally on a CPU.
 
+**Live demo (static replay):** https://haninimarwa.github.io/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/ (the Attack lab replays stored results of the real pipeline; run the repository locally for live attacks).
+
 ![Demo: the landing story, the fraud-ring claim CLM-DEMO-RING, the Attack lab](docs/demo.gif)
 
 *A 20-second tour of the web demo (screen recording of `scripts/serve_web.py`; regenerate with `python scripts/record_demo_gif.py`).*
