@@ -1,0 +1,342 @@
+{
+  "set": "dev: 4 synthetic claims + CLM-AUD-005/006 (not held-out)",
+  "top_k": 3,
+  "hybrid_load_and_first_query_seconds": 0.01,
+  "summary": {
+    "v1": {
+      "n_measurable": 6,
+      "mean_recall": 0.333,
+      "agrees": 1,
+      "mean_ms": 0.14
+    },
+    "v2": {
+      "n_measurable": 6,
+      "mean_recall": 0.75,
+      "agrees": 4,
+      "mean_ms": 0.25
+    },
+    "v2+policy": {
+      "n_measurable": 6,
+      "mean_recall": 0.667,
+      "agrees": 4,
+      "mean_ms": 0.26
+    },
+    "hybrid": {
+      "n_measurable": 6,
+      "mean_recall": 0.583,
+      "agrees": 3,
+      "mean_ms": 10.2
+    }
+  },
+  "rows": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "rule_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "variants": {
+        "v1": {
+          "query": "collision Lateral impact while parking.",
+          "top3": [
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.5,
+          "agrees": false,
+          "ms": 0.15
+        },
+        "v2": {
+          "query": "collision",
+          "top3": [
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.5,
+          "agrees": false,
+          "ms": 0.06
+        },
+        "v2+policy": {
+          "query": "collision deductible",
+          "top3": [
+            "C-05",
+            "C-02",
+            "C-01"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.08
+        },
+        "hybrid": {
+          "query": "collision deductible",
+          "top3": [
+            "C-05",
+            "C-01",
+            "C-02"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 5.43
+        }
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "rule_clauses": [
+        "C-03"
+      ],
+      "variants": {
+        "v1": {
+          "query": "collision Front impact at low speed.",
+          "top3": [
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.16
+        },
+        "v2": {
+          "query": "collision Damage is declared () but no photo shows any (); it may be another angle, so a human should look. needs human review repair estimate missing (no .txt or .pdf attachment)",
+          "top3": [
+            "C-03",
+            "C-04",
+            "C-01"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.48
+        },
+        "v2+policy": {
+          "query": "collision Damage is declared () but no photo shows any (); it may be another angle, so a human should look. needs human review repair estimate missing (no .txt or .pdf attachment) deductible",
+          "top3": [
+            "C-03",
+            "C-04",
+            "C-05"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.51
+        },
+        "hybrid": {
+          "query": "collision Damage is declared () but no photo shows any (); it may be another angle, so a human should look. needs human review repair estimate missing (no .txt or .pdf attachment) deductible",
+          "top3": [
+            "C-03",
+            "C-02",
+            "C-04"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 12.2
+        }
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "rule_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "variants": {
+        "v1": {
+          "query": "collision Major damage reported after an alleged overnight incident.",
+          "top3": [
+            "C-01",
+            "C-02",
+            "C-03"
+          ],
+          "recall": 0.5,
+          "agrees": false,
+          "ms": 0.13
+        },
+        "v2": {
+          "query": "collision Declared amount 9800 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-25 ().",
+          "top3": [
+            "C-04",
+            "C-05",
+            "C-01"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.17
+        },
+        "v2+policy": {
+          "query": "collision Declared amount 9800 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-25 (). deductible",
+          "top3": [
+            "C-05",
+            "C-04",
+            "C-01"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.17
+        },
+        "hybrid": {
+          "query": "collision Declared amount 9800 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-25 (). deductible",
+          "top3": [
+            "C-05",
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.5,
+          "agrees": false,
+          "ms": 11.29
+        }
+      }
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "rule_clauses": [
+        "C-02"
+      ],
+      "variants": {
+        "v1": {
+          "query": "mechanical_failure Engine failure without a collision.",
+          "top3": [
+            "C-02",
+            "C-01",
+            "C-04"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.18
+        },
+        "v2": {
+          "query": "mechanical failure Declared amount 3100 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-28 ().",
+          "top3": [
+            "C-04",
+            "C-02",
+            "C-05"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.47
+        },
+        "v2+policy": {
+          "query": "mechanical failure Declared amount 3100 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-28 ().",
+          "top3": [
+            "C-04",
+            "C-02",
+            "C-05"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.45
+        },
+        "hybrid": {
+          "query": "mechanical failure Declared amount 3100 EUR () differs by more than 15% from the estimate amount 1850 EUR (). Estimate dated 2026-11-18 () is before the incident date 2026-11-28 ().",
+          "top3": [
+            "C-02",
+            "C-04",
+            "C-05"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 11.41
+        }
+      }
+    },
+    {
+      "claim_id": "CLM-AUD-005",
+      "rule_clauses": [
+        "C-03"
+      ],
+      "variants": {
+        "v1": {
+          "query": "collision Lateral impact while parking.",
+          "top3": [
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.11
+        },
+        "v2": {
+          "query": "collision The voice statement (: right, side) names a different lateral side than the estimate zone (: front, left). The voice statement (: right, side) names a different lateral side than the damaged photo (: front, left, side).",
+          "top3": [
+            "C-04",
+            "C-01",
+            "C-05"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.2
+        },
+        "v2+policy": {
+          "query": "collision The voice statement (: right, side) names a different lateral side than the estimate zone (: front, left). The voice statement (: right, side) names a different lateral side than the damaged photo (: front, left, side). deductible",
+          "top3": [
+            "C-05",
+            "C-04",
+            "C-01"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.2
+        },
+        "hybrid": {
+          "query": "collision The voice statement (: right, side) names a different lateral side than the estimate zone (: front, left). The voice statement (: right, side) names a different lateral side than the damaged photo (: front, left, side). deductible",
+          "top3": [
+            "C-05",
+            "C-02",
+            "C-04"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 12.64
+        }
+      }
+    },
+    {
+      "claim_id": "CLM-AUD-006",
+      "rule_clauses": [
+        "C-03"
+      ],
+      "variants": {
+        "v1": {
+          "query": "collision Lateral impact while parking.",
+          "top3": [
+            "C-02",
+            "C-01"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.08
+        },
+        "v2": {
+          "query": "collision The voice statement gives the date 2026-11-19 (), but the form declares the incident on 2026-11-17 ().",
+          "top3": [
+            "C-01",
+            "C-04",
+            "C-03"
+          ],
+          "recall": 1.0,
+          "agrees": true,
+          "ms": 0.12
+        },
+        "v2+policy": {
+          "query": "collision The voice statement gives the date 2026-11-19 (), but the form declares the incident on 2026-11-17 (). deductible",
+          "top3": [
+            "C-05",
+            "C-01",
+            "C-04"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 0.13
+        },
+        "hybrid": {
+          "query": "collision The voice statement gives the date 2026-11-19 (), but the form declares the incident on 2026-11-17 (). deductible",
+          "top3": [
+            "C-05",
+            "C-01",
+            "C-02"
+          ],
+          "recall": 0.0,
+          "agrees": false,
+          "ms": 8.24
+        }
+      }
+    }
+  ]
+}

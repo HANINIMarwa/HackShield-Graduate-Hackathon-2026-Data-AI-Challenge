@@ -83,3 +83,35 @@ def test_query_v2_is_empty_without_facts_and_deterministic():
     assert build_query_v2(_store()) == ""
     store = _store([_ev("ev-form-incident-type", incident_type="collision")], ["a b c"])
     assert build_query_v2(store) == build_query_v2(store)
+
+
+def _store_with_deductible(amount):
+    return EvidenceStore(claim_id="X", evidences=[Evidence(
+        evidence_id="ev-policy-deductible", source_type="form", source_ref="policies.json", claim="deductible",
+        attributes={"deductible_eur": amount}, confidence=1.0)], consistency=Consistency(status="consistent", issues=[]), validation=[])
+
+
+def test_query_v2_policy_facts_add_deductible_only_when_positive():
+    assert "deductible" in build_query_v2(_store_with_deductible(300), policy_facts=True)
+    assert "deductible" not in build_query_v2(_store_with_deductible(0), policy_facts=True)
+    assert "deductible" not in build_query_v2(_store_with_deductible(300))  # default query (D38) is unchanged
+
+
+def test_hybrid_fusion_prefers_a_clause_both_rankings_like(monkeypatch):
+    """Reciprocal rank fusion with a stub encoder (no model download): the clause ranked well twice wins."""
+    import numpy as np
+
+    from vericlaim import dense_rag
+    clauses = load_clauses()
+
+    def fake_embed(texts, prefix):
+        vectors = np.zeros((len(texts), 5))
+        for row, text in enumerate(texts):
+            hit = 1 if prefix == "query: " else next((i for i, c in enumerate(clauses) if c.title in text), 0)
+            vectors[row, hit if prefix == "passage: " else 1] = 1.0  # the query vector points at clause index 1 (C-02)
+        return vectors
+    monkeypatch.setattr(dense_rag, "embed", fake_embed)
+    hits = dense_rag.HybridRetriever(clauses).retrieve("mechanical failure engine breakdown", k=2)
+    assert hits[0].attributes["clause_id"] == "C-02" and hits[0].confidence == 1.0
+    assert hits[0].attributes["selected_by"] == "hybrid"
+    assert dense_rag.HybridRetriever(clauses).retrieve("   ") == []

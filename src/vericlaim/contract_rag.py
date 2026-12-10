@@ -57,12 +57,13 @@ def clause_evidence(clause: Clause, selected_by: str, confidence: float = 1.0,
     )
 
 
-def build_query_v2(store: EvidenceStore) -> str:
+def build_query_v2(store: EvidenceStore, policy_facts: bool = False) -> str:
     """Retrieval query v2 (D38), built from facts in the EvidenceStore only: never from the decision.
 
     Parts, in this order: the declared incident type (underscores become spaces), the consistency issue
     sentences (evidence ids removed), and for every `ev-validation-*` evidence its state and detail.
     The free-text description and the other evidences are not used. v1 stays `type + description`.
+    With `policy_facts` (D47) a policy that has a deductible above 0 adds the word "deductible", the topic of clause C-05.
     """
     parts: list[str] = []
     for ev in store.evidences:
@@ -76,6 +77,9 @@ def build_query_v2(store: EvidenceStore) -> str:
         if ev.evidence_id.startswith("ev-validation-"):
             parts.append(str(ev.attributes.get("state", "")).replace("_", " "))
             parts.append(str(ev.attributes.get("detail", "")))
+    if policy_facts and any(ev.evidence_id == "ev-policy-deductible" and (ev.attributes.get("deductible_eur") or 0) > 0
+                            for ev in store.evidences):
+        parts.append("deductible")
     return " ".join(" ".join(p.split()) for p in parts if p.strip())
 
 
