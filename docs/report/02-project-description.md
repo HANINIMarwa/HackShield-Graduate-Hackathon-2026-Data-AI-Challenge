@@ -39,7 +39,7 @@ Four design rules shape the whole system (`docs/decisions.md`, D5, D11, D23):
 
 ## What was built (state of the prototype)
 
-Implemented and covered by tests (569 tests in 42 files: 567 pass, 2 are skipped):
+Implemented and covered by tests (570 tests in 42 files: 568 pass, 2 are skipped):
 
 - claim validation (domain, policy, file types, repair estimate present);
 - extraction from the claim form, the policy and the repair estimate (`.txt` or text-based `.pdf`);

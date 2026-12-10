@@ -3778,24 +3778,24 @@ window.VERICLAIM_DATA = {
     }
    },
    "timings_ms": {
-    "validation": 0.546,
-    "form": 0.127,
-    "estimate": 1.125,
-    "vision": 1.474,
-    "rag": 0.119,
-    "consistency": 0.122,
-    "fraud": 0.105,
-    "store": 0.066,
-    "arbiter": 0.103,
-    "citation_check": 0.053,
-    "rag_check": 0.527,
-    "total": 4.113
+    "validation": 1.726,
+    "form": 0.271,
+    "estimate": 0.817,
+    "vision": 1.883,
+    "rag": 0.214,
+    "consistency": 0.199,
+    "fraud": 0.168,
+    "store": 0.113,
+    "arbiter": 0.172,
+    "citation_check": 0.096,
+    "rag_check": 0.466,
+    "total": 6.395
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.546,
+     "duration_ms": 1.726,
      "output_ids": [
       "ev-validation-unknown-policy"
      ],
@@ -3805,7 +3805,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.127,
+     "duration_ms": 0.271,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-amount",
@@ -3817,7 +3817,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 1.125,
+     "duration_ms": 0.817,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -3829,7 +3829,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 0.834,
+     "duration_ms": 1.411,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -3839,7 +3839,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.248,
+     "duration_ms": 1.751,
      "output_ids": [
       "ev-photo-front-bumper"
      ],
@@ -3849,7 +3849,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 1.474,
+     "duration_ms": 1.883,
      "output_ids": [
       "ev-photo-rear-view"
      ],
@@ -3859,7 +3859,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 0.119,
+     "duration_ms": 0.214,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -3867,7 +3867,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.122,
+     "duration_ms": 0.199,
      "output_ids": [],
      "summary": "consistent, 0 issue(s)",
      "error": null
@@ -3875,7 +3875,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 0.105,
+     "duration_ms": 0.168,
      "output_ids": [],
      "summary": "score 0, 0 indicator(s)",
      "error": null
@@ -3883,7 +3883,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 0.066,
+     "duration_ms": 0.113,
      "output_ids": [],
      "summary": "15 evidences",
      "error": null
@@ -3891,7 +3891,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 0.103,
+     "duration_ms": 0.172,
      "output_ids": [
       "C-03",
       "ev-validation-unknown-policy"
@@ -3902,7 +3902,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.053,
+     "duration_ms": 0.096,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -3910,7 +3910,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 0.527,
+     "duration_ms": 0.466,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -4575,26 +4575,26 @@ window.VERICLAIM_DATA = {
     }
    },
    "timings_ms": {
-    "validation": 0.824,
-    "form": 0.395,
-    "estimate": 1.067,
-    "network": 7.73,
-    "vision": 7.602,
-    "audio": 1.007,
-    "rag": 2.985,
-    "consistency": 0.965,
-    "fraud": 2.804,
-    "store": 2.847,
-    "arbiter": 3.097,
-    "citation_check": 0.817,
-    "rag_check": 2.195,
-    "total": 34.978
+    "validation": 1.38,
+    "form": 0.179,
+    "estimate": 0.703,
+    "network": 3.958,
+    "vision": 4.397,
+    "audio": 4.554,
+    "rag": 0.196,
+    "consistency": 0.223,
+    "fraud": 0.161,
+    "store": 0.142,
+    "arbiter": 0.248,
+    "citation_check": 0.17,
+    "rag_check": 0.886,
+    "total": 9.072
    },
    "trace": [
     {
      "step": "validation",
      "status": "ok",
-     "duration_ms": 0.824,
+     "duration_ms": 1.38,
      "output_ids": [],
      "summary": "0 problem(s)",
      "error": null
@@ -4602,7 +4602,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "form",
      "status": "ok",
-     "duration_ms": 0.395,
+     "duration_ms": 0.179,
      "output_ids": [
       "ev-form-incident-date",
       "ev-form-incident-type",
@@ -4618,7 +4618,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "estimate",
      "status": "ok",
-     "duration_ms": 1.067,
+     "duration_ms": 0.703,
      "output_ids": [
       "ev-pdf-estimate-amount",
       "ev-pdf-estimate-date",
@@ -4630,7 +4630,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "network",
      "status": "ok",
-     "duration_ms": 7.73,
+     "duration_ms": 3.958,
      "output_ids": [
       "ev-network-ring",
       "ev-network-context"
@@ -4641,7 +4641,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "vision",
      "status": "ok",
-     "duration_ms": 7.602,
+     "duration_ms": 4.397,
      "output_ids": [
       "ev-photo-left-side"
      ],
@@ -4651,7 +4651,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "audio",
      "status": "ok",
-     "duration_ms": 1.007,
+     "duration_ms": 4.554,
      "output_ids": [
       "ev-audio-transcript",
       "ev-audio-date",
@@ -4664,7 +4664,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag",
      "status": "ok",
-     "duration_ms": 2.985,
+     "duration_ms": 0.196,
      "output_ids": [],
      "summary": "5 clauses loaded",
      "error": null
@@ -4672,7 +4672,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "consistency",
      "status": "ok",
-     "duration_ms": 0.965,
+     "duration_ms": 0.223,
      "output_ids": [],
      "summary": "inconsistent, 3 issue(s)",
      "error": null
@@ -4680,7 +4680,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "fraud",
      "status": "ok",
-     "duration_ms": 2.804,
+     "duration_ms": 0.161,
      "output_ids": [],
      "summary": "score 0.9, 2 indicator(s)",
      "error": null
@@ -4688,7 +4688,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "store",
      "status": "ok",
-     "duration_ms": 2.847,
+     "duration_ms": 0.142,
      "output_ids": [],
      "summary": "22 evidences",
      "error": null
@@ -4696,7 +4696,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "arbiter",
      "status": "ok",
-     "duration_ms": 3.097,
+     "duration_ms": 0.248,
      "output_ids": [
       "C-01",
       "C-04",
@@ -4713,7 +4713,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "citation_check",
      "status": "ok",
-     "duration_ms": 0.817,
+     "duration_ms": 0.17,
      "output_ids": [],
      "summary": "ok",
      "error": null
@@ -4721,7 +4721,7 @@ window.VERICLAIM_DATA = {
     {
      "step": "rag_check",
      "status": "ok",
-     "duration_ms": 2.195,
+     "duration_ms": 0.886,
      "output_ids": [],
      "summary": "v1 agrees: False; v2 agrees: True",
      "error": null
@@ -4757,7 +4757,7 @@ window.VERICLAIM_DATA = {
    },
    "rag_agrees_with_rules": false,
    "rag_v2_agrees_with_rules": true,
-   "result_file": "results/CLM-DEMO-RING.json",
+   "result_file": null,
    "counterfactual": {
     "changed": false,
     "edits": [],
@@ -12734,6 +12734,93 @@ window.VERICLAIM_DATA = {
   "protocol": "leave one out: each past claim is checked against all the other past claims",
   "generated_at": "2026-12-09T23:16:36"
  },
+ "ring_metrics_independent": {
+  "set": "independent (Marwa)",
+  "rule": {
+   "min_claims": 3,
+   "min_shared_types": 2,
+   "strong_types": [
+    "bank_account",
+    "plate",
+    "witness"
+   ],
+   "weight": 0.5
+  },
+  "history_claims": 42,
+  "claim_level": {
+   "positives": 12,
+   "flagged": 14,
+   "tp": 8,
+   "fp": 6,
+   "fn": 4,
+   "tn": 24,
+   "precision": 0.5714,
+   "recall": 0.6667,
+   "f1": 0.6154
+  },
+  "ring_level": {
+   "rings": 3,
+   "fully_found": 2,
+   "recall": 0.6667
+  },
+  "decoys": {
+   "family_household": {
+    "n": 3,
+    "flagged": 0,
+    "hard": false
+   },
+   "couple_joint_account": {
+    "n": 2,
+    "flagged": 0,
+    "hard": false
+   },
+   "busy_garage": {
+    "n": 6,
+    "flagged": 0,
+    "hard": false
+   },
+   "tow_truck_witness": {
+    "n": 3,
+    "flagged": 0,
+    "hard": false
+   },
+   "recycled_phone_pair_1": {
+    "n": 2,
+    "flagged": 0,
+    "hard": false
+   },
+   "recycled_phone_pair_2": {
+    "n": 2,
+    "flagged": 0,
+    "hard": false
+   },
+   "rental_car": {
+    "n": 3,
+    "flagged": 0,
+    "hard": false
+   },
+   "family_with_one_car": {
+    "n": 3,
+    "flagged": 3,
+    "hard": true
+   },
+   "rental_fleet_company_phone": {
+    "n": 3,
+    "flagged": 3,
+    "hard": true
+   }
+  },
+  "false_positive_claims": [
+   "CLM-IR-034",
+   "CLM-IR-035",
+   "CLM-IR-036",
+   "CLM-IR-037",
+   "CLM-IR-038",
+   "CLM-IR-039"
+  ],
+  "protocol": "leave one out: each past claim is checked against all the other past claims",
+  "generated_at": "2026-12-10T05:52:48"
+ },
  "figures": [
   "figures/fig_dev_confusion.png",
   "figures/fig_dev_fraud_scores.png",
@@ -12749,14 +12836,20 @@ window.VERICLAIM_DATA = {
   "figures/fig_held_out_hand_labelled_latency.png"
  ],
  "known_limits": [
-  "Fraud ring (D44): the history is synthetic and written by the rules author, so the ring numbers (`reports/ring_metrics.json`) are dev numbers, not independent results (an independent set is written separately). The match is exact after normalisation (case, spaces, dashes in phones, plates and accounts): a typo or another spelling of an address is not matched. The rule needs every pair of the cluster to share 2 identifier types, so a chain of claims or a ring whose pairs share only one type is missed. Two claims that share only an address and a phone are shown as household context (no score); the refinement that does this was tuned on our own dev history (before: 3 false positives on the household decoy, after: 0), so its 100 % precision is optimistic. A family that also shares a car (plate) or a bank account can still look like a ring, which is why the indicator goes to a human and is never a finding. The 4 dev and 56 held-out claims carry no identifiers, so the ring check was not measured on them. Pseudonyms (salted SHA-256) keep raw values off screens, logs and files, but a guessable value such as a phone number could be brute-forced by someone holding the salt: this is not anonymisation against a stolen database. A real deployment would need a legal basis for comparing identifiers across claims.",
+  "Fraud ring (D44): the history is synthetic and written by the rules author, so the ring numbers (`reports/ring_metrics.json`) are dev numbers, not independent results (an independent set of 42 claims labelled by Marwa found 2 of 3 rings (precision 57.1 %, recall 66.7 %, reports/ring_metrics_independent.json)). The match is exact after normalisation (case, spaces, dashes in phones, plates and accounts): a typo or another spelling of an address is not matched. The rule needs every pair of the cluster to share 2 identifier types, so a chain of claims or a ring whose pairs share only one type is missed. Two claims that share only an address and a phone are shown as household context (no score); the refinement that does this was tuned on our own dev history (before: 3 false positives on the household decoy, after: 0), so its 100 % precision is optimistic. A family that also shares a car (plate) or a bank account can still look like a ring, which is why the indicator goes to a human and is never a finding. The 4 dev and 56 held-out claims carry no identifiers, so the ring check was not measured on them. Pseudonyms (salted SHA-256) keep raw values off screens, logs and files, but a guessable value such as a phone number could be brute-forced by someone holding the salt: this is not anonymisation against a stolen database. A real deployment would need a legal basis for comparing identifiers across claims.",
   "CLM-SYN-004 shares its repair estimate with CLM-SYN-001; its fraud label (`low`) disagrees with the contradictions present in its files (see D10).",
   "A UTF-16 `.txt` estimate (Notepad \"Unicode\") is read as garbage and reported as `extraction_failed` (\"amount not found\") instead of `low_quality`. UTF-8 (with or without BOM) and latin-1 are supported.",
   "In the sample-claim format (`data/sample-claim/claim.json`), the inline `policy.coverage` and `policy.deductible_eur` are ignored: the policy always comes from `policies.json`.",
   "Degraded demo case: `data/sample-claim/claim.json` has no incident type and its policy `POL-SYN-001` is not in `policies.json`, so the system sends it to `human_review` (`invalid_input` / `extraction_failed`). This is the intended behaviour for an incomplete claim, and we show it in the demo as our degraded case; the 4 synthetic cases are the main demo.",
   "Estimate amounts must be a positive number: `-500`, `0`, `1e3` or free text around the number are rejected as `extraction_failed` (no guessing). Dates are day-first (`18/11/2026`) or ISO; US dates and month names are refused.",
   "Photos (D41): the SVG is a synthetic stand-in for a photo. The damage side (left, right, front, rear) comes from the TEXT of the SVG (title, description, captions), not from the drawing, so a mislabelled SVG gives a wrong side. Damage and severity come from the geometry (red shape area over vehicle area); the thresholds 0.03 and 0.20 are set on three sample drawings and are not calibrated. Only `.svg` files are analysed; `.jpg` and `.png` are ignored. Vision on real photos (the VehiDE detector) is future work and is not built.",
-  "Voice (D42): the default engine (`transcript`) reads the transcript text file and does not listen to the audio. With the real engine (`--asr whisper`, faster-whisper, int8) the mean word error rate on the 6 dev statements was 0.123 with \"base\" and is 0.009 with \"small\", the default since D46 (`reports/audio_wer.json`, `reports/whisper_compare.json`; the next sentence describes \"base\"; dev only, one synthetic voice, short English sentences), the year was misheard in 6 of 6 (2026 read as 2020), day and month were right in 6 of 6, one amount was wrong in 6 (1800 for 9800), the sides were right in 6 of 6. For that reason a conflict between the statement and the other evidences only sends a claim to human review, it never adds to the fraud score, and the year of a recognised date is not compared. Relative dates, numbers written in words and several different dates or amounts in one statement are not understood (no evidence, no guess). The Whisper model is downloaded on first use (needs internet once)."
+  "Voice (D42): the default engine (`transcript`) reads the transcript text file and does not listen to the audio. With the real engine (`--asr whisper`, faster-whisper, int8) the mean word error rate on the 6 dev statements was 0.123 with \"base\" and is 0.009 with \"small\", the default since D46 (`reports/audio_wer.json`, `reports/whisper_compare.json`; the next sentence describes \"base\"; dev only, one synthetic voice, short English sentences), the year was misheard in 6 of 6 (2026 read as 2020), day and month were right in 6 of 6, one amount was wrong in 6 (1800 for 9800), the sides were right in 6 of 6. For that reason a conflict between the statement and the other evidences only sends a claim to human review, it never adds to the fraud score, and the year of a recognised date is not compared. Relative dates, numbers written in words and several different dates or amounts in one statement are not understood (no evidence, no guess). The Whisper model is downloaded on first use (needs internet once).",
+  "Landing story (D49): it needs WebGL and a served page (`python scripts/serve_web.py`); on a machine without WebGL the canvas stays empty (the text, the cards and the numbers still show). The 12 MB car model is a concept car, not a real photo of the claim; the sides are placed from the car's wheel positions, not from a damage map. GSAP is under its own free licence, not an open-source one.",
+  "Audit log (D50): it detects an edit, it does not prevent one; someone who can rewrite the whole file can rebuild a valid chain unless the head hash is published or signed.",
+  "Reviewer metrics (D53): they come from the few demo reviews on the exporting machine; review time is only known for reviews saved after D53, so it may read \"not recorded\".",
+  "CI (D51): the workflow file is in `ci/github-actions-ci.yml`; GitHub refused our token for `.github/workflows/`, so the checks run locally (`make check`) until someone with the right token copies it.",
+  "French (D48): the French letter is a translation of 5 clauses and a template; French voice statements are transcribed (word error rate 0.293 on 2 statements, one robotic voice) but the extractor of dates, amounts and sides reads English only.",
+  "Retrieval (D47): the dense hybrid and the policy-fact query were measured on 6 dev claims and not kept; the shipped query stays v2 with BM25, a side-check only."
  ],
  "audit": {
   "entries": 6,

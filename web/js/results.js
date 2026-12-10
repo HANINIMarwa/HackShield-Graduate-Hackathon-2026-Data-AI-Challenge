@@ -28,6 +28,10 @@ function reviewers(R, kpi) {
     h("p", { class: "muted" }, "From the review store on the machine that exported this page: a handful of demo reviews, not an evaluation. An override is a person changing the system's decision or route."));
 }
 
+/* Fraud rings: the dev history and the independent set side by side, never mixed. */
+const ringCard = (r, label, kpi) => kpi(label, `${r.ring_level.fully_found} of ${r.ring_level.rings} rings`, `precision ${pct(r.claim_level.precision)}, recall ${pct(r.claim_level.recall)}`);
+const decoys = (r) => Object.entries(r.decoys).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.flagged} of ${v.n}`).join("; ");
+
 export function renderResults(root) {
   pageTitle([{ text: "Results" }]);
   const M = DATA.metrics; let key = "held_out_all", threshold = 0.5;
@@ -46,7 +50,7 @@ export function renderResults(root) {
       read.replaceChildren(...[["Threshold", threshold.toFixed(2)], ["Precision", pct(r.pr)], ["Recall", pct(r.rc)], ["F1", pct(r.f1)], ["Caught", `${r.tp} of ${r.tp + r.fn}`], ["False alarms", r.fp]].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))); };
     slider.addEventListener("input", upd); upd();
     const official = g.fraud.thresholds["0.5"], route = g.fraud_routing;
-    const rm = DATA.ring_metrics;
+    const rm = DATA.ring_metrics, ri = DATA.ring_metrics_independent;
     out.replaceChildren(
       h("p", { class: "set-note" }, held ? "Held-out: these claims were never used to write or tune a rule." : "Dev: used while building the rules. Do not read these as independent results.", " ", GROUPS.find((x) => x[0] === key)[2], "."),
       h("dl", { class: "kpis" }, kpi(held ? "Held-out claims" : "Dev claims", g.n), kpi("Decisions correct", pct(g.decision_accuracy), "covered, not covered or undetermined"), kpi("Routes correct", pct(g.route_accuracy), "automatic, human review or fraud review"), kpi("Required clauses cited", pct(g.required_citation_recall)), kpi("Mean time per claim", `${lat.mean.toFixed(1)} ms`, `95th percentile ${lat.p95.toFixed(1)} ms`), kpi("API cost per claim", "0 EUR", "no API, local CPU")),
@@ -63,9 +67,9 @@ export function renderResults(root) {
     out.append(
       h("section", { class: "sec" }, h("h2", {}, "Robustness"), h("p", { class: "lead" }, `${R.handled} of ${R.n_attacks} attacks handled: the output stays valid and the behaviour stays safe. Run any of them yourself in the Attack lab.`),
         hbars(Object.entries(R.by_type).map(([k, v]) => ({ label: TYPES[k] || k, value: v.handled / v.n })), { max: 1, fmt: (v) => pct(v), color: "--ok" })),
-      rm ? h("section", { class: "sec" }, h("h2", {}, "Fraud rings"), h("p", { class: "lead" }, "These numbers come from a synthetic history written by the rules author. They are dev numbers, not independent, until a separate set is tested."),
-        h("dl", { class: "kpis" }, kpi("Precision", pct(rm.claim_level.precision)), kpi("Recall", pct(rm.claim_level.recall)), kpi("Rings found", `${rm.ring_level.fully_found} of ${rm.ring_level.rings}`), kpi("Past claims", rm.history_claims)),
-        h("p", { class: "muted" }, "Decoys flagged: ", Object.entries(rm.decoys).map(([k, v]) => `${k.replace(/_/g, " ")} ${v.flagged} of ${v.n}`).join("; "))) : null);
+      rm ? h("section", { class: "sec" }, h("h2", {}, "Fraud rings"), h("p", { class: "lead" }, `Two synthetic sets, kept apart. The dev history (${rm.history_claims} past claims) was written by the rules author. The independent set was written and labelled by another team member, then run once; no rule was changed after it.`),
+        h("dl", { class: "kpis" }, ringCard(rm, "Dev (rule author's history)", kpi), ri ? ringCard(ri, `Independent (${ri.history_claims} claims, labelled by Marwa)`, kpi) : null),
+        h("p", { class: "muted" }, "Decoys flagged, dev: ", decoys(rm)), ri ? h("p", { class: "muted" }, "Decoys flagged, independent: ", decoys(ri)) : null) : null);
     countUp(out);
   };
   draw();

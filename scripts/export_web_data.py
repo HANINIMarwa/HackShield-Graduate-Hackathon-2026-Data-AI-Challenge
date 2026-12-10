@@ -4,6 +4,7 @@ The page shows only what the pipeline and the evaluation already wrote; nothing 
 - claims: `results/<id>.json` copied unchanged when it exists (else the same pipeline output), plus what the
   Streamlit portal also shows: the counterfactual, the evidence graph with the raw source lines, the letter draft;
 - `reports/metrics.json` and `reports/robustness.json` copied unchanged, and the figures they come with;
+- the ring numbers, dev (`ring_metrics.json`) and independent (`ring_metrics_independent.json`), copied unchanged;
 - the sides each source puts the damage on (`zones`: declared, photo, voice, estimate, with the evidence ids), and the
   photos and voice statement copied into `web/data/media/` (`media`), for the claim file's car diagram;
 - the ring of linked past claims of a claim (`network`: claims and the identifier TYPES they share, never a value);
@@ -174,6 +175,7 @@ def export(out: Path = OUT) -> dict[str, Any]:
         "metrics": _read(REPORTS / "metrics.json") if (REPORTS / "metrics.json").is_file() else None,
         "robustness": _read(REPORTS / "robustness.json") if (REPORTS / "robustness.json").is_file() else None,
         "ring_metrics": _read(REPORTS / "ring_metrics.json") if (REPORTS / "ring_metrics.json").is_file() else None,
+        "ring_metrics_independent": _read(REPORTS / "ring_metrics_independent.json") if (REPORTS / "ring_metrics_independent.json").is_file() else None,
         "figures": figures,
         "known_limits": known_limits(),
     }

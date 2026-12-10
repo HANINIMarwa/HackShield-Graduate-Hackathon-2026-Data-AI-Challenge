@@ -44,7 +44,7 @@ the transcript file next to the audio. This fits the constraints of the challeng
 | Streamlit | 1.68.0 (pinned) | review portal and claim page |
 | pandas | 3.1.2, installed with Streamlit | tables in the portal |
 | matplotlib | 3.11.2 (pinned) | evaluation figures and the diagrams of this report |
-| pytest | 9.2.0 installed (`>=8`) | 569 tests in 42 files, run headless (Streamlit pages with `AppTest`) |
+| pytest | 9.2.0 installed (`>=8`) | 570 tests in 42 files, run headless (Streamlit pages with `AppTest`) |
 
 Everything is local and open source: no API key, no `.env` file is needed, and no data leaves the machine (the Whisper model is downloaded once, on first use). Paths use
 `pathlib` and files are read as UTF-8, so the same commands work on Linux and Windows.

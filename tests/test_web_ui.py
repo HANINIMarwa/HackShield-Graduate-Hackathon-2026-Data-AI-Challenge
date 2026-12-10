@@ -232,6 +232,19 @@ def test_polish_results_rows_wording_and_thumbnails():
     _run(check)
 
 
+def test_results_page_shows_the_independent_ring_set_next_to_the_dev_one():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/results")
+        page.wait_for_selector(".kpis")
+        cards = [" ".join(t.split()) for t in page.locator(".kpi").all_inner_texts()]
+        dev = next(c for c in cards if "Dev (rule author's history)" in c)
+        independent = next(c for c in cards if "Independent (42 claims, labelled by Marwa)" in c)
+        assert "3 of 3 rings" in dev and "precision 100.0%, recall 100.0%" in dev
+        assert "2 of 3 rings" in independent and "precision 57.1%, recall 66.7%" in independent
+        assert "until a separate set is tested" not in page.inner_text("#screen")
+    _run(check)
+
+
 def test_letter_can_be_switched_to_french():
     def check(page, base):
         page.goto(f"{base}/index.html#/claim/CLM-SYN-001")
