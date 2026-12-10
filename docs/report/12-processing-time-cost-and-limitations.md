@@ -1,12 +1,14 @@
 # 12. Processing time, estimated cost and limitations
 
-> **Status: the held-out set has not been run yet.** Held-out timings are marked "[TO FILL after the 02:30 held-out run]". Dev timings are measured
-> on 4 claims only.
+> **Held-out baseline v1**, one run on 2026-12-09 (commit `149bd21`, `reports/metrics.json`), on the machine
+> described below. The dev timings come from the same run. Whisper is not included (default `transcript` engine).
 
 ## Hardware
 
-All numbers below were measured on one laptop: Intel x86-64 CPU (family 6, model 165), 12 logical CPUs, 15.9 GB
-RAM, Windows 10 (build 19045), Python 3.11.9, **no GPU** (`reports/metrics.json`, field `hardware`).
+The baseline run was made on one laptop: x86-64 CPU, 16 logical CPUs, 14.8 GB RAM, Linux (kernel 6.14), Python
+3.13.3, **no GPU** (`reports/metrics.json`, field `hardware`). An earlier dev-only run on the other team laptop
+(Windows 10, 12 logical CPUs, Python 3.11.9) measured 9.4 ms mean per dev claim; it was replaced by the baseline run,
+which also regenerated the dev numbers. The Whisper timings come from separate dev-only runs (`reports/whisper_compare.json`).
 
 ## Processing time per claim
 
@@ -14,19 +16,24 @@ Wall-clock time of the full pipeline (validation to citation check), default voi
 
 | Group | Mean | p95 | Max |
 | --- | --- | --- | --- |
-| Dev (4) | 9.4 ms | 17.4 ms | 19.2 ms |
-| Held-out hand-labelled (16) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Held-out generated (40) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Held-out all (56) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
+| Dev (4) | 2.8 ms | 3.7 ms | 3.8 ms |
+| Held-out hand-labelled (16) | 6.8 ms | 20.1 ms | 66.6 ms |
+| Held-out generated (40) | 3.1 ms | 4.6 ms | 5.2 ms |
+| Held-out all (56) | 4.2 ms | 4.7 ms | 66.6 ms |
 
-Mean time per step on dev, in ms: validation 1.99, vision (SVG) 1.85, BM25 check after the decision (v1 and v2, measurement only) 1.82, estimate 1.14, form 0.59,
-BM25 retrieval 0.41, arbiter 0.29, consistency 0.27, fraud 0.27, citation check 0.20, evidence store 0.19. Held-out per
-step: [TO FILL after the 02:30 held-out run]
+The slowest claim (66.6 ms) is `CLM-EVAL-006`, an unreadable PDF estimate (`low_quality`, sent to a human); it is why
+the hand-labelled p95 is 20.1 ms. Without it, every held-out claim takes under 6 ms.
 
-**With the real speech recogniser** (`--asr whisper`, faster-whisper base, int8, CPU), transcribing one dev
-statement takes 0.84 to 1.55 s (mean 0.99 s over the 6 dev statements, `reports/audio_wer.json`), so a claim with
-a voice file takes about one second; the model is loaded once. The default engine reads the transcript text
-instead (see the limits).
+Mean time per step, in ms (dev / held-out all 56): estimate 0.38 / 2.09 (PDF parsing), vision (SVG) 0.37 / 0.73,
+BM25 check after the decision (v1 and v2, measurement only) 0.73 / 0.55, validation 0.35 / 0.35, consistency
+0.12 / 0.10, arbiter 0.11 / 0.09, form 0.10 / 0.09, BM25 retrieval 0.18 / 0.09, fraud 0.09 / 0.09, voice (held-out
+only, transcript engine) 0.09, evidence store 0.06 / 0.06, citation check 0.04 / 0.05.
+
+**With the real speech recogniser** (`--asr whisper`, faster-whisper, int8, CPU, 6 dev statements,
+`reports/whisper_compare.json`, D46): "small", the model used by `--asr whisper`, takes 2.35 s per statement on
+average (max 2.72 s) and 6.57 s to load once; "base" takes 0.79 s (load 3.14 s) but makes many more errors (see the
+limits). So a claim with a voice file takes about 2 to 3 seconds with Whisper small. The default engine reads the
+transcript text instead.
 
 ## Estimated cost per claim
 
@@ -34,9 +41,9 @@ instead (see the limits).
 | --- | --- |
 | API calls | 0 (no API key, no cloud, no paid service) |
 | API cost | **0 EUR per claim** |
-| CPU time per claim | 0.008 s on dev (process CPU time); held-out: [TO FILL after the 02:30 held-out run] |
+| CPU time per claim | process CPU time, mean: 0.0028 s on dev, 0.0042 s on the 56 held-out claims (0.0064 s hand-labelled, 0.0033 s generated) |
 | GPU | none |
-| Models to download | none for the default run; the optional Whisper base model once (internet needed once) |
+| Models to download | none for the default run; the optional Whisper small model once (internet needed once) |
 
 The only cost is the laptop's electricity and the reviewer's time for the claims sent to a human (section 11).
 
@@ -56,13 +63,21 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
   WAV is readable and holds audio frames. A WAV with a valid header and no sound was the only weakness found by the
   attack benchmark (228 of 230 handled), fixed in commit `3d0f701` (230 of 230 after the re-run, section 8). A
   WAV with audio that is not speech, or speech that differs from the transcript file, is still not detected with
-  this engine. With Whisper, the
-  word error rate on the 6 dev statements is 0.123, and the year was misheard in 6 of 6 (2026 heard as 2020); for
-  this reason a voice conflict only sends a claim to a human and the year of a spoken date is not compared.
+  this engine. With Whisper on the 6 dev statements (one synthetic voice), "base" has a word error rate of 0.123
+  and hears the year right in 0 of 6 (2026 heard as 2020); "small" has 0.009 and 5 of 6, at about 3 times the time
+  (D46). Because one year is still wrong, a voice conflict only sends a claim to a human and the year of a spoken
+  date is not compared. In French (2 statements, D48) "small" reaches 0.293, "base" 0.551.
 - **Fraud score:** three date/amount signals and one photo signal with fixed weights; no learning, no history of
   the policyholder, no network of garages. It is an indicator for a human, never a proof.
-- **Clause retrieval:** BM25 alone finds only half of the clauses cited on dev (recall 0.500); the clauses come
-  from the rules, BM25 is only measured next to them.
+- **Clause retrieval:** BM25 alone finds about half of the clauses the rules cite (mean recall 0.500 on dev, 0.563
+  on the 56 held-out claims); the clauses come from the rules, BM25 is only measured next to them. A hybrid
+  retriever (embeddings + reranker) was tried and **not kept**: on 6 dev claims its recall was 0.583, below BM25 v2
+  (0.750), at about 10 ms per query instead of 0.25 ms (`reports/rag_compare.json`, D47).
+- **Fraud score calibration:** at the official threshold 0.5 the score finds 2 of 12 held-out high-risk claims
+  (recall 16.7 %), because one indicator weighs 0.4 (section 10). The threshold was not changed after the run;
+  calibrating weights needs a separate validation set.
+- **Fraud rings:** the ring check needs every pair in a ring to be linked, so it misses a star-shaped ring and flags
+  honest groups that share a car or a company phone (independent set: precision 57.1 %, recall 66.7 %, section 10).
 - **Estimates:** labelled lines only (`Montant total TTC:`, `Date du devis:`, English equivalents); PDFs need a
   text layer (no OCR); a UTF-16 text file is reported as `extraction_failed` instead of `low_quality`.
 - **Starter data:** `CLM-SYN-004` shares its estimate with `CLM-SYN-001`, which makes it a fraud false positive

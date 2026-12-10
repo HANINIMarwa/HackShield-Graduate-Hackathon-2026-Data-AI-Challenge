@@ -79,7 +79,7 @@ def test_build_pdf_writes_a_readable_pdf_without_mermaid_source(tmp_path):
     assert len(reader.pages) >= 8 and todos == []
     assert "Copy Paste FC" in text and "Prototype, not a real insurance decision" in text
     assert "flowchart" not in text and "```" not in text and "this section is not written yet" not in text
-    assert "TO FILL after the 02:30 held-out run" in text  # held-out numbers are marked, never invented
+    assert "TO FILL" not in text and "149bd21" in text  # held-out numbers filled, citing the baseline v1 run
     assert [f"{n}." for n in (1, 13)] and "13. Challenges and future improvements" in text
     assert any(page.images for page in reader.pages)  # the diagrams are images
 

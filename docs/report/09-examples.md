@@ -63,16 +63,37 @@ Examples:
 | Fix | Commit `3d0f701` (`extractors/audio.py`, agreed with the step's author; decision logic unchanged): the check now reads the audio data, and a WAV with no frames present is `low_quality`, like an unreadable estimate. Test: `tests/test_audio.py::test_empty_wav_is_low_quality`. |
 | After the fix | Benchmark re-run: `corrupt_wav` 16 of 16 handled (was 14 of 16, 87.5%), all to `human_review`; overall 230 of 230 (was 228 of 230, 99.1%). The 4 header-only files are now `audio:low_quality` (2 of them already reached a human before, for other reasons). |
 
-## Held-out examples, added after the 02:30 run
+## Held-out examples (baseline v1)
 
-**TO FILL after the single held-out run.** Command: `python scripts/evaluate.py --held-out`. Do not fill from memory: take
-each example from `reports/metrics.json`, groups `held_out_hand_labelled`, `held_out_generated` and `held_out_all`
-(field `claims`: expected vs obtained, citations, fraud score).
+Taken from `reports/metrics.json` (baseline v1, commit `149bd21`, group `held_out_all`, field `claims`); not re-run.
+The full picture: 56 of 56 decisions and 53 of 56 routes correct (sections 8 and 11).
 
-- Correct predictions: one per main scenario (covered, not covered, missing document, fraud review).
-- Errors: every claim with `decision_correct` or `route_correct` false, with its cited evidences.
-- False positives (fraud): label `low`, score >= 0.5. Expected by construction: the photo-side-conflict claims
-  (CLM-EVAL-009 and the generated ones; see their `notes`).
-- False negatives (fraud): label `high`, score < 0.5. Expected by construction: the outside-period claims with a
-  contradicting estimate (CLM-EVAL-003 and the generated ones).
-- Claims with a `notes` field (9 of 56): say whether the expected disagreement happened.
+### Correct: an honest covered claim, paid automatically
+
+| | |
+| --- | --- |
+| Claim | `CLM-GEN-002` (generated, scenario `honest_covered`) |
+| Expected | `covered`, `automatic`, fraud `low`, eligible amount 2000 EUR, clauses `C-01`, `C-05` |
+| Obtained | `covered`, `automatic`, fraud score 0.0, eligible amount 2000 EUR, rule 5, consistency `consistent`, 2.3 ms |
+| Citations | `C-01`, `C-05`, `ev-form-incident-date`, `ev-pdf-estimate-amount`, `ev-policy-deductible` |
+| Why | Incident inside the policy period, estimate consistent with the form, no fraud indicator: the deductible clause gives the amount. |
+
+### Error, expected by construction: a photo on the other side
+
+| | |
+| --- | --- |
+| Claims | `CLM-EVAL-009` (hand-labelled); the same pattern in `CLM-GEN-004` and `CLM-GEN-023` |
+| Expected | `undetermined`, `human_review`, fraud `low`, clause `C-03` (ask for the right photo) |
+| Obtained | `undetermined`, **`fraud_review`**, fraud score 0.4, rule 4, consistency `inconsistent` |
+| Citations | `C-01`, `C-04`, `ev-photo-left-side`, `ev-form-description`, `ev-pdf-estimate-zone` |
+| Why | The photo shows damage at the front left, while the form and the estimate both say front right. The rules add the photo indicator (0.4) and rule 4 sends a contradiction to fraud review; a handler would first ask for the right photo. The note written in the label before the run predicted this. These 3 claims are the only route errors, the only required-clause misses, and the 3 false positives at threshold 0.3. A person sees the claim either way. |
+
+### Error, not expected: one fraud indicator is not enough for the score
+
+| | |
+| --- | --- |
+| Claim | `CLM-EVAL-004` (hand-labelled, scenario `estimate_before_incident`) |
+| Expected | `undetermined`, `fraud_review`, fraud `high`, clauses `C-01`, `C-04` |
+| Obtained | `undetermined`, `fraud_review`, fraud score **0.4**, rule 4, consistency `inconsistent` |
+| Citations | `C-01`, `C-04`, `ev-pdf-estimate-date`, `ev-form-incident-date` |
+| Why | The estimate is dated 2026-09-15, a week before the incident (2026-09-22). Decision, route and clauses are right, but the score is 0.4, below the 0.5 threshold, so it counts as a fraud false negative. 7 claims miss the score this way without a note (4 estimates before the incident, 3 amount mismatches); all 7 still reach fraud review through rule 4. This is the main reason for the 16.7 % recall at 0.5 (section 10). |

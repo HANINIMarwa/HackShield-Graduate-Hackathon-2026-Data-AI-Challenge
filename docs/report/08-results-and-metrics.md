@@ -1,31 +1,33 @@
 # 8. Results and metrics
 
-> **Status: the held-out set has not been run yet.** Every held-out cell below reads "[TO FILL after the 02:30 held-out run]". The held-out set (56
-> claims) is run once, after the rules are final, with `python scripts/evaluate.py --held-out`; its numbers are
-> then copied here from `reports/metrics.json`. **The dev column is NOT a result:** the rules were written while
-> looking at these 4 claims, so it only shows that the design cases still pass.
+> **Held-out baseline v1.** One run of `python scripts/evaluate.py --held-out` on 2026-12-09 at 22:54 (commit
+> `149bd21`), written to `reports/metrics.json`; no rule, weight or threshold was changed after it. The dev column
+> comes from the same run and is **not a result**: the rules were written while looking at these 4 claims.
+> Code changed after this run (fraud-ring step D44, Whisper "small" as the speech default D46, the wording of rule 4's
+> explanation, the letters) was not re-run on the held-out set. It does not change these numbers: the held-out claims
+> carry no identifiers, so the ring step never runs on them, and the run used the `transcript` voice engine, not Whisper.
 
-Sources: `reports/metrics.json` (generated 2026-12-09 20:02, commit `7285019`, voice engine `transcript`) and
+Sources: `reports/metrics.json` (baseline v1, generated 2026-12-09 22:54, commit `149bd21`, voice engine `transcript`) and
 `reports/robustness.json`. Protocol and metric definitions: section 7.
 
 ## Labelled claims, by group
 
 | Metric | Dev (4, design set, optimistic) | Held-out hand-labelled (16) | Held-out generated (40) | Held-out all (56) |
 | --- | --- | --- | --- | --- |
-| Decision accuracy | 100.0 % (4/4) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Route accuracy | 100.0 % (4/4) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Decision and route both correct | 100.0 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Human-review rate, obtained | 50.0 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
+| Decision accuracy | 100.0 % (4/4) | 100.0 % (16/16) | 100.0 % (40/40) | 100.0 % (56/56) |
+| Route accuracy | 100.0 % (4/4) | 93.8 % (15/16) | 95.0 % (38/40) | 94.6 % (53/56) |
+| Decision and route both correct | 100.0 % | 93.8 % | 95.0 % | 94.6 % |
+| Human-review rate, obtained | 50.0 % | 56.3 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
 | Human-review rate, expected from the labels | 50.0 % | 56.3 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
-| Uncited decisions | 0.0 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Invalid citations | 0.0 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Required clauses cited | 100.0 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| BM25 clause recall (mean, top 3) | 0.500 | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Fraud P / R / F1 at 0.5 | 50.0 % / 100.0 % / 66.7 % | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Photo side conflicts detected | none in dev (0/0) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Voice conflicts detected | none in dev (0/0) | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Eligible amount correct | no amount label in dev | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
-| Latency mean / p95 per claim | 9.4 ms / 17.4 ms | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] | [TO FILL after the 02:30 held-out run] |
+| Uncited decisions | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
+| Invalid citations | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
+| Required clauses cited | 100.0 % | 93.8 % (15/16) | 95.0 % (38/40) | 94.6 % (53/56) |
+| BM25 clause recall (mean, top 3) | 0.500 | 0.469 | 0.600 | 0.563 |
+| Fraud P / R / F1 at 0.5 | 50.0 % / 100.0 % / 66.7 % | n/a (nothing scored 0.5 or more) / 0.0 % / 0.0 % | 100.0 % / 22.2 % / 36.4 % | 100.0 % / 16.7 % / 28.6 % |
+| Photo side conflicts detected | none in dev (0/0) | 1 of 1, 0 false alarms on 14 other claims with a photo | 2 of 2, 0 false alarms on 36 | 3 of 3, 0 false alarms on 50 |
+| Voice conflicts detected | none in dev (0/0) | 1 of 1 (no other claim with a voice file) | 2 of 2, 0 false alarms on 3 | 3 of 3, 0 false alarms on 3 |
+| Eligible amount correct | no amount label in dev | 5 of 5 | 15 of 15 | 20 of 20 |
+| Latency mean / p95 per claim | 2.8 ms / 3.7 ms | 6.8 ms / 20.1 ms | 3.1 ms / 4.6 ms | 4.2 ms / 4.7 ms |
 
 The expected human-review rate is a property of the labels (routes `human_review` + `fraud_review`), not a
 measurement. Details per topic: fraud in section 10, decisions and human review in section 11, time and cost in
@@ -36,7 +38,15 @@ false positive (`CLM-SYN-004`, score 0.8 for a label `low`, explained in section
 of the clauses the rules cite on dev (0.500), which is why clauses are chosen by the rules and BM25 is reported
 next to them, not used to decide (D37).
 
-**Held-out, in short.** [TO FILL after the 02:30 held-out run]
+**Held-out, in short.** All 56 decisions (covered, not covered, undetermined) match the labels, and every decision
+cites evidence that exists (0 % uncited, 0 % invalid). 53 of 56 routes match. The 3 route errors are the 3
+photo-side-conflict claims (`CLM-EVAL-009`, `CLM-GEN-004`, `CLM-GEN-023`): sent to `fraud_review` where the handler
+expected `human_review`, so a person sees them either way; this disagreement was written into their labels' notes
+before the run (section 10), and it is also why 3 claims miss their required clause (`C-03`). The obtained
+human-review rate equals the expected one in every group (53.6 % overall). The weak point is the **fraud score**: at
+the official threshold 0.5 it finds only 2 of the 12 high-risk claims (recall 16.7 %, precision 100 %), because one
+indicator weighs 0.4; the route does better, with 9 of the 12 reaching fraud review (section 10). The threshold was
+not changed after the run.
 
 ## Attack benchmark (robustness)
 
