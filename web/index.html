@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/claim.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/story.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
 </head>
 <body>
@@ -17,9 +18,10 @@ if (location.protocol === "file:") {
   document.write('<p class="file-banner" role="alert">This page needs a local server: run <code>python scripts/serve_web.py</code>, then open <code>http://localhost:8000</code>.</p>');
 }
 </script>
+<div id="landing" hidden></div>
 <div class="app">
   <aside class="rail"><div class="rail-in">
-    <a class="brand" href="#/claims"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>VeriClaim</a>
+    <a class="brand" href="#/"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>VeriClaim</a>
     <nav class="nav" aria-label="Main">
       <a href="#/claims" data-nav="claims"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Claims</a>
       <a href="#/rings" data-nav="rings"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 8l3 8M16 8l-3 8M8.2 7h7.6"/></svg>Rings</a>

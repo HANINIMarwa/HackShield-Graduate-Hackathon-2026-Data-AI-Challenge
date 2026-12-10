@@ -1,0 +1,1 @@
+GSAP 3.13.0 (gsap.min.js, ScrollTrigger.min.js): free under the GSAP standard 'no charge' licence (https://gsap.com/standard-license), see LICENSE. Lenis 1.3.11 (lenis.min.js, MIT): smooth scroll. Vendored so the demo works offline.

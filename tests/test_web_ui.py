@@ -84,7 +84,7 @@ def _browser_session():
     return sync_playwright, server, f"http://127.0.0.1:{server.server_address[1]}"
 
 
-def _run(check):
+def _run(check, reduced=True):
     sync_playwright, server, base = _browser_session()
     try:
         with sync_playwright() as p:
@@ -92,11 +92,14 @@ def _run(check):
                 browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
             except Exception:
                 pytest.skip("Chromium for Playwright is not installed")
-            page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+            page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce" if reduced else "no-preference")
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            external = []
+            page.on("request", lambda r: external.append(r.url) if not r.url.startswith((base, "data:", "blob:")) else None)
             check(page, base)
+            assert not external, external
             browser.close()
             assert not errors, errors
     finally:
@@ -242,3 +245,52 @@ def test_letter_can_be_switched_to_french():
         page.get_by_role("button", name="English").click()
         assert "Dear policyholder" in page.inner_text("pre.letter")
     _run(check)
+
+
+def test_story_facts_come_from_the_exported_data_and_state_the_contradiction():
+    """The landing story reads the sides from the data: form right, photo and estimate front-left, voice left."""
+    data = json.loads((WEB / "data" / "vericlaim.json").read_text(encoding="utf-8"))
+    zones = next(c for c in data["claims"] if c["claim_id"] == "CLM-DEMO-RING")["zones"]
+    named = lambda sides: sorted(set(sides) - {"side"})
+    assert named(zones["declared"]["sides"]) == ["right"] and named(zones["voice"]["sides"]) == ["left"]
+    assert named(zones["estimate"]["sides"]) == ["front", "left"] and named(zones["photos"][0]["sides"]) == ["front", "left"]
+    story = (WEB / "js" / "story" / "story.js").read_text(encoding="utf-8")
+    assert "0.90" not in story and "CLM-HIS" not in story and "1850" not in story  # no value typed in the code
+
+
+def test_story_car_model_is_small_enough_and_credited():
+    car = WEB / "assets" / "car" / "CarConcept.glb"
+    assert car.stat().st_size <= 12 * 1024 * 1024
+    credits = (WEB.parent / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8")
+    assert "CarConcept" in credits and "CC BY 4.0" in credits and "Eric Chadwick" in credits and "GSAP" in credits
+
+
+def test_landing_story_reduced_motion_is_a_static_page_that_opens_the_app():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/")
+        page.wait_for_function("window.__story && window.__story.ready")
+        text = page.inner_text("#landing")
+        for expected in ("Every decision, traced to its proof.", "Hit on the right side", "Says the left side", "0.90", "230/230", "4.2 ms"):
+            assert expected in text, expected
+        assert "fraud review" in text.lower() and page.locator(".app").is_hidden()
+        page.get_by_role("link", name="Open the claims desk").last.click()
+        page.wait_for_selector(".app")
+        assert page.locator("#landing").is_hidden() and "Claims" in page.inner_text(".nav")
+        page.go_back()
+        page.wait_for_function("window.__story && window.__story.ready")
+    _run(check)
+
+
+def test_landing_story_animates_on_scroll_without_errors():
+    def check(page, base):
+        page.goto(f"{base}/index.html#/")
+        page.wait_for_function("window.__story && window.__story.ready && !window.__story.reduced", timeout=60000)
+        height = page.evaluate("document.documentElement.scrollHeight - innerHeight")
+        assert height > 4 * 900
+        page.evaluate(f"window.scrollTo(0, {height * 0.62})")
+        page.wait_for_timeout(1500)
+        assert page.locator(".s-cap h2", has_text="A score, not a verdict").evaluate("e => getComputedStyle(e.parentElement).opacity") != "0"
+        page.evaluate(f"window.scrollTo(0, {height})")
+        page.wait_for_timeout(1500)
+        assert "230/230" in page.inner_text(".s-kpis") and "Fraud review" not in page.inner_text(".s-end")
+    _run(check, reduced=False)
