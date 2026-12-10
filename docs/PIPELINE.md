@@ -120,7 +120,7 @@ cited evidence, an explained fraud score, a counterfactual explanation, a settle
 | `pyttsx3` | generate synthetic voice statements (data generation only) | uses the OS voice |
 | `fastapi`, `uvicorn` | API | small |
 | `ollama` (client) | letter rewrite | needs the Ollama app + a small model |
-| `ultralytics` | VehiDE detector | large; optional, not built |
+| `ultralytics` | VehiDE detector | large; optional experiment, off by default (D60) |
 
 
 ---
