@@ -8,6 +8,25 @@ lets a **blind arbiter** (deterministic rules that only see the EvidenceStore, n
 `covered`, `not_covered` or `undetermined`, routed to `automatic`, `human_review` or `fraud_review`.
 Every decision cites the evidences it rests on. No API key and no cloud: everything runs locally on a CPU.
 
+## Quick start: open the demo
+
+```bash
+python scripts/serve_web.py      # then open http://localhost:8000
+```
+
+It opens on a **scroll story** (landing page, 3D car): scroll down to follow one claim from four contradicting
+sources to a fraud-ring flag and a "fraud review" stamp, then press **Open the claims desk** to enter the app: claims,
+the claim file with its trail from decision to source line, a 3D rings explorer, results, impact and the Attack lab.
+Same command on Linux and Windows (after the install below). With reduced motion set in your system, the story is a static page.
+
+**Linux:** `python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt && pip install -e . && python scripts/serve_web.py`
+**Windows (PowerShell):** `py -3.11 -m venv venv; venv\Scripts\activate; pip install -r requirements.txt; pip install -e .; python scripts\serve_web.py`
+
+Rebuild everything that can be rebuilt (dev only): `scripts/reproduce.sh` (Linux) or `scripts\reproduce.ps1` (Windows).
+Check the code: `make check`, `scripts/check.sh` or `scripts\check.ps1` (ruff, tests, coverage). Documents for the jury:
+[executive summary](docs/report/executive-summary.md), [model card](docs/MODEL_CARD.md), [data card](docs/DATA_CARD.md),
+[decisions](docs/decisions.md), [third-party credits](docs/THIRD_PARTY.md).
+
 ## Install
 
 You need **Python 3.11 or newer** and `git`. Run the commands from the repository root.
@@ -37,7 +56,7 @@ once in that window, then `venv\Scripts\Activate.ps1`.
 
 ## Run
 
-**Web front-end:** `python scripts/serve_web.py`, then open http://localhost:8000 (pages: claims, claim file with a 3D x-ray car and the trail from decision to source line, rings explorer in 3D, results with a threshold reading aid, Attack lab that runs the real pipeline). It must be served: opening the
+**Web front-end:** `python scripts/serve_web.py`, then open http://localhost:8000 (the landing story at `#/`, then the pages: claims, claim file with a 3D x-ray car and the trail from decision to source line, rings explorer in 3D, results with a threshold reading aid, Attack lab that runs the real pipeline). It must be served: opening the
 file directly shows a banner with this command. With `python -m http.server 8000 --directory web` everything works except the live Attack lab, which then replays the stored results. The first web demo is still at `/legacy.html`. Streamlit stays as the fallback and the place to approve or override.
 
 
