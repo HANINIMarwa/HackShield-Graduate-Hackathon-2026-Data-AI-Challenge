@@ -12,9 +12,9 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "dev-audio"
 def whisper():
     from faster_whisper import WhisperModel
     try:
-        WhisperModel("base", device="cpu", compute_type="int8", local_files_only=True)
+        WhisperModel("small", device="cpu", compute_type="int8", local_files_only=True)
     except Exception:
-        pytest.skip("Whisper base model is not in the local cache (it is downloaded on first real use)")
+        pytest.skip("Whisper small model is not in the local cache (it is downloaded on first real use)")
     from vericlaim.extractors import whisper_asr
     return whisper_asr.whisper_transcriber
 
@@ -49,6 +49,6 @@ def test_pipeline_with_the_whisper_engine_never_crashes_and_cites_valid_evidence
     for claim in json.loads((DATA / "claims.json").read_text(encoding="utf-8")):
         r = process_claim(claim, policies, DATA)
         assert invalid_citations(r.store, r.decision.citations) == []
-        assert any(e.evidence_id == "ev-audio-transcript" and e.attributes["engine"] == "whisper-base-int8"
+        assert any(e.evidence_id == "ev-audio-transcript" and e.attributes["engine"] == "whisper-small-int8"
                    for e in r.store.evidences)
         assert r.decision.fraud_score == 0.0 or claim["claim_id"] in {"CLM-SYN-003", "CLM-SYN-004"}  # audio never adds fraud score

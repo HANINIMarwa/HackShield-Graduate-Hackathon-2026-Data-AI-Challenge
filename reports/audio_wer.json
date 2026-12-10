@@ -1,14 +1,14 @@
 {
-  "engine": "whisper-base-int8",
+  "engine": "whisper-small-int8",
   "set": "data/dev-audio (dev, 6 synthetic statements, one voice)",
-  "mean_wer": 0.123,
+  "mean_wer": 0.009,
   "rows": [
     {
       "claim_id": "CLM-SYN-001",
       "label": "On 17 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
-      "whisper": "On 17 November 2020, I was parking under another car hit the left side of my car. The repair cost 1,850 euros.",
-      "wer": 0.136,
-      "transcribe_seconds": 1.55,
+      "whisper": "On 17 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+      "wer": 0.0,
+      "transcribe_seconds": 5.35,
       "facts_label": {
         "date": "2026-11-17",
         "amount": 1850,
@@ -17,7 +17,7 @@
         ]
       },
       "facts_whisper": {
-        "date": "2020-11-17",
+        "date": "2026-11-17",
         "amount": 1850,
         "sides": [
           "left"
@@ -25,7 +25,7 @@
       },
       "facts_correct": {
         "day_month": true,
-        "year": false,
+        "year": true,
         "amount": true,
         "sides": true
       },
@@ -36,9 +36,9 @@
     {
       "claim_id": "CLM-SYN-002",
       "label": "On 20 November 2026 I hit a pole at low speed and the front of my car is damaged. The cost is 4200 euros.",
-      "whisper": "On 20 November 2020, I hit a pole at low speed, and the front of my car is damaged. The cost is 4200 euros.",
-      "wer": 0.042,
-      "transcribe_seconds": 0.92,
+      "whisper": "On 20 November 2026 I hit a pole at low speed, and the front of my car is damaged. The cost is 4200 euros.",
+      "wer": 0.0,
+      "transcribe_seconds": 2.36,
       "facts_label": {
         "date": "2026-11-20",
         "amount": 4200,
@@ -47,7 +47,7 @@
         ]
       },
       "facts_whisper": {
-        "date": "2020-11-20",
+        "date": "2026-11-20",
         "amount": 4200,
         "sides": [
           "front"
@@ -55,7 +55,7 @@
       },
       "facts_correct": {
         "day_month": true,
-        "year": false,
+        "year": true,
         "amount": true,
         "sides": true
       },
@@ -66,9 +66,9 @@
     {
       "claim_id": "CLM-SYN-003",
       "label": "On 25 November 2026 I found major damage on the left side of my car after the night. The cost is 9800 euros.",
-      "whisper": "On 25 November 2020, I found major damage on the left side of my car after the night. The cost is €1800.",
-      "wer": 0.13,
-      "transcribe_seconds": 0.87,
+      "whisper": "On 25 November 2026 I found major damage on the left side of my car after the night. The cost is 9800 euros.",
+      "wer": 0.0,
+      "transcribe_seconds": 1.77,
       "facts_label": {
         "date": "2026-11-25",
         "amount": 9800,
@@ -77,30 +77,30 @@
         ]
       },
       "facts_whisper": {
-        "date": "2020-11-25",
-        "amount": 1800,
+        "date": "2026-11-25",
+        "amount": 9800,
         "sides": [
           "left"
         ]
       },
       "facts_correct": {
         "day_month": true,
-        "year": false,
-        "amount": false,
+        "year": true,
+        "amount": true,
         "sides": true
       },
       "decision": "undetermined/fraud_review",
       "fraud_score": 0.8,
       "audio_issues": [
-        "The voice statement gives 1800 EUR (ev-audio-amount), more than 15% away from the declared amount 9800 EUR (ev-form-amount)."
+        "The voice statement gives 9800 EUR (ev-audio-amount), more than 15% away from the estimate amount 1850 EUR (ev-pdf-estimate-amount)."
       ]
     },
     {
       "claim_id": "CLM-SYN-004",
       "label": "On 28 November 2026 the engine of my car failed. There was no collision. The repair costs 3100 euros.",
-      "whisper": "On 28 November 2020 6 the engine of my car failed. There was no collision. The repair cost 3100 euros.",
-      "wer": 0.158,
-      "transcribe_seconds": 0.88,
+      "whisper": "On 28 November 2020, the engine of my car failed. There was no collision. The repair costs 3100 Euros.",
+      "wer": 0.053,
+      "transcribe_seconds": 2.37,
       "facts_label": {
         "date": "2026-11-28",
         "amount": 3100,
@@ -126,9 +126,9 @@
     {
       "claim_id": "CLM-AUD-005",
       "label": "On 17 November 2026 I was parking and another car hit the right side of my car. The repair costs 1850 euros.",
-      "whisper": "On 17 November 2020, I was parking under another car hit the right side of my car. The repair cost 1850 euros.",
-      "wer": 0.136,
-      "transcribe_seconds": 0.84,
+      "whisper": "On 17 November 2026 I was parking and another car hit the right side of my car. The repair costs 1850 euros.",
+      "wer": 0.0,
+      "transcribe_seconds": 2.62,
       "facts_label": {
         "date": "2026-11-17",
         "amount": 1850,
@@ -137,7 +137,7 @@
         ]
       },
       "facts_whisper": {
-        "date": "2020-11-17",
+        "date": "2026-11-17",
         "amount": 1850,
         "sides": [
           "right"
@@ -145,7 +145,7 @@
       },
       "facts_correct": {
         "day_month": true,
-        "year": false,
+        "year": true,
         "amount": true,
         "sides": true
       },
@@ -159,9 +159,9 @@
     {
       "claim_id": "CLM-AUD-006",
       "label": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
-      "whisper": "On 19 November 2020, I was parking under another car hit the left side of my car. The repair cost 1,850 euros.",
-      "wer": 0.136,
-      "transcribe_seconds": 0.88,
+      "whisper": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+      "wer": 0.0,
+      "transcribe_seconds": 2.44,
       "facts_label": {
         "date": "2026-11-19",
         "amount": 1850,
@@ -170,7 +170,7 @@
         ]
       },
       "facts_whisper": {
-        "date": "2020-11-19",
+        "date": "2026-11-19",
         "amount": 1850,
         "sides": [
           "left"
@@ -178,14 +178,14 @@
       },
       "facts_correct": {
         "day_month": true,
-        "year": false,
+        "year": true,
         "amount": true,
         "sides": true
       },
       "decision": "undetermined/human_review",
       "fraud_score": 0.0,
       "audio_issues": [
-        "The voice statement gives the date 2020-11-19 (ev-audio-date), but the form declares the incident on 2026-11-17 (ev-form-incident-date); only the day and month are compared, the year of a recognised statement is not reliable."
+        "The voice statement gives the date 2026-11-19 (ev-audio-date), but the form declares the incident on 2026-11-17 (ev-form-incident-date); only the day and month are compared, the year of a recognised statement is not reliable."
       ]
     }
   ]

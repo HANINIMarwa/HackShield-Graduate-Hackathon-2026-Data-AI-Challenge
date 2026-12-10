@@ -1,0 +1,154 @@
+{
+  "set": "data/dev-audio (dev, 6 synthetic statements, one voice)",
+  "device": "CPU int8, greedy decoding",
+  "results": [
+    {
+      "model": "base",
+      "statements": 6,
+      "mean_wer": 0.123,
+      "year_correct": 0,
+      "day_month_correct": 6,
+      "amount_correct": 5,
+      "sides_correct": 6,
+      "mean_seconds": 0.79,
+      "max_seconds": 0.87,
+      "load_seconds": 3.14,
+      "rows": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "wer": 0.136,
+          "seconds": 0.76,
+          "heard": "On 17 November 2020, I was parking under another car hit the left side of my car. The repair cost 1,850 euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "wer": 0.042,
+          "seconds": 0.7,
+          "heard": "On 20 November 2020, I hit a pole at low speed, and the front of my car is damaged. The cost is 4200 euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "wer": 0.13,
+          "seconds": 0.72,
+          "heard": "On 25 November 2020, I found major damage on the left side of my car after the night. The cost is €1800.",
+          "year": false,
+          "day_month": true,
+          "amount": false,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "wer": 0.158,
+          "seconds": 0.81,
+          "heard": "On 28 November 2020 6 the engine of my car failed. There was no collision. The repair cost 3100 euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-AUD-005",
+          "wer": 0.136,
+          "seconds": 0.87,
+          "heard": "On 17 November 2020, I was parking under another car hit the right side of my car. The repair cost 1850 euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-AUD-006",
+          "wer": 0.136,
+          "seconds": 0.87,
+          "heard": "On 19 November 2020, I was parking under another car hit the left side of my car. The repair cost 1,850 euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        }
+      ]
+    },
+    {
+      "model": "small",
+      "statements": 6,
+      "mean_wer": 0.009,
+      "year_correct": 5,
+      "day_month_correct": 6,
+      "amount_correct": 6,
+      "sides_correct": 6,
+      "mean_seconds": 2.35,
+      "max_seconds": 2.72,
+      "load_seconds": 6.57,
+      "rows": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "wer": 0.0,
+          "seconds": 2.72,
+          "heard": "On 17 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+          "year": true,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "wer": 0.0,
+          "seconds": 2.59,
+          "heard": "On 20 November 2026 I hit a pole at low speed, and the front of my car is damaged. The cost is 4200 euros.",
+          "year": true,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "wer": 0.0,
+          "seconds": 2.55,
+          "heard": "On 25 November 2026 I found major damage on the left side of my car after the night. The cost is 9800 euros.",
+          "year": true,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "wer": 0.053,
+          "seconds": 1.76,
+          "heard": "On 28 November 2020, the engine of my car failed. There was no collision. The repair costs 3100 Euros.",
+          "year": false,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-AUD-005",
+          "wer": 0.0,
+          "seconds": 2.33,
+          "heard": "On 17 November 2026 I was parking and another car hit the right side of my car. The repair costs 1850 euros.",
+          "year": true,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        },
+        {
+          "claim_id": "CLM-AUD-006",
+          "wer": 0.0,
+          "seconds": 2.17,
+          "heard": "On 19 November 2026 I was parking and another car hit the left side of my car. The repair costs 1850 euros.",
+          "year": true,
+          "day_month": true,
+          "amount": true,
+          "sides": true
+        }
+      ]
+    }
+  ]
+}

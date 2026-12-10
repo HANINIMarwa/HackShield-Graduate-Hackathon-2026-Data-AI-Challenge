@@ -1,17 +1,20 @@
-"""Stage B engine (D42): speech recognition with faster-whisper ("base", int8, CPU, greedy decoding).
+"""Stage B engine (D42): speech recognition with faster-whisper ("small" by default, int8, CPU, greedy decoding).
 
-Imported only when `VERICLAIM_ASR=whisper`, so the rest of the project never needs the library. The model is
+Imported only when `VERICLAIM_ASR=whisper`, so the rest of the project never needs the library. The size is set with
+`VERICLAIM_WHISPER_MODEL` (default "small", D46; "base" is 3x faster but misheard the year in 6 of 6 dev statements) and the spoken language with `VERICLAIM_ASR_LANGUAGE` (default "en"; "fr" for
+French, "auto" to detect). The model is
 downloaded once by faster-whisper into its local cache; after that no network is used. Decoding is greedy
 (`beam_size=1`, temperature 0), so the same audio gives the same text on the same machine.
 """
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
-MODEL_SIZE = "base"
+MODEL_SIZE = os.environ.get("VERICLAIM_WHISPER_MODEL", "small")
 COMPUTE_TYPE = "int8"
-LANGUAGE = "en"  # the synthetic statements are English; set to None for automatic detection
+LANGUAGE = {"auto": None}.get(os.environ.get("VERICLAIM_ASR_LANGUAGE", "en"), os.environ.get("VERICLAIM_ASR_LANGUAGE", "en"))
 
 
 @lru_cache(maxsize=1)
