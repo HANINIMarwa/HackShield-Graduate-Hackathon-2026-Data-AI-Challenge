@@ -92,7 +92,7 @@ def robustness_table(robustness: dict[str, Any]) -> pd.DataFrame:
 
 def _table(df: pd.DataFrame) -> None:
     """A table tall enough to show every row (no inner scroll box during the demo)."""
-    st.dataframe(df, hide_index=True, use_container_width=True, height=36 * (len(df) + 1) + 12)
+    st.dataframe(df, hide_index=True, width="stretch", height=36 * (len(df) + 1) + 12)
 
 
 def _figures(folder: Path, groups: list[str]) -> None:
