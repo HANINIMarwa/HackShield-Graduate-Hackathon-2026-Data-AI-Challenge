@@ -16,23 +16,23 @@ here is in the repository except VehiDE, which we did not use (see the end of th
 
 ## Starter project data (AXA)
 
-- **`data/synthetic-dataset/`**: `claims.json` (4 claim forms with their attachment lists), `policies.json` (4
+- `data/synthetic-dataset/`: `claims.json` (4 claim forms with their attachment lists), `policies.json` (4
   policies: coverage, deductible, period), `contracts/auto-policy-synthetic.md` (5 clauses `C-01` to `C-05`, the
   corpus of the clause retrieval) and `expected-results.json` (decision, route and fraud label of each claim). The
   pack's own README says the labels are visible for development and asks teams to keep a separate hidden split
   for final metrics; this is what we did.
-- **`data/sample-claim/`**: one claim form, one text repair estimate (`repair-estimate.txt`, French labels such as
+- `data/sample-claim/`: one claim form, one text repair estimate (`repair-estimate.txt`, French labels such as
   `Montant total TTC`), three SVG vehicle drawings (front, left side, rear) and an expected EvidenceStore. The
   claim is incomplete on purpose (no incident type, a policy id not in `policies.json`).
 
 ## Data we created
 
-**Dev voice set (`data/dev-audio/`).** Six short English statements, spoken by the operating-system voice
+**Dev voice set** (`data/dev-audio/`). Six short English statements, spoken by the operating-system voice
 (`pyttsx3`) and saved as mono 16 kHz WAV, each with its exact text in `statement.txt` (the reference for the word
 error rate). Four repeat the dev claims; two (`CLM-AUD-005`, `CLM-AUD-006`) contradict their form, to test the
 voice-versus-form check. It is a dev set: one synthetic voice, short sentences.
 
-**Held-out set (`data/eval/`, 56 claims, frozen).** Written alone by the team member who does not write the
+**Held-out set** (`data/eval/`, 56 claims, frozen). Written alone by the team member who does not write the
 consistency, fraud and arbiter rules, and never seen by the rules author before the rules were final. Frozen with
 SHA-256 hashes before the pipeline was ever run on it (section 7).
 

@@ -6,7 +6,7 @@ held-out), and the attack benchmark. The rules were never tuned on the held-out 
 
 ## 1. Automated tests (pytest)
 
-405 tests in 30 test files under `tests/` (`pytest -q`, 2026-12-09, Windows 10, Python 3.11.9): **403 passed, 2
+569 tests in 42 test files under `tests/` (`pytest -q`, 2026-12-10, Windows 10, Python 3.11.9): **567 passed, 2
 skipped** (the two Whisper tests skip when the speech model is not in the local cache; it is downloaded on first
 real use). Every pipeline step has acceptance tests (catalogue in `docs/decisions.md`). Examples:
 

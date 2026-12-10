@@ -53,7 +53,7 @@ The number of `unknown` labels excluded is known from the labels (section 4); ev
 contradictions; it stays correctly `not_covered` (exclusion rule first) and is explained in section 9 (D10).
 
 **Held-out scores.** Of the 12 claims labelled `high`, 10 score exactly 0.4 and 2 score 0.8 (`CLM-GEN-010` and
-`CLM-GEN-028`, each with an amount and a date contradiction). Every indicator weighs 0.4 or 0.2, so a claim with a
+`CLM-GEN-028`, each with an amount and a date contradiction). Every indicator a held-out claim can trigger weighs 0.4 or 0.2 (the ring indicator, 0.5, needs identifiers the held-out claims do not have), so a claim with a
 single indicator never reaches 0.5: that is why recall is 16.7 % at 0.5 and at 0.7 (no score falls between 0.5 and
 0.8) and 100 % at 0.3, where the 3 false positives are the photo-side-conflict claims. **The official threshold stays
 0.5:** choosing 0.3 after seeing these numbers would be tuning on the test set. The result says the weights are

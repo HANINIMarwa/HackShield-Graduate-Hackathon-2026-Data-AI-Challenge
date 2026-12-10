@@ -59,7 +59,7 @@ claims, not as few as possible: a missing document, a broken file or a contradic
 | Group | Expected (from the labels) | Obtained | Automatic decisions that should have gone to a human | Claims sent to a human that a handler would decide automatically |
 | --- | --- | --- | --- | --- |
 | Dev (4, design set) | 50.0 % (2/4) | 50.0 % (2/4) | 0 | 0 |
-| Held-out hand-labelled (16) | 56.3 % (9/16) | 56.3 % (9/16) | 0 | 0 |
+| Held-out hand-labelled (16) | 56.2 % (9/16) | 56.2 % (9/16) | 0 | 0 |
 | Held-out generated (40) | 52.5 % (21/40) | 52.5 % (21/40) | 0 | 0 |
 | Held-out all (56) | 53.6 % (30/56) | 53.6 % (30/56) | 0 | 0 |
 

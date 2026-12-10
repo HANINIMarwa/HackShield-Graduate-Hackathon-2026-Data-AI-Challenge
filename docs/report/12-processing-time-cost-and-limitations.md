@@ -69,7 +69,7 @@ The only cost is the laptop's electricity and the reviewer's time for the claims
   date is not compared. In French (2 statements, D48) "small" reaches 0.293, "base" 0.551.
 - **Fraud score:** three date/amount signals and one photo signal with fixed weights; no learning, no history of
   the policyholder, no network of garages. It is an indicator for a human, never a proof.
-- **Clause retrieval:** BM25 alone finds about half of the clauses the rules cite (mean recall 0.500 on dev, 0.563
+- **Clause retrieval:** BM25 alone finds about half of the clauses the rules cite (mean recall 0.500 on dev, 0.562
   on the 56 held-out claims); the clauses come from the rules, BM25 is only measured next to them. A hybrid
   retriever (embeddings + reranker) was tried and **not kept**: on 6 dev claims its recall was 0.583, below BM25 v2
   (0.750), at about 10 ms per query instead of 0.25 ms (`reports/rag_compare.json`, D47).

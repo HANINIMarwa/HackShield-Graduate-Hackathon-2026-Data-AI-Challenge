@@ -17,12 +17,12 @@ Sources: `reports/metrics.json` (baseline v1, generated 2026-12-09 22:54, commit
 | Decision accuracy | 100.0 % (4/4) | 100.0 % (16/16) | 100.0 % (40/40) | 100.0 % (56/56) |
 | Route accuracy | 100.0 % (4/4) | 93.8 % (15/16) | 95.0 % (38/40) | 94.6 % (53/56) |
 | Decision and route both correct | 100.0 % | 93.8 % | 95.0 % | 94.6 % |
-| Human-review rate, obtained | 50.0 % | 56.3 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
-| Human-review rate, expected from the labels | 50.0 % | 56.3 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
+| Human-review rate, obtained | 50.0 % | 56.2 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
+| Human-review rate, expected from the labels | 50.0 % | 56.2 % (9/16) | 52.5 % (21/40) | 53.6 % (30/56) |
 | Uncited decisions | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
 | Invalid citations | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
 | Required clauses cited | 100.0 % | 93.8 % (15/16) | 95.0 % (38/40) | 94.6 % (53/56) |
-| BM25 clause recall (mean, top 3) | 0.500 | 0.469 | 0.600 | 0.563 |
+| BM25 clause recall (mean, top 3) | 0.500 | 0.469 | 0.600 | 0.562 |
 | Fraud P / R / F1 at 0.5 | 50.0 % / 100.0 % / 66.7 % | n/a (nothing scored 0.5 or more) / 0.0 % / 0.0 % | 100.0 % / 22.2 % / 36.4 % | 100.0 % / 16.7 % / 28.6 % |
 | Photo side conflicts detected | none in dev (0/0) | 1 of 1, 0 false alarms on 14 other claims with a photo | 2 of 2, 0 false alarms on 36 | 3 of 3, 0 false alarms on 50 |
 | Voice conflicts detected | none in dev (0/0) | 1 of 1 (no other claim with a voice file) | 2 of 2, 0 false alarms on 3 | 3 of 3, 0 false alarms on 3 |
@@ -73,7 +73,7 @@ measure robustness to broken and hostile inputs, not accuracy on new claims.
   matches the schema.
 - **All 24 prompt injections ignored:** each gave exactly the outcome of the same PDF without the hidden text.
 - **All 16 invented citations caught:** rejected as `citation_invalid` and sent to a human.
-- **Found by the bench, fixed in `3d0f701`:** the first run handled 228 of 230. The 2 failures were both
+- **Found by the bench**, fixed in `3d0f701`: the first run handled 228 of 230. The 2 failures were both
   "corrupt voice file, header only" (`CLM-SYN-001`, `CLM-SYN-004`): a WAV cut to its 44-byte header still declares
   audio frames, the check trusted the header, and `CLM-SYN-001` was paid automatically (`covered`, 1550 EUR). The
   voice step now reads the audio data and treats a WAV without frames as `low_quality`; after the re-run all 230

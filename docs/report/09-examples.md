@@ -84,7 +84,7 @@ The full picture: 56 of 56 decisions and 53 of 56 routes correct (sections 8 and
 | --- | --- |
 | Claims | `CLM-EVAL-009` (hand-labelled); the same pattern in `CLM-GEN-004` and `CLM-GEN-023` |
 | Expected | `undetermined`, `human_review`, fraud `low`, clause `C-03` (ask for the right photo) |
-| Obtained | `undetermined`, **`fraud_review`**, fraud score 0.4, rule 4, consistency `inconsistent` |
+| Obtained | `undetermined`, `fraud_review` (not `human_review`), fraud score 0.4, rule 4, consistency `inconsistent` |
 | Citations | `C-01`, `C-04`, `ev-photo-left-side`, `ev-form-description`, `ev-pdf-estimate-zone` |
 | Why | The photo shows damage at the front left, while the form and the estimate both say front right. The rules add the photo indicator (0.4) and rule 4 sends a contradiction to fraud review; a handler would first ask for the right photo. The note written in the label before the run predicted this. These 3 claims are the only route errors, the only required-clause misses, and the 3 false positives at threshold 0.3. A person sees the claim either way. |
 
