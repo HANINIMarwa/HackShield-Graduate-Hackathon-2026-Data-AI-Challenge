@@ -10,7 +10,7 @@ export function createStage(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   host.append(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x06070a);
   scene.fog = new THREE.Fog(0x06070a, 14, 34);

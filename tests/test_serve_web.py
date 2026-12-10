@@ -108,3 +108,44 @@ def test_attack_endpoint_refuses_anything_off_the_whitelist(base, body):
 def test_attack_endpoint_refuses_a_foreign_host_and_other_paths(base):
     assert _post(base + "/api/attack", {"attack": "shift_incident_date", "claim": "CLM-SYN-001"}, {"Host": "evil.example"})[0] == 403
     assert _post(base + "/api/other", {})[0] == 404
+
+
+def _raw_post(base, head_extra, body=b"", timeout=5):
+    """Send a hand-made POST (headers and body exactly as given) and return the raw reply."""
+    import socket
+    port = int(base.rsplit(":", 1)[1])
+    with socket.create_connection(("127.0.0.1", port), timeout=timeout) as sock:
+        sock.sendall(b"POST /api/attack HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n" + head_extra + b"\r\n" + body)
+        return sock.recv(4096)
+
+
+def test_negative_content_length_is_refused_not_waited_for(base):
+    reply = _raw_post(base, b"Content-Length: -5\r\n")
+    assert reply.startswith(b"HTTP/1.0 400")
+
+
+def test_deeply_nested_json_gets_a_400_reply(base):
+    body = b"[" * 1500 + b"]" * 1500
+    reply = _raw_post(base, b"Content-Length: %d\r\n" % len(body), body)
+    assert reply.startswith(b"HTTP/1.0 400")
+
+
+def test_a_stalled_request_is_dropped_after_the_timeout():
+    handler = _module().QuietHandler
+    assert 0 < handler.timeout <= 10  # StreamRequestHandler applies it to the socket: a stalled client frees its thread
+
+
+def test_reply_to_a_closed_page_does_not_raise():
+    module = _module()
+
+    class Closed:
+        def write(self, data):
+            raise BrokenPipeError
+
+    handler = module.QuietHandler.__new__(module.QuietHandler)
+    handler.wfile = Closed()
+    handler.request_version, handler.requestline, handler.command = "HTTP/1.1", "POST /", "POST"
+    handler.send_response = lambda *a, **k: None
+    handler.send_header = lambda *a, **k: None
+    handler.end_headers = lambda: None
+    handler._reply(200, {"ok": True})  # must not raise

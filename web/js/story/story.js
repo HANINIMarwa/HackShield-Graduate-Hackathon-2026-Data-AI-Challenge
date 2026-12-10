@@ -73,12 +73,13 @@ export async function mountStory(root) {
     ["s-cap c5", "A score, not a verdict", "Contradictions and the ring raise the fraud score. A score above 0.5 goes to a person."],
     ["s-cap c6", "A person decides", `Rule ${F.rule.id} sends it to fraud review. Every step can be traced to its source.`],
   ].map(([cls, h, p]) => el("div", { class: cls }, el("h2", {}, h), el("p", {}, p)));
-  const hero = el("section", { class: "s-hero", id: "hero" }, el("h1", {}, "Every decision, traced to its proof."), el("p", {}, "It reads the form, the photos, the voice and the repair quote of a car claim, then shows why it decided."), el("div", { class: "s-hint" }, "Scroll"));
+  const hero = el("section", { class: "s-hero", id: "hero" }, el("h1", {}, "Every decision, traced to its proof."), el("p", {}, "It reads the form, the photos, the voice and the repair quote of a car claim, then shows why it decided."));
+  const hint = el("div", { class: "s-hint" }, "Scroll");   // not inside the hero: the hero is animated, and a transform would stop "fixed" from meaning the viewport
   const end = el("section", { class: "s-end" }, el("div", { class: "s-kpis" }, kpis), el("a", { class: "s-btn primary", href: "#/claims" }, "Open the claims desk"),
     el("p", { class: "s-fine" }, "Prototype with synthetic data. Every decision is a draft for a human to review."));
   const nav = el("nav", { class: "s-nav" }, el("b", {}, "VeriClaim"), el("a", { class: "s-open", href: "#/claims" }, "Open the claims desk"));
   const track = el("div", { class: "s-track" });
-  root.append(nav, stageHost, svg, el("div", { class: "s-layer" }, hero, ...caps, ...cardEls, ...tagEls, score, stamp, end), track);
+  root.append(nav, stageHost, svg, el("div", { class: "s-layer" }, hero, hint, ...caps, ...cardEls, ...tagEls, score, stamp, end), track);
   root.classList.toggle("is-static", reduced);
 
   const stage = createStage(stageHost); await loadCar(stage); const rig = rigCar(stage);
@@ -113,6 +114,7 @@ export async function mountStory(root) {
   const at = (t) => t;
   // 1 hero -> 2 documents arrive
   tl.to(hero, { autoAlpha: 0, y: -60, duration: 0.5 }, at(0.35))
+    .to(hint, { autoAlpha: 0, duration: 0.3 }, at(0.35))
     .to(state.cam, { x: -5.2, y: 3.6, z: 8.4, duration: 1 }, at(0.4)).to(state, { drop: 0.02, ang: 0.7, duration: 1 }, at(0.4))
     .to(caps[0], { autoAlpha: 1, y: 0, duration: 0.4 }, at(1.0));
   cardEls.forEach((c, i) => tl.fromTo(c, { x: from[cards[i].key].x, y: from[cards[i].key].y, scale: 0.7, autoAlpha: 0, rotate: i % 2 ? 6 : -6 }, { x: 0, y: 0, scale: 1, autoAlpha: 1, rotate: 0, duration: 0.7, ease: "back.out(1.2)" }, at(1.1 + i * 0.15)));

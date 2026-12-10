@@ -36,6 +36,8 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript",
                       ".svg": "image/svg+xml", ".wav": "audio/wav", ".woff2": "font/woff2", ".json": "application/json"}
 
+    timeout = 10  # seconds: a client that stalls mid-request frees its thread instead of holding it forever
+
     def log_message(self, format: str, *args) -> None:  # noqa: A002
         pass
 
@@ -46,7 +48,10 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionError):
+            pass  # the page was closed during the request: nobody is waiting for the reply
 
     def do_POST(self) -> None:  # noqa: N802
         """`POST /api/attack`: run one whitelisted attack on one dev claim; nothing else is accepted."""
@@ -57,11 +62,11 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             return self._reply(404, {"error": "not found"})
         try:
             length = int(self.headers.get("Content-Length") or 0)
-            if length > 2048 or "json" not in (self.headers.get("Content-Type") or ""):
+            if length < 0 or length > 2048 or "json" not in (self.headers.get("Content-Type") or ""):
                 raise ValueError("expected a small JSON body")
             body = json.loads(self.rfile.read(length))
             name, claim = str(body["attack"]), str(body["claim"])
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError):  # RecursionError: deeply nested JSON
             return self._reply(400, {"error": 'send {"attack": "...", "claim": "CLM-SYN-001"} as JSON'})
         if str(SCRIPTS) not in sys.path:
             sys.path.insert(0, str(SCRIPTS))

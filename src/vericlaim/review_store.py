@@ -70,7 +70,10 @@ def save_review(db_path: Path, original: Decision, action: str, reviewer: str = 
                 review_seconds: Optional[float] = None) -> Review:
     """Record a review and return it. Raises ValueError for anything that is not a valid review."""
     reason = (reason or "").strip()[:MAX_REASON]
-    reviewer = (reviewer or "").strip()[:MAX_REVIEWER] or DEFAULT_REVIEWER
+    reviewer = (reviewer or "").strip()
+    if "@" in reviewer:  # an e-mail address is personal data: refuse it rather than store it
+        raise ValueError("the reviewer id must not contain '@': use a pseudonym, not an e-mail address")
+    reviewer = reviewer[:MAX_REVIEWER] or DEFAULT_REVIEWER
     if action not in ACTIONS:
         raise ValueError(f"unknown action '{action}' (expected one of {ACTIONS})")
     if action == "approve":

@@ -1,0 +1,7 @@
+# Optional vision experiment (VehiDE + YOLO). Not needed by the prototype.
+# Install torch CPU first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# Then: pip install -r requirements-vision.txt
+# ultralytics is AGPL-3.0 (see docs/THIRD_PARTY.md); kaggle is only used to download the dataset.
+ultralytics
+kaggle

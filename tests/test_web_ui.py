@@ -330,3 +330,33 @@ def test_results_page_shows_reviewer_activity_from_the_review_store():
         if "Reviews saved" in text:
             assert "Outcomes changed by a person" in text and "Median review time" in text
     _run(check)
+
+
+def test_three_js_shadow_maps_use_a_type_that_does_not_warn():
+    """B7: PCFSoftShadowMap is deprecated in the vendored three.js (console warning)."""
+    for name in ("js/car.js", "js/story/hero.js"):
+        text = (WEB / name).read_text(encoding="utf-8")
+        assert "PCFSoftShadowMap" not in text and "PCFShadowMap" in text, name
+
+
+def test_scroll_cue_is_outside_the_animated_hero():
+    """The fixed cue sat inside the transformed hero, so it was placed relative to the hero, between headline and subtitle."""
+    story = (WEB / "js" / "story" / "story.js").read_text(encoding="utf-8")
+    hero_line = next(line for line in story.splitlines() if 'class: "s-hero"' in line)
+    assert "s-hint" not in hero_line and 'class: "s-hint"' in story
+    css = (WEB / "css" / "story.css").read_text(encoding="utf-8")
+    assert re.search(r"\.s-hint \{[^}]*position: fixed[^}]*bottom:", css)
+
+
+def test_a_slow_page_never_draws_over_a_newer_navigation():
+    """B1: a page still loading (claim.js delayed) must not draw or set the breadcrumb after the user went to another page."""
+    def check(page, base):
+        page.route("**/js/claim.js", lambda route: (page.wait_for_timeout(1500), route.continue_()))
+        page.goto(f"{base}/index.html#/claims")
+        page.wait_for_selector("#screen *")
+        page.evaluate("() => { location.hash = '#/claim/CLM-SYN-002'; }")   # slow: its module is delayed
+        page.evaluate("() => { location.hash = '#/impact'; }")              # fast: the last click
+        page.wait_for_timeout(3000)
+        assert page.locator(".verdict").count() == 0
+        assert "CLM-SYN-002" not in page.inner_text("#crumbs")
+    _run(check)

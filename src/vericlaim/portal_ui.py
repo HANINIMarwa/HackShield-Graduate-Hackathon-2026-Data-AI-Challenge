@@ -15,7 +15,7 @@ from typing import Any, get_args
 import pandas as pd
 import streamlit as st
 
-from vericlaim.cases import known_limits, load_cases, needs_review, photo_files, source_roots, voice_statement
+from vericlaim.cases import known_limits, load_portal_cases, needs_review, photo_files, source_roots, voice_statement
 from vericlaim.evidence_graph import build_graph, to_dot
 from vericlaim.letter import draft_letter, draft_letter_fr
 from vericlaim.models import Decision, DecisionLabel, EvidenceStore, Route
@@ -34,7 +34,7 @@ def review_db_path() -> Path:
 @st.cache_data(show_spinner=False)
 def get_cases() -> dict[str, dict[str, Any]]:
     """The cases of the portal, computed once per session."""
-    return load_cases()
+    return load_portal_cases()
 
 
 def show_disclaimer() -> None:

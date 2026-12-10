@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from vericlaim.cases import load_cases, needs_review
+from vericlaim.cases import load_cases, load_portal_cases, needs_review
 from vericlaim.pipeline import DISCLAIMER
 from vericlaim.portal_ui import DB_ENV, SELECTED
 from vericlaim.review_store import latest_review
@@ -50,12 +50,19 @@ def test_cases_cover_the_dataset_and_the_sample_claim():
     assert all(c["counterfactual"]["sentence"] and c["rule"]["id"] in range(6) for c in cases.values())
 
 
+def test_portal_lists_the_same_six_claims_as_the_web_app():
+    """Q1: CLM-DEMO-RING is in the Streamlit portal too (same claims as web/data/vericlaim.json)."""
+    exported = json.loads((ROOT / "web" / "data" / "vericlaim.json").read_text(encoding="utf-8"))
+    assert list(load_portal_cases()) == [c["claim_id"] for c in exported["claims"]]
+    assert len(load_portal_cases()) == 6
+
+
 def test_review_queue_lists_claims_for_humans_and_shows_the_disclaimer(db):
     at = AppTest.from_file(HOME, default_timeout=30).run()
     assert not at.exception
     assert any(DISCLAIMER.rstrip(".") in w.value for w in at.warning)
     queue = at.dataframe[0].value
-    assert list(queue["claim"]) == ["CLM-SYN-002", "CLM-SYN-003", "CLM-DEMO-001"]
+    assert list(queue["claim"]) == ["CLM-SYN-002", "CLM-SYN-003", "CLM-DEMO-001", "CLM-DEMO-RING"]
     assert set(queue["review"]) == {"waiting"}
 
 

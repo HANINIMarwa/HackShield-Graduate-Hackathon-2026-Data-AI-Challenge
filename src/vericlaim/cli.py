@@ -35,10 +35,10 @@ class CliError(Exception):
 
 def _read_json(path: Path):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))  # utf-8-sig: accept a BOM (Windows editors)
     except FileNotFoundError:
         raise CliError(f"file not found: {path}")
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
         raise CliError(f"cannot read {path}: {exc}")
 
 

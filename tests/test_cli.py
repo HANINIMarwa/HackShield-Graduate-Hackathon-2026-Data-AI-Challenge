@@ -88,3 +88,18 @@ def test_without_explain_there_is_no_counterfactual(capsys, tmp_path):
     assert main(["--claim", "CLM-SYN-003", "--out", str(tmp_path)]) == 0
     assert "What would change it" not in capsys.readouterr().out
     assert "counterfactual" not in json.loads((tmp_path / "CLM-SYN-003.json").read_text(encoding="utf-8"))
+
+
+def test_claim_file_saved_with_a_bom_is_accepted(capsys, tmp_path):
+    """Windows editors save JSON with a BOM; it must not be refused."""
+    claim = (ROOT / "data" / "sample-claim" / "claim.json").read_text(encoding="utf-8")
+    bom_file = tmp_path / "claim-bom.json"
+    bom_file.write_bytes(b"\xef\xbb\xbf" + claim.encode("utf-8"))
+    assert main(["--file", str(bom_file), "--out", str(tmp_path / "out")]) == 0
+    assert "cannot read" not in capsys.readouterr().err
+
+
+def test_file_pointing_to_a_folder_is_a_clean_error(capsys, tmp_path):
+    assert main(["--file", str(tmp_path), "--out", str(tmp_path / "out")]) == 2
+    captured = capsys.readouterr()
+    assert "cannot read" in captured.err and "Traceback" not in captured.err

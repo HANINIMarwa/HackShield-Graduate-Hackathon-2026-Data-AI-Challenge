@@ -15,6 +15,7 @@ from vericlaim.counterfactual import explain
 from vericlaim.pipeline import process_claim
 
 SAMPLE_DIR = DEFAULT_DATA.parent / "sample-claim"
+DEMO_RING_DIR = DEFAULT_DATA.parent / "demo-ring"  # the fraud-ring story (CLM-DEMO-RING, D44)
 
 
 DATA_ENV = "VERICLAIM_DATA"
@@ -28,6 +29,8 @@ def active_data_dir() -> Path:
 def source_roots(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -> list[Path]:
     """Folders where the portal looks for the raw lines behind an evidence (display only)."""
     roots = [Path(data_dir or active_data_dir()), Path(sample_dir)]
+    if DEMO_RING_DIR.is_dir() and DEMO_RING_DIR not in roots:  # the raw lines of CLM-DEMO-RING
+        roots.append(DEMO_RING_DIR)
     if DEFAULT_DATA not in roots:  # the contract clauses live in the synthetic dataset, whatever dataset is shown
         roots.append(DEFAULT_DATA)
     return roots
@@ -46,6 +49,15 @@ def load_cases(data_dir: Optional[Path] = None, sample_dir: Path = SAMPLE_DIR) -
         result = process_claim(raw, policies, base_dir)
         result.counterfactual = explain(result.store, result.decision).to_json_dict()
         cases[result.claim_id] = result.to_json_dict()
+    return cases
+
+
+def load_portal_cases() -> dict[str, dict[str, Any]]:
+    """The cases of the Streamlit portal: `load_cases()` plus CLM-DEMO-RING, so both UIs list the same claims."""
+    cases = load_cases()
+    if DEMO_RING_DIR.is_dir():
+        for cid, case in load_cases(DEMO_RING_DIR, sample_dir=DEMO_RING_DIR / "no-sample-claim").items():
+            cases.setdefault(cid, case)
     return cases
 
 

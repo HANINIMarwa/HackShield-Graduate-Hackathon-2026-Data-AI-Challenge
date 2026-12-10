@@ -112,3 +112,12 @@ def test_a_review_file_made_before_the_time_column_still_reads_and_accepts_new_r
     assert latest_reviews(db)["CLM-SYN-001"].review_seconds is None
     save_review(db, _decision("CLM-SYN-001", "covered", "automatic"), "approve", review_seconds=12)
     assert review_metrics(db)["reviews"] == 2 and review_metrics(db)["timed_reviews"] == 1
+
+
+@pytest.mark.parametrize("reviewer", ["jane.doe@example.com", "@jane", "me@", "  a@b  "])
+def test_reviewer_id_with_an_at_sign_is_rejected_and_nothing_is_stored(tmp_path, reviewer):
+    """Q2: an e-mail address is personal data and must never reach the store."""
+    db = tmp_path / "reviews.sqlite"
+    with pytest.raises(ValueError, match="'@'"):
+        save_review(db, _decision(), "approve", reviewer=reviewer)
+    assert not db.exists() or reviews_for(db, "CLM-SYN-003") == []
