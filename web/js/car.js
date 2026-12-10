@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CAR_URL } from "./story/hero.js";
+const CAR_URL = "assets/car/Sedan.glb";   // the claim page car: an unbranded CC0 family sedan (the landing uses the concept car)
 
 export const SIDES = ["left", "right", "front", "rear"];
 export const COLORS = { declared: "#8fb0ff", photo: "#ff8fa3", voice: "#2dd4bf", estimate: "#f5b94a" };
@@ -51,6 +51,19 @@ function pill(text, color) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(1.7, 0.425, 1); s.renderOrder = 20; return s;
 }
 
+/** Recolour the baked green paint to a classic silver (greens only; dark glass and tyres, bright rims and lamps are kept). */
+function silver(map) {
+  const img = map.image, c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height), d = px.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gr = d[i + 1], b = d[i + 2];
+    if (gr > r * 1.12 && gr > b * 1.02 && gr > 24) { const l = 0.3 * r + 0.55 * gr + 0.15 * b, v = Math.min(235, 150 + l * 1.1); d[i] = v; d[i + 1] = v + 2; d[i + 2] = v + 6; }
+  }
+  g.putImageData(px, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = map.flipY; t.anisotropy = 8; t.channel = map.channel; return t;
+}
+
 export async function mountCar(container, sources, onPick) {
   let renderer;
   try {
@@ -78,7 +91,12 @@ export async function mountCar(container, sources, onPick) {
     model.rotation.y = Math.PI / 2; model.scale.setScalar(L / Math.max(raw.x, raw.z));
     const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3());
     model.position.set(-c.x, -box.min.y, -c.z);
-    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material.envMapIntensity = 0.9; free.push(o.geometry, o.material); } });
+    model.traverse((o) => {   // one scanned mesh with a baked texture: recolour the green paint to silver, keep glass, tyres and rims, add a clearcoat
+      if (!o.isMesh) return; o.castShadow = true;
+      const old = o.material, map = silver(old.map);
+      o.material = new THREE.MeshPhysicalMaterial({ map, normalMap: old.normalMap, metalness: 0.55, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6 });
+      free.push(o.geometry, o.material, map);
+    });
     car.add(model);
   } catch (e) { renderer.dispose(); return null; }
   scene.add(car);
@@ -94,7 +112,7 @@ export async function mountCar(container, sources, onPick) {
   }
   sources.filter((x) => x.sides.some((y) => SIDES.includes(y))).forEach((x, i) => {   // pills float above the car, stacked, each toward its side
     const side = x.sides.find((y) => SIDES.includes(y)), n = new THREE.Vector3(...NORMAL[side]);
-    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.6).setY(2.0 + i * 0.55); label.position.x += (i % 2 ? 0.5 : -0.5); label.position.z += (i % 2 ? 0.3 : -0.3);
+    const label = pill(`${x.title}: ${x.short}`, COLORS[x.key]); label.position.copy(n).multiplyScalar(0.6).setY(1.75 + i * 0.42); label.position.x += (i % 2 ? 0.5 : -0.5); label.position.z += (i % 2 ? 0.3 : -0.3);
     fade.push([label.material, 1]); label.userData.evidence = x.evidence; hit.push(label); scene.add(label);
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

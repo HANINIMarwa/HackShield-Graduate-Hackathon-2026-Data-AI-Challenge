@@ -83,7 +83,7 @@ export async function mountStory(root) {
   root.classList.toggle("is-static", reduced);
 
   const stage = createStage(stageHost); await loadCar(stage); const rig = rigCar(stage);
-  const state = { ang: 0.2, cam: new THREE.Vector3(-6.4, 1.9, 7.6), look: new THREE.Vector3(0, 0.5, 0), drop: 0.2, mark: 0, ring: 0, dim: 1 };
+  const state = { ang: 0.2, cam: new THREE.Vector3(-6.4, 1.9, 7.6), look: new THREE.Vector3(0, 0.5, 0), drop: 0.3, mark: 0, ring: 0, dim: 1 };
   const markers = buildMarkers(stage, rig, F), ring = buildRing(stage, rig, F);
   stage.dropY = state.drop; stage.resize();
   const project = (v) => { const p = v.clone().project(stage.camera); const r = stageHost.getBoundingClientRect(); return [(p.x + 1) / 2 * r.width, (1 - p.y) / 2 * r.height]; };
@@ -153,10 +153,15 @@ export async function mountStory(root) {
     state.mark = 0; state.ring = 0; /* the hero view stays: the facts below are text */
   }
 
-  /* the car's own frame: loadCar already turned the sedan so it faces +x, so the car's left is -z */
+  /* the car's own frame: forward and left, measured from its wheels, so "left" means the car's left */
   function rigCar(st) {
-    const size = new THREE.Box3().setFromObject(st.car).getSize(new THREE.Vector3());
-    return { half: new THREE.Vector2(size.x, size.z).multiplyScalar(0.5), length: size.x, width: size.z, height: size.y, leftZ: -1 };
+    const box = new THREE.Box3().setFromObject(st.car), size = box.getSize(new THREE.Vector3()), find = (n) => { let o; st.car.traverse((x) => { if (x.name === n) o = x; }); return new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); };
+    const fl = find("WheelFrontL"), fr = find("WheelFrontR"), rl = find("WheelRearL"), rr = find("WheelRearR");
+    const fwd = fl.clone().add(fr).multiplyScalar(0.5).sub(rl.clone().add(rr).multiplyScalar(0.5)); fwd.y = 0; fwd.normalize();
+    const left = fl.clone().sub(fr); left.y = 0; left.normalize();
+    st.car.parent.rotation.y = 0; const ang = Math.atan2(-fwd.z, fwd.x); st.car.rotation.y = ang; if (st.mirror) { st.mirror.rotation.y = ang; st.mirror.position.set(st.car.position.x, -st.car.position.y, st.car.position.z); }       // forward -> +x
+    st.pivot.updateMatrixWorld(true); const l2 = left.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+    return { half: new THREE.Vector2(size.x, size.z).multiplyScalar(0.5), length: Math.max(size.x, size.z), width: Math.min(size.x, size.z), height: size.y, leftZ: Math.sign(l2.z) || -1 };
   }
 }
 
